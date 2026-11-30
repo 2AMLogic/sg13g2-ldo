@@ -6,6 +6,10 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+### 2026-11-30
+
+- **PR #405**: chore: resync installed Loom surfaces
+
 ### 2026-11-27
 
 - **PR #403**: refactor: use the shared deck renderer and width table for E3
