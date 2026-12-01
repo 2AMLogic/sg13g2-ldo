@@ -6,6 +6,10 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+### 2026-12-01
+
+- **PR #409**: chore(loom): resync installed Loom to v0.20.59
+
 ### 2026-11-30
 
 - **PR #405**: chore: resync installed Loom surfaces
