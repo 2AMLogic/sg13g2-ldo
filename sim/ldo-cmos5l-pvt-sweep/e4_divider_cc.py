@@ -40,6 +40,10 @@ Iq, and the fleet path drops the AC templates' informational `op` echo
 (batch_backend.py parses the .control block and forwards one analysis).
 
 Subcommands:
+    points                            print TSV deck parameters and bench ids
+    validate-dc DC_CSV COMMITTED_E1_CSV
+        check the local scaled-divider operating point against the E1 P5 baseline
+    check-probe CORNERS_DIR PID           check model preload and loop gain for the 1x/1x P5 probe
     design-copy SRC OUT --w W --l L
         write the overridden copy; at 1x/1x it must be byte-identical to SRC
     patch-deck DECK --bench B --design COPY --w W --l L
@@ -456,6 +460,14 @@ def deck_provenance(record, corners_dir):
     return out
 
 
+def _point_groups(prov):
+    path = os.path.join(prov, "points.tsv")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8", newline="") as fh:
+        return {r["point_id"]: r["group"] for r in csv.DictReader(fh, delimiter="\t")}
+
+
 def models_loaded(corners_dir):
     """{point_id: (ok, why)} from the batch provenance: the job's verified OSDI
     preload (batch_backend.py's osdi_provenance_problems, recorded per job
@@ -672,16 +684,6 @@ def _db(x, sig=2):
     return f"{v:.{sig}f}" if math.isfinite(v) else "n/a"
 
 
-def _amp(x, sig=3):
-    try:
-        v = float(x)
-    except (TypeError, ValueError):
-        return "n/a"
-    if not math.isfinite(v):
-        return "n/a"
-    return f"{v * 1e6:.{sig}f} uA" if abs(v) < 1e-3 else f"{v * 1e3:.{sig}f} mA"
-
-
 def _baseline_reading():
     """P5 at 1x/1x from the committed same-vintage traces, read with the same
     functions as the E4 traces."""
@@ -747,14 +749,8 @@ def record_md_text(rid):
                                              "ldo_core_cmos5l.spice"), 16)
     pdk = manifest[0]["pdk"] if manifest else "unknown"
     git_sha = rid.split("-")[2] if rid.count("-") >= 2 else "unknown"
-    group_of = {}
     prov = os.path.join(sim, "corners", rid, "_batch")
-    if os.path.isfile(os.path.join(prov, "points.tsv")):
-        with open(os.path.join(prov, "points.tsv"), encoding="utf-8") as fh:
-            header = fh.readline().rstrip("\n").split("\t")
-            for ln in fh:
-                r = dict(zip(header, ln.rstrip("\n").split("\t")))
-                group_of[r["point_id"]] = r["group"]
+    group_of = _point_groups(prov)
 
     L = []
     A = L.append
@@ -1079,7 +1075,10 @@ def cmd_check(a):
         if not _same(os.path.join(tmp, "r.json"), os.path.join(ev, "e4-report.json")):
             bad.append("reduction JSON differs from the committed one")
         md = os.path.join(rec, f"{rid}.{BENCH}.md")
-        committed_md = open(md, encoding="utf-8").read() if os.path.isfile(md) else None
+        committed_md = None
+        if os.path.isfile(md):
+            with open(md, encoding="utf-8") as fh:
+                committed_md = fh.read()
         regenerated = record_md_text(rid)
         if committed_md != regenerated:
             bad.append("record md differs from the committed one")
@@ -1093,8 +1092,62 @@ def cmd_check(a):
     return 0
 
 
-def _print(text):
-    print(text)
+def cmd_points(_a):
+    for rdiv, cc in POINTS:
+        key = point_key(rdiv, cc)
+        print(rdiv, RDIV_LEVELS[rdiv], cc, CC_LEVELS[cc], key,
+              *(point_id(bench, key) for bench in BENCHES), sep="\t")
+    return 0
+
+
+def cmd_validate_dc(a):
+    dc, failed = dc_reading(a.dc_csv, None, e1.CC_F_NOMINAL)
+    # Liveness is measured only by the fleet, never by this local deck.
+    failures = [name for name in failed if name != "liveness"]
+    if failures:
+        print(f"validate: failed DC checks: {', '.join(failures)}", file=sys.stderr)
+        return 1
+    with open(a.committed_e1_csv, encoding="utf-8", newline="") as fh:
+        p5 = next((row for row in csv.DictReader(fh) if row["point"] == "P5"), None)
+    if p5 is None:
+        raise ValueError(f"{a.committed_e1_csv}: missing P5 operating point")
+    committed_idiv = float(p5["op:i(vdivsense)"])
+    if not math.isfinite(committed_idiv) or committed_idiv <= 0:
+        raise ValueError(f"{a.committed_e1_csv}: invalid P5 divider current {committed_idiv} A")
+    idiv = dc["dc:i_div_a"]
+    if not idiv > 1.5 * committed_idiv:
+        print(f"validate: replica divider current {idiv:.4e} A did not rise "
+              f"above 1.5 times the committed 1x value {committed_idiv:.4e} A", file=sys.stderr)
+        return 1
+    print(f"validate: VOUT {dc['dc:vout_v']:.6f} V; I_div replica {idiv:.4e} A, "
+          f"pass {dc['dc:i_div_pass_a']:.4e} A (committed 1x {committed_idiv:.4e} A; "
+          f"measured ratio {idiv / committed_idiv:.3f}x); Iq {dc['dc:iq_a']:.4e} A")
+    return 0
+
+
+def cmd_check_probe(a):
+    baseline_pid = point_id("loopgain", BASELINE_KEY)
+    if a.pid != baseline_pid:
+        print(f"probe: expected baseline point {baseline_pid}, got {a.pid}", file=sys.stderr)
+        return 1
+    ok, why = models_loaded(a.corners_dir).get(a.pid, (False, f"no provenance for {a.pid}"))
+    if not ok:
+        print(f"probe: model load NOT confirmed: {why}", file=sys.stderr)
+        return 1
+    prov = os.path.join(a.corners_dir, "_batch")
+    with open(os.path.join(prov, "backend.json"), encoding="utf-8") as fh:
+        backend = json.load(fh)
+    group = _point_groups(prov)[a.pid]
+    job = next(j for j in backend["jobs"] if j["group"] == group)
+    r = loopgain_reading(os.path.join(a.corners_dir, a.pid + "_ac.csv"))
+    print(f"probe: OSDI preload verified {len(job['osdi_preload_verified'])}/6 "
+          f"(job {job['job_id']}, runner klt {job['runner_klt_version']}, "
+          f"engine {backend['engines']})")
+    print(f"probe: 1x/1x P5 loop gain: f_ug {r['lg:f_ug_hz']:.2f} Hz, "
+          f"PM {r['lg:pm_deg']:.2f} deg ({r['lg:pm_verdict']}), "
+          f"GM {r['lg:gm_db']:.2f} dB ({r['lg:gm_verdict']}: {r['lg:gm_reasons']})")
+    print("probe: committed P5 (DR-0015 row): f_ug 1052 Hz, PM 17.61 deg, "
+          "GM 64.26 dB (ambiguous: ceiling_unbounded)")
     return 0
 
 
@@ -1134,18 +1187,16 @@ def main(argv=None):
     c.add_argument("--record", required=True)
     c.set_defaults(func=cmd_check)
 
-    rdiv_choices = sorted({p[0] for p in POINTS})
-    cc_choices = sorted({p[1] for p in POINTS})
-    k = sub.add_parser("point-key", help="print the point key for an (R_div, Cc) label pair")
-    k.add_argument("rdiv_label", choices=rdiv_choices)
-    k.add_argument("cc_label", choices=cc_choices)
-    k.set_defaults(func=lambda a: _print(point_key(a.rdiv_label, a.cc_label)))
+    sub.add_parser("points").set_defaults(func=cmd_points)
+    v = sub.add_parser("validate-dc")
+    v.add_argument("dc_csv")
+    v.add_argument("committed_e1_csv")
+    v.set_defaults(func=cmd_validate_dc)
 
-    i = sub.add_parser("point-id", help="print the batch point id for (bench, R_div, Cc)")
-    i.add_argument("bench", choices=BENCHES)
-    i.add_argument("rdiv_label", choices=rdiv_choices)
-    i.add_argument("cc_label", choices=cc_choices)
-    i.set_defaults(func=lambda a: _print(point_id(a.bench, point_key(a.rdiv_label, a.cc_label))))
+    probe = sub.add_parser("check-probe")
+    probe.add_argument("corners_dir")
+    probe.add_argument("pid")
+    probe.set_defaults(func=cmd_check_probe)
 
     a = ap.parse_args(argv)
     try:

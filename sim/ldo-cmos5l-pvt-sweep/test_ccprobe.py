@@ -31,48 +31,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ccprobe as c  # noqa: E402
 import ac_metrics as am  # noqa: E402
-
-
-# ---- shared contract functions (also called by run_ccprobe.sh at runtime) - #
-def width_table_matches_run_sweep():
-    """ccprobe.CC_WIDTHS / CC_NOMINAL_W must equal run_sweep.sh's own Cc
-    block (the shell table is the contract of record; this module mirrors it
-    so the substitution is unit-testable)."""
-    with open(os.path.join(HERE, "run_sweep.sh"), encoding="utf-8") as fh:
-        sh = fh.read()
-    m = re.search(r'^CC_NOMINAL_W="([^"]+)"', sh, re.M)
-    if not m or m.group(1) != c.CC_NOMINAL_W:
-        raise AssertionError(
-            f"CC_NOMINAL_W drifted: run_sweep.sh has {m and m.group(1)!r}, "
-            f"ccprobe.py has {c.CC_NOMINAL_W!r}")
-    block = re.search(r"declare -A CC_WIDTHS=\(([^)]*)\)", sh, re.M)
-    if not block:
-        raise AssertionError("run_sweep.sh lost its declare -A CC_WIDTHS block")
-    shell_table = dict(re.findall(r'\["([^"]+)"\]="([^"]+)"', block.group(1)))
-    if shell_table != c.CC_WIDTHS:
-        raise AssertionError(
-            f"CC_WIDTHS drifted: run_sweep.sh has {shell_table}, "
-            f"ccprobe.py has {c.CC_WIDTHS}")
-
-
-def nominal_width_tracks_design_netlist():
-    """CC_NOMINAL_W must still be what the committed design netlist draws:
-    exactly one XCc line, matching the token this contract substitutes (the
-    same invariant run_sweep.sh's subst_cc_width enforces with its exit-4
-    FATAL -- here it is asserted, not armed)."""
-    with open(c.DESIGN_NETLIST, encoding="utf-8") as fh:
-        text = fh.read()
-    n = text.count(c.XCc_TOKEN)
-    if n != 1:
-        raise AssertionError(
-            f"design netlist {c.DESIGN_NETLIST} carries {n} occurrences of "
-            f"the expected XCc prefix ({c.XCc_TOKEN!r}); CC_NOMINAL_W/CC_L "
-            "have drifted from the design")
 
 
 def driver_record_naming_uses_bench():
@@ -131,11 +95,38 @@ class WidthTableContract(unittest.TestCase):
                          [[label, c.point_id(label), c.cc_w(label), c.cc_w_desc(label)]
                           for label in c.CC_LABELS])
 
+    def test_contract_and_bench_cli(self):
+        cmd = [sys.executable, os.path.join(HERE, "ccprobe.py")]
+        subprocess.run(cmd + ["check-contract"], check=True, capture_output=True)
+        self.assertEqual(subprocess.check_output(cmd + ["bench"], text=True).strip(), c.BENCH)
+
+    def test_contract_rejects_sweep_table_and_design_drift(self):
+        with mock.patch.dict(c.CC_WIDTHS, {"2x": "85e-6"}):
+            with self.assertRaisesRegex(ValueError, "CC_WIDTHS drifted"):
+                c.width_table_matches_run_sweep()
+        with mock.patch.object(c, "XCc_TOKEN", "XCc renamed"):
+            with self.assertRaisesRegex(ValueError, "0 occurrences"):
+                c.nominal_width_tracks_design_netlist()
+
+    def test_check_vout_cli(self):
+        cmd = [sys.executable, os.path.join(HERE, "ccprobe.py"), "check-vout"]
+        for value, rc in (("1.7", 0), ("1.9", 0), ("1.699", 1), ("1.901", 1),
+                          ("inf", 1), ("", 1), ("bad", 1)):
+            with self.subTest(value=value):
+                result = subprocess.run(cmd + [value], capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, rc, result.stderr)
+
+    def test_negative_exponent_vout_reports_regulation_failure(self):
+        result = subprocess.run([sys.executable, os.path.join(HERE, "ccprobe.py"),
+                                 "check-vout", "--", "-1E-07"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("VOUT op '-1E-07' outside the 1.7-1.9 V regulation band", result.stderr)
+
     def test_width_table_matches_run_sweep(self):
-        width_table_matches_run_sweep()
+        c.width_table_matches_run_sweep()
 
     def test_nominal_width_tracks_design_netlist(self):
-        nominal_width_tracks_design_netlist()
+        c.nominal_width_tracks_design_netlist()
 
     def test_driver_record_naming_uses_bench(self):
         driver_record_naming_uses_bench()
@@ -406,7 +397,10 @@ class DeckContract(unittest.TestCase):
     def test_driver_uses_shared_widths_template_check_and_renderer(self):
         with open(os.path.join(HERE, "run_ccprobe.sh"), encoding="utf-8") as fh:
             driver = fh.read()
-        for invocation in ('ccprobe.py" widths', 'ac_sweep.py" check-template',
+        self.assertNotIn("PYEOF", driver)
+        self.assertNotIn("import test_ccprobe", driver)
+        for invocation in ('ccprobe.py" check-contract', 'ccprobe.py" check-vout -- "${vout_op}"',
+                           'ccprobe.py" bench', 'ccprobe.py" widths', 'ac_sweep.py" check-template',
                            'tools/render_deck.py"'):
             with self.subTest(invocation=invocation):
                 self.assertEqual(driver.count(invocation), 1)

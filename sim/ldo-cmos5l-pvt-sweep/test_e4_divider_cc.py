@@ -11,10 +11,12 @@ overridden lines are the ones the deck carries -- for the PSRR bench
 through its .include alone, for the flattened benches through both the
 .include and the deck's own lines.
 """
+import csv
 import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -54,6 +56,88 @@ def _render(bench, out, design_copy, csv_path):
 def _sha(path):
     with open(path, "rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
+
+
+class CampaignCli(unittest.TestCase):
+    record = "20261123-104938-7e756eb7"
+    corners = os.path.join(HERE, "corners", record)
+
+    def cli(self, *args):
+        return subprocess.run([sys.executable, os.path.join(HERE, "e4_divider_cc.py"), *args],
+                              capture_output=True, text=True, check=False)
+
+    def test_points_match_committed_campaign_order_and_ids(self):
+        with open(os.path.join(HERE, "records", self.record + ".e4.csv"), newline="") as fh:
+            columns = ("rdiv_label", "rdiv_l", "cc_label", "cc_w", "point_key",
+                       "loopgain_point_id", "psrr_point_id", "e1op_point_id")
+            expected = [[row[col] for col in columns] for row in csv.DictReader(fh)]
+        result = self.cli("points")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([line.split("\t") for line in result.stdout.splitlines()], expected)
+
+    def test_validate_dc_requires_increased_divider_current(self):
+        baseline = os.path.join(HERE, "records", "20261012-115531-cfa681f9.e1op.csv")
+        for rdiv, rc in (("0.5x", 0), ("1x", 1)):
+            pid = e.point_id("e1op", e.point_key(rdiv, "1x"))
+            result = self.cli("validate-dc", os.path.join(self.corners, pid + "_dc.csv"), baseline)
+            self.assertEqual(result.returncode, rc, result.stderr)
+            if rc:
+                self.assertIn("divider current", result.stderr)
+            else:
+                self.assertIn("measured ratio", result.stdout)
+
+    def test_validate_dc_rejects_unusable_reference_current(self):
+        pid = e.point_id("e1op", e.point_key("0.5x", "1x"))
+        dc_csv = os.path.join(self.corners, pid + "_dc.csv")
+        with tempfile.TemporaryDirectory() as tmp:
+            baseline = os.path.join(tmp, "reference.csv")
+            for current in ("0", "-1e-6", "nan"):
+                with self.subTest(current=current):
+                    with open(baseline, "w") as fh:
+                        fh.write(f"point,op:i(vdivsense)\nP5,{current}\n")
+                    result = self.cli("validate-dc", dc_csv, baseline)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("invalid P5 divider current", result.stderr)
+
+    def test_scaled_divider_still_requires_e1_dc_checks(self):
+        baseline = os.path.join(HERE, "records", "20261012-115531-cfa681f9.e1op.csv")
+        pid = e.point_id("e1op", e.point_key("0.5x", "1x"))
+        with open(os.path.join(self.corners, pid + "_dc.csv")) as fh:
+            rows = [line.split() for line in fh]
+        rows[1][2 * e.e1.QUANTITIES.index("i(vbreak)") + 1] = "1e-6"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bad_dc.csv")
+            with open(path, "w") as fh:
+                fh.writelines(" ".join(row) + "\n" for row in rows)
+            result = self.cli("validate-dc", path, baseline)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("vbreak", result.stderr)
+
+    def test_probe_reports_trace_and_rejects_missing_provenance(self):
+        pid = e.point_id("loopgain", e.BASELINE_KEY)
+        result = self.cli("check-probe", self.corners, pid)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("OSDI preload verified 6/6", result.stdout)
+        self.assertIn("1x/1x P5 loop gain", result.stdout)
+        with tempfile.TemporaryDirectory() as empty:
+            result = self.cli("check-probe", empty, pid)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("model load NOT confirmed", result.stderr)
+
+    def test_probe_rejects_committed_nonbaseline_trace(self):
+        pid = e.point_id("loopgain", e.point_key("0.5x", "0.65x"))
+        result = self.cli("check-probe", self.corners, pid)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(e.point_id("loopgain", e.BASELINE_KEY), result.stderr)
+        self.assertIn(pid, result.stderr)
+        self.assertEqual(result.stdout, "")
+
+    def test_driver_delegates_points_and_gates(self):
+        with open(os.path.join(HERE, "run_e4.sh")) as fh:
+            driver = fh.read()
+        for command in ("points", "validate-dc", "check-probe"):
+            self.assertEqual(driver.count(f'"${{E4}}" {command}'), 1)
+        self.assertNotIn("PYEOF", driver)
 
 
 class ContractLines(unittest.TestCase):
