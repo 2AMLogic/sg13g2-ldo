@@ -107,38 +107,20 @@ LG_AC_LINE="$(python3 "${SCRIPT_DIR}/ac_sweep.py" line "${LG_AC_MAX}")"
 # Operating point (issue #218): canonicalise + validate through
 # dynamic_doe.py via loopgain2.py's `op` subcommand -- there is no second
 # validator to drift, and a bad value exits 2 before anything renders.
-OP_JSON="$(python3 "${SCRIPT_DIR}/loopgain2.py" op --json \
+OP_FIELDS="$(python3 "${SCRIPT_DIR}/loopgain2.py" op \
   ${LOAD_MA:+--load-ma "${LOAD_MA}"} ${COUT_UF:+--cout-uf "${COUT_UF}"} \
   ${ESR_OHM:+--esr-ohm "${ESR_OHM}"})" || {
   echo "run_loopgain2.sh: invalid --load-ma/--cout-uf/--esr-ohm value (see above)." >&2
   exit 2
 }
-OP_IS_LEGACY="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["legacy"])' "${OP_JSON}")"
-OP_TOKEN="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["token"])' "${OP_JSON}")"
-OP_DISPLAY="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["display"])' "${OP_JSON}")"
-if [[ -z "${LOAD_MA}${COUT_UF}${ESR_OHM}" ]]; then
-  # Default path: today's literals, sourced from loopgain2.py's
-  # DEFAULT_DECK_LITERALS so the driver and its tests share ONE copy -- the
-  # no-arguments run renders byte-identical decks to the pre-#218 driver.
-  read -r LOAD_A COUT_F COUT_BOTTOM < <(python3 -c '
-import json, sys
-d = json.loads(sys.argv[1])["default_literals"]
-print(d["LOAD_A"], d["COUT_F"], d["COUT_BOTTOM"])' "${OP_JSON}")
-  ESR_LINE="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["default_literals"]["ESR_LINE"])' "${OP_JSON}")"
-  ESR_OHM_NET="0"
-else
-  # Override path: dynamic_doe's canonical ngspice syntax (the same strings
-  # run_sweep.sh's gen_netlist substitutes for the #64 DoE points), and the
-  # run_sweep.sh esr_netlist_parts convention for the ESR wiring.
-  read -r LOAD_A COUT_F ESR_OHM_NET < <(python3 -c '
-import json, sys
-n = json.loads(sys.argv[1])["netlist"]
-print(n["load_a"], n["cout_f"], n["esr_ohm"])' "${OP_JSON}")
-  read -r COUT_BOTTOM ESR_LINE < <(python3 -c '
-import json, sys
-e = json.loads(sys.argv[1])["esr"]
-print(e["cout_bottom"], e["esr_line"])' "${OP_JSON}")
-fi
+# One field per line: legacy, token, display, LOAD_A, COUT_F, COUT_BOTTOM,
+# ESR_OHM_NET, ESR_LINE. Default literals come from loopgain2.py's
+# DEFAULT_DECK_LITERALS, so the no-arguments run renders byte-identical decks.
+{
+  read -r OP_IS_LEGACY; read -r OP_TOKEN; read -r OP_DISPLAY
+  read -r LOAD_A; read -r COUT_F; read -r COUT_BOTTOM; read -r ESR_OHM_NET
+  read -r ESR_LINE
+} <<< "${OP_FIELDS}"
 echo "run_loopgain2.sh: operating point ${OP_DISPLAY} (${OP_TOKEN}); LOAD_A=${LOAD_A} COUT_F=${COUT_F} ESR=${ESR_OHM_NET}"
 # The ceiling contract (issue #128) is asserted by ac_sweep.py itself, once,
 # for every caller (#236 de-duplicated the second grep copy that used to
@@ -283,51 +265,9 @@ if [[ ${VALIDATE} -eq 1 ]]; then
       exit 1
     }
   done
-  # DC operating point identity across the three decks (echoed by each op).
-  vout_ops=()
-  for bench in "${BENCHES[@]}"; do
-    vout_ops+=("$(sed -n "s/^LOOPGAIN[A-Z0-9_]*_VOUT_OP //p" "${TMP}/val_${bench}.log")")
-  done
-  echo "run_loopgain2.sh: --validate: VOUT op per deck: ${vout_ops[*]}"
-  python3 - "${TMP}" <<'PYEOF'
-import math, sys
-tmp = sys.argv[1]
-ops = []
-for b in ("loopgain_ctl", "loopgain2v", "loopgain2i"):
-    v = None
-    for ln in open(f"{tmp}/val_{b}.log"):
-        if "_VOUT_OP " in ln:
-            v = float(ln.split()[-1])
-    ops.append(v)
-spread = (max(ops) - min(ops)) if all(v is not None for v in ops) else float("nan")
-print(f"validate: DC VOUT op spread across the three decks: {spread:.3g} V")
-if not (spread <= 1e-6):
-    sys.exit(f"validate: DC operating point moved across the decks ({ops}); the benches are not bias-matched")
-PYEOF
-  # Reconstruction + the stated tolerance checks (loopgain2.py is strict).
-  python3 - "${SCRIPT_DIR}" "${TMP}" <<'PYEOF'
-import sys
-script_dir, tmp = sys.argv[1], sys.argv[2]
-sys.path.insert(0, script_dir)
-import loopgain2 as lg2
-import ac_metrics as am
-
-rec = lg2.reconstruct(f"{tmp}/val_loopgain2v_ac.csv", f"{tmp}/val_loopgain2i_ac.csv")
-x = lg2.validate_against_control(rec, f"{tmp}/val_loopgain_ctl_ac.csv")
-combined = f"{tmp}/val_loopgain2_ac.csv"
-lg2.write_loopgain_trace(combined, rec["freqs"][:rec["cut"]], rec["T"][:rec["cut"]])
-lg2m = am.loopgain_metrics(combined)
-ctlm = am.loopgain_metrics(f"{tmp}/val_loopgain_ctl_ac.csv")
-d = rec["diag"]
-print(f"validate: resolved to {d['resolved_to_hz']:.3g} Hz; {d['n_resolved_above_cut']} resolved "
-      f"samples above the cut; bound above the cut {d['bound_db_above_cut']} dB")
-print(f"validate: Tv-vs-control identity {x['v2ctl_max_rel_diff']:.3g} (tol {lg2.TOL_DECK_IDENTITY:g}); "
-      f"LF agreement {x['lf_agree_max_rel']:.3g} (tol {lg2.TOL_LF_AGREE:g})")
-print(f"validate: control : PM {ctlm['phase_margin_deg']:.2f} deg, GM {ctlm['gain_margin_db']:.2f} dB, "
-      f"{ctlm['n_0db_crossings']} 0 dB crossings, UGF {ctlm['unity_gain_freq_hz']:.4g} Hz")
-print(f"validate: Middlebrook T : PM {lg2m['phase_margin_deg']:.2f} deg, GM {lg2m['gain_margin_db']:.2f} dB, "
-      f"{lg2m['n_0db_crossings']} 0 dB crossings, UGF {lg2m['unity_gain_freq_hz']:.4g} Hz")
-PYEOF
+  # DC operating-point identity, reconstruction and the stated tolerance
+  # checks (loopgain2.py is strict).
+  python3 "${SCRIPT_DIR}/loopgain2.py" validate-probe --dir "${TMP}"
   echo "run_loopgain2.sh: --validate OK (all loopgain2.py tolerances held)"
   exit 0
 fi
@@ -362,66 +302,9 @@ mkdir -p "${SNAPSHOTS_OUT}" "${CORNERS_OUT}" "${EVIDENCE_DIR}"
 # values (ONLY_POINT, EXPERIMENT, and the raw --load-ma/--cout-uf/--esr-ohm
 # the op subcommand already validated) are passed straight through, with no
 # flag re-parsing that could drop an empty value and shift the pairing.
-python3 - "${EVIDENCE_DIR}/campaign.json" "${SCRIPT_DIR}" "${RECORD_ID}" \
-  "${ONLY_POINT}" "${EXPERIMENT}" "${LOAD_MA}" "${COUT_UF}" "${ESR_OHM}" <<'PYEOF'
-import hashlib, json, os, sys
-
-out_path, script_dir, rid, only_point, experiment, load_ma, cout_uf, esr_ohm = sys.argv[1:9]
-sys.path.insert(0, script_dir)   # script_dir already IS the directory holding loopgain2.py
-import loopgain2 as lg2
-
-load_ma, cout_uf, esr_ohm = (v or None for v in (load_ma, cout_uf, esr_ohm))
-op = lg2.op_from_args(load_ma, cout_uf, esr_ohm)
-legacy = op == dict(lg2.dyn.LEGACY_POINT)
-
-
-def sha256_16(rel):
-    with open(os.path.join(script_dir, rel), "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()[:16]
-
-
-def sha256(rel):
-    with open(os.path.join(script_dir, rel), "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()
-
-
-grid = ("5 MOS corners x 3 temperatures x 3 resistor corners" if not only_point
-        else f"PVT point {only_point} only (issue #218 restriction)")
-n_points = 1 if only_point else 45
-doc = {
-    "schema_version": 1,
-    "driver": "run_loopgain2.sh",
-    "issue": ("issue #218 (DR-0015 experiment E2; bench of issue #135)"
-              if experiment == "e2" else "issue #135"),
-    "revision_note": False,
-    "grid": grid,
-    "op_display": lg2.op_display(op),
-    "op": op,
-    "points": n_points,
-    "decks": 3,
-    "legacy_point": legacy,
-    "full_grid": not only_point,
-    "only_point": only_point or None,
-    "e2": None,
-    "producer_sha16": sha256_16("loopgain2.py"),
-    "tmpl2v_sha16": sha256_16("testbench/tb_loopgain2v_cmos5l.spice.tmpl"),
-    "tmpl2i_sha16": sha256_16("testbench/tb_loopgain2i_cmos5l.spice.tmpl"),
-    "row10_wrapper_sha256": sha256("row10_loopgain2.py"),
-    "loopgain2_sha256": sha256("loopgain2.py"),
-}
-if experiment == "e2":
-    doc["e2"] = {
-        "brief": "DR-0015 experiment E2: the two-injection bench at points P3 and P6",
-        "p3_point": only_point,
-        "p3_conditions": f"ff / -40 C / res_wcs, {lg2.op_display(op)}",
-        "p6_record": "20261012-071449-6a3c1475",
-        "p6_point": "ss_125c_rbcs",
-        "p6_conditions": "ss / 125 C / res_bcs, 1 mA, 1 uF, 0 mohm (the legacy operating point)",
-    }
-with open(out_path, "w") as fh:
-    json.dump(doc, fh, indent=1, sort_keys=True)
-    fh.write("\n")
-PYEOF
+python3 "${SCRIPT_DIR}/loopgain2.py" write-campaign --out "${EVIDENCE_DIR}/campaign.json" \
+  --only-point="${ONLY_POINT}" --experiment="${EXPERIMENT}" \
+  --load-ma="${LOAD_MA}" --cout-uf="${COUT_UF}" --esr-ohm="${ESR_OHM}"
 
 BATCH_WORK="$(mktemp -d "${TMPDIR:-/tmp}/ldo-cmos5l-loopgain2.XXXXXX")"
 BATCH_QUEUE="${BATCH_WORK}/queue.tsv"
@@ -515,121 +398,16 @@ fi
 # committed single-injection trace at the same PVT corner AND operating
 # point (the #64 dynamic-doe campaigns'); that number is context, not a
 # gate, and carries its known cross-vintage cause.
-BASELINE_RID="20261011-070111-5391c68"
 BASELINE_CMP_JSON="${EVIDENCE_DIR}/ctl-vs-baseline.json"
-if [[ "${OP_IS_LEGACY}" == "True" && -z "${ONLY_POINT}" ]]; then
-python3 - "${SCRIPT_DIR}" "${CORNERS_OUT}" "${BASELINE_RID}" "${BASELINE_CMP_JSON}" <<'PYEOF'
-import json, math, os, sys
-sys.path.insert(0, sys.argv[1])
-import loopgain2 as lg2
-
-corners_dir, base_rid, out_json = sys.argv[2], sys.argv[3], sys.argv[4]
-per_point = {}
-for sfx in lg2.all_suffixes(corners_dir):
-    ours = os.path.join(corners_dir, f"{lg2.CTL_PREFIX}{sfx}{lg2.SUFFIX}")
-    hist = os.path.join(os.path.dirname(corners_dir), base_rid,
-                        f"loopgain_{sfx}{lg2.SUFFIX}")
-    if not os.path.isfile(hist):
-        per_point[sfx] = {"error": "baseline trace missing"}
-        continue
-    f1, L1 = lg2.read_loopgain_trace(ours)
-    f2, L2 = lg2.read_loopgain_trace(hist)
-    if len(f1) != len(f2) or any(not math.isclose(a, b, rel_tol=1e-9) for a, b in zip(f1, f2)):
-        per_point[sfx] = {"error": "frequency axis differs from the baseline trace"}
-        continue
-    d = max(abs(lg2.db(a) - lg2.db(b)) for a, b in zip(L1, L2))
-    per_point[sfx] = {"max_abs_db_diff": d}
-worst = max((v["max_abs_db_diff"] for v in per_point.values() if "max_abs_db_diff" in v),
-            default=None)
-bad = [k for k, v in per_point.items() if "error" in v]
-doc = {"baseline_record": base_rid, "per_point": per_point,
-       "max_abs_db_diff_over_points": worst, "errors": bad,
-       "expectation": ("same design bytes, PDK pin and analysis line: the traces must "
-                       "agree to solver/reduction precision; > 1 dB fails the campaign")}
-with open(out_json, "w") as f:
-    json.dump(doc, f, indent=1)
-    f.write("\n")
-print(f"ctl-vs-baseline({base_rid}): max |dB diff| over 45 points = {worst:.3g} dB", file=sys.stderr)
-if bad or (worst is not None and worst > 1.0):
-    sys.exit(f"ctl-vs-baseline: NOT like-for-like (errors: {bad}; worst {worst} dB)")
-PYEOF
-baseline_rc=$?
+baseline_rc=0
+python3 "${SCRIPT_DIR}/loopgain2.py" ctl-vs-baseline \
+  --corners-dir "${CORNERS_OUT}" --out-json "${BASELINE_CMP_JSON}" \
+  --only-point="${ONLY_POINT}" \
+  --load-ma="${LOAD_MA}" --cout-uf="${COUT_UF}" --esr-ohm="${ESR_OHM}" || baseline_rc=$?
 if [[ ${baseline_rc} -ne 0 ]]; then
   echo "run_loopgain2.sh: the control does NOT match the historical baseline record -- see ${BASELINE_CMP_JSON}" >&2
   exit 1
 fi
-else
-  echo "run_loopgain2.sh: ctl-vs-baseline gate SKIPPED: this run is not the legacy 45-point campaign" >&2
-  echo "run_loopgain2.sh:   at the legacy operating point (${OP_DISPLAY}${ONLY_POINT:+, --only-point=${ONLY_POINT}}); the skip is recorded." >&2
-python3 - "${SCRIPT_DIR}" "${CORNERS_OUT}" "${BASELINE_CMP_JSON}" \
-  "${OP_DISPLAY}${ONLY_POINT:+, --only-point=${ONLY_POINT}}" "${OP_JSON}" <<'PYEOF'
-import glob, json, os, sys
-sys.path.insert(0, sys.argv[1])
-sys.path.insert(0, os.path.join(sys.argv[1], "..", "tools"))
-import ac_metrics as am
-import dynamic_doe as dyn
-import loopgain2 as lg2
-from file_hash import sha256_file  # the one sha256-file helper (#362)
-
-script_dir, corners_dir, out_json, why, op_json = sys.argv[1:6]
-op = json.loads(op_json)["op"]
-doc = {"skipped": True,
-       "reason": (f"this run is not the legacy 45-point campaign at the legacy operating "
-                  f"point ({why}); the gate's premise -- same design bytes, PDK pin and "
-                  f"analysis line against record 20261011-070111-5391c68's 1 mA / 1 uF "
-                  f"traces -- does not hold, so it is skipped, not applied or relaxed"),
-       "reference": None, "reference_cause": ""}
-sfx = lg2.all_suffixes(corners_dir)
-if len(sfx) == 1:
-    corner, temp_c, res_section = lg2.parse_suffix(sfx[0])
-    pid = dyn.point_id("loopgain", corner, temp_c, res_section[4:], op)
-    ours = os.path.join(corners_dir, f"{lg2.CTL_PREFIX}{sfx[0]}{lg2.SUFFIX}")
-    cands = sorted(glob.glob(os.path.join(script_dir, "corners", "*", f"{pid}_ac.csv")))
-    if cands and os.path.isfile(ours):
-        ref = cands[-1]
-        f1, L1 = lg2.read_loopgain_trace(ours)
-        f2, L2 = lg2.read_loopgain_trace(ref)
-        n = min(len(f1), len(f2))
-        common_to = f2[-1] if len(f2) < len(f1) else f1[-1]
-        m1, m2 = am.loopgain_metrics(ours), am.loopgain_metrics(ref)
-        doc["reference"] = {
-            "record": os.path.basename(os.path.dirname(ref)),
-            "trace": os.path.relpath(ref, script_dir),
-            "trace_sha256_16": sha256_file(ref, 16),
-            # None when either trace has no such crossing: informational
-            # context must never abort a completed fleet run.
-            "dpm_deg": lg2.metric_delta(m1, m2, "phase_margin_deg"),
-            "dgm_db": lg2.metric_delta(m1, m2, "gain_margin_db"),
-            "dfug_rel": lg2.metric_rel_delta(m1, m2, "unity_gain_freq_hz"),
-            "max_db_diff_common_axis": max(abs(lg2.db(a) - lg2.db(b))
-                                           for a, b in zip(L1[:n], L2[:n])),
-            "common_axis_to_hz": common_to,
-        }
-        doc["reference_cause"] = (
-            "Known cross-vintage cause, recorded by E3 (record 20261123-102238-0b610697) "
-            "and issue #313's committed replay: the fleet worker resolves several corner/"
-            "model .lib files worker-side to its own PDK vintage.")
-with open(out_json, "w") as f:
-    json.dump(doc, f, indent=1, sort_keys=True)
-    f.write("\n")
-PYEOF
-fi
-
-# --- Completeness over the selected grid points ------------------------------ #
-COMPLETENESS_OK=1
-for corner in "${CORNERS[@]}"; do
-  for temp in "${TEMPS[@]}"; do
-    for rlabel in "${RES_LABELS[@]}"; do
-      for bench in "${BENCHES[@]}"; do
-        point_id="${bench}_${corner}_${temp}c_r${rlabel}"
-        if [[ " ${failed_points[*]-} " == *" ${point_id} "* ]]; then
-          echo "run_loopgain2.sh: INCOMPLETE ${point_id}" >&2
-          COMPLETENESS_OK=0
-        fi
-      done
-    done
-  done
-done
 
 # --- DR-0014 classification of the reconstructed traces (unchanged rules) --- #
 # Runs BEFORE the record md (issue #218): an E2 campaign's md cites this
@@ -654,7 +432,7 @@ echo "run_loopgain2.sh:   comparison ${CMP_CSV}"
 echo "run_loopgain2.sh:   record     ${MD_OUT}"
 echo "run_loopgain2.sh:   evidence   ${EVIDENCE_DIR}/row10-margins.{csv,json,md}"
 
-if [[ ${#failed_points[@]} -gt 0 || ${COMPLETENESS_OK} -ne 1 || ${report_rc} -ne 0 ]]; then
+if [[ ${#failed_points[@]} -gt 0 || ${batch_rc} -ne 0 || ${report_rc} -ne 0 ]]; then
   exit 1
 fi
 exit 0
