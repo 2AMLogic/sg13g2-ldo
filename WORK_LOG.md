@@ -6,6 +6,11 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+### 2026-12-02
+
+- **PR #419**: test: seed negative-control setups with copies of the committed reports
+- **Issue #417** (closed): Reuse committed characterization reports in negative-control setup
+
 ### 2026-12-01
 
 - **PR #409**: chore(loom): resync installed Loom to v0.20.59
