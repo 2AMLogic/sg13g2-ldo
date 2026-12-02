@@ -27,6 +27,7 @@ import csv
 import json
 import math
 import os
+from pathlib import Path
 import shutil
 import sys
 import tempfile
@@ -896,6 +897,34 @@ class BaselineComparisonBlock(unittest.TestCase):
                 self.assertEqual(rc, 0)
                 self.assertEqual(got, want)
                 self.assertIn("max |dB diff| over 45 points", err)
+
+    def test_invalid_corners_dir_preserves_comparison_in_every_mode(self):
+        rid, single_point = self.SINGLE
+        saved = (Path(HERE) / "evidence" / rid / "ctl-vs-baseline.json").read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "comparison.json"
+            regular_file = Path(tmp) / "regular-file"
+            regular_file.touch()
+            for corners in (Path(tmp) / "missing", regular_file):
+                for args in ([], single_point, ["--load-ma=30"]):
+                    with self.subTest(corners=corners.name, args=args):
+                        out.write_bytes(saved)
+                        rc, _, err = _run_lg2("ctl-vs-baseline", "--corners-dir", str(corners),
+                                              "--out-json", str(out), *args)
+                        self.assertEqual(rc, 1)
+                        self.assertIn(str(corners), err)
+                        self.assertEqual(out.read_bytes(), saved)
+
+    def test_nonlegacy_full_grid_records_skipped_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "comparison.json"
+            rc, _, _ = _run_lg2("ctl-vs-baseline", "--load-ma=30", "--corners-dir",
+                                os.path.join(HERE, "corners", self.LEGACY[0]),
+                                "--out-json", str(out))
+            self.assertEqual(rc, 0)
+            doc = json.loads(out.read_text(encoding="utf-8"))
+            self.assertTrue(doc["skipped"])
+            self.assertIsNone(doc["reference"])
 
     def test_legacy_gate_fails_when_baseline_trace_is_missing(self):
         # Negative control: a complete 45-point corners dir whose sibling

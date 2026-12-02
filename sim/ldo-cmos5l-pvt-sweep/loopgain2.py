@@ -824,8 +824,6 @@ def cmd_write_campaign(a):
 
 
 def _legacy_baseline_doc(corners_dir):
-    if not os.path.isdir(corners_dir):
-        raise Loopgain2Error(f"{corners_dir}: not a directory")
     per_point = {}
     for sfx in sorted(set(GRID_SUFFIXES) | set(all_suffixes(corners_dir))):
         if sfx not in GRID_SUFFIXES:
@@ -865,7 +863,7 @@ def _skipped_baseline_doc(corners_dir, op, why, only_point=""):
                       f"analysis line against record {BASELINE_RID}'s 1 mA / 1 uF "
                       f"traces -- does not hold, so it is skipped, not applied or relaxed"),
            "reference": None, "reference_cause": ""}
-    sfx = all_suffixes(corners_dir) if os.path.isdir(corners_dir) else []
+    sfx = all_suffixes(corners_dir)
     if len(sfx) == 1 and sfx[0] in GRID_SUFFIXES and (not only_point or sfx[0] == only_point):
         corner, temp_c, res_section = parse_suffix(sfx[0])
         pid = dyn.point_id("loopgain", corner, temp_c, res_section[4:], op)
@@ -907,6 +905,8 @@ def cmd_ctl_vs_baseline(a):
     if rc:
         return rc
     corners_dir = os.path.abspath(a.corners_dir)
+    if not os.path.isdir(corners_dir):
+        raise Loopgain2Error(f"{corners_dir}: not a directory")
     if op == dict(dyn.LEGACY_POINT) and not a.only_point:
         n_want = len(GRID_SUFFIXES)
         doc, worst, bad, n_ok = _legacy_baseline_doc(corners_dir)
