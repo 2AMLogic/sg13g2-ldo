@@ -79,6 +79,17 @@ def copy_inputs(dst: Path) -> None:
     tdir.symlink_to(REPO / st["traces_dir"], target_is_directory=True)
 
 
+def copy_committed_outputs(dst: Path) -> None:
+    """Seed a throwaway tree with private copies of the three committed
+    generator outputs instead of a baseline generator run.
+    ``test_committed_files_reproduce`` proves they are byte-for-byte what the
+    generator writes from pristine inputs; each control then mutates its own
+    tree and runs the real generator over it."""
+    dst.mkdir(parents=True, exist_ok=True)
+    for name in (G.REPORT_JSON, G.REPORT_MD, G.ENVELOPE_JSON):
+        shutil.copy2(REPO / "sim/characterization" / name, dst / name)
+
+
 class MetricTests(unittest.TestCase):
     def test_lt_pass_retains_worst_condition(self):
         pts = [(0.1, pid(1)), (0.24, pid(2)), (0.2, pid(3))]
@@ -426,9 +437,8 @@ class NegativeControls(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         copy_inputs(self.tmp)
-        rc, _, err = run_main("--root", str(self.tmp))
-        self.assertEqual(rc, 0, err)
         self.out = self.tmp / "sim/characterization"
+        copy_committed_outputs(self.out)
 
     def env_status(self):
         return json.loads((self.out / G.ENVELOPE_JSON).read_text())["status"]
@@ -1128,9 +1138,8 @@ class StartupNegativeControls(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         copy_inputs(self.tmp)
-        rc, _, err = run_main("--root", str(self.tmp))
-        self.assertEqual(rc, 0, err)
         self.out = self.tmp / "sim/characterization"
+        copy_committed_outputs(self.out)
         self.selp = self.out / "selection.json"
         self.sel = json.loads(self.selp.read_text())
         self.st = self.sel["startup_evidence"]
