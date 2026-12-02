@@ -100,28 +100,13 @@ if [[ ! -f "${OSDI_DIR}/psp103.osdi" ]]; then
   exit 3
 fi
 
-# The four points, in the order the record tabulates them:
-#   <rdiv label> <rdiv l> <cc label> <cc w>
-POINTS=(
-  "1x   25.43e-6   1x    170e-6"
-  "1x   25.43e-6   0.65x 110.5e-6"
-  "0.5x 12.715e-6  1x    170e-6"
-  "0.5x 12.715e-6  0.65x 110.5e-6"
-)
-BENCHES=(loopgain psrr e1op)
-
-point_field() {  # <index> <field 1..4: rdiv label, rdiv l, cc label, cc w>
-  read -r f1 f2 f3 f4 <<< "${POINTS[$1]}"
-  case "$2" in 1) echo "${f1}" ;; 2) echo "${f2}" ;; 3) echo "${f3}" ;; 4) echo "${f4}" ;; esac
-}
-
-key_of() {  # <rdiv label> <cc label>
-  python3 "${E4}" point-key "$1" "$2"
-}
-
-point_id() {  # <bench> <rdiv label> <cc label>
-  python3 "${E4}" point-id "$1" "$2" "$3"
-}
+# Use campaign order for decks and manifests, and labels for the two single-point modes.
+point_table="$(python3 "${E4}" points)"
+declare -A point_by_level
+while IFS= read -r row; do
+  IFS=$'\t' read -r rdiv _ cc _ <<< "${row}"
+  point_by_level["${rdiv},${cc}"]="${row}"
+done <<< "${point_table}"
 
 # One renderer for every deck (#236): sim/tools/render_deck.py, the same
 # module run_sweep.sh and run_e1op.sh call; it fails loudly on any
@@ -141,12 +126,11 @@ render_deck() {  # <bench> <design copy> <cc w> <out> <csv>
 
 # Write the overridden design-netlist copy for one point (refuses any line
 # drift; at 1x/1x the copy is byte-identical to the committed netlist).
-write_copy() {  # <rdiv label> <rdiv l> <cc label> <cc w> <dir>
-  local rdiv="$1" l="$2" cc="$3" w="$4" dir="$5"
-  mkdir -p "${dir}"
-  local out
-  out="${dir}/ldo_core_cmos5l_$(key_of "${rdiv}" "${cc}").spice"
-  python3 "${E4}" design-copy "${DESIGN_NETLIST}" "${out}" --w "${w}" --l "${l}"
+write_copy() {  # <key> <rdiv l> <cc w> <dir>
+  local key="$1" l="$2" w="$3" dir="$4"
+  local out="${dir}/ldo_core_cmos5l_${key}.spice"
+  mkdir -p "${dir}" || return
+  python3 "${E4}" design-copy "${DESIGN_NETLIST}" "${out}" --w "${w}" --l "${l}" || return
   echo "${out}"
 }
 
@@ -189,8 +173,9 @@ if [[ "${MODE}" == validate ]]; then
   TMP="$(mktemp -d)"
   trap 'rm -rf "${TMP}"' EXIT
   echo "run_e4.sh: --validate: one e1op deck at P5 with R_div 0.5x in ${TMP}"
-  copy="$(write_copy 0.5x 12.715e-6 1x 170e-6 "${TMP}/copies")"
-  build_deck e1op "${copy}" 12.715e-6 170e-6 "${TMP}/val_e4.spice" "${TMP}/val_e4_dc.csv"
+  IFS=$'\t' read -r _ l _ w key _ <<< "${point_by_level[0.5x,1x]}"
+  copy="$(write_copy "${key}" "${l}" "${w}" "${TMP}/copies")"
+  build_deck e1op "${copy}" "${l}" "${w}" "${TMP}/val_e4.spice" "${TMP}/val_e4_dc.csv"
   ngspice -b "${TMP}/val_e4.spice" > "${TMP}/val_e4.log" 2>&1 || {
     echo "run_e4.sh: --validate: ngspice FAILED -- see ${TMP}/val_e4.log" >&2
     exit 1
@@ -205,24 +190,8 @@ if [[ "${MODE}" == validate ]]; then
   # against the committed E1 P5 row -- halving the legs' length lowers their
   # resistance; by how much is measured, not assumed (rhigh does not scale
   # linearly with l).
-  python3 - "${SCRIPT_DIR}" "${TMP}/val_e4_dc.csv" \
-    "${REPO_ROOT}/sim/ldo-cmos5l-pvt-sweep/records/20261012-115531-cfa681f9.e1op.csv" <<'PYEOF'
-import csv, sys
-sys.path.insert(0, sys.argv[1])
-import e4_divider_cc as e
-dc, failed = e.dc_reading(sys.argv[2], None, e.e1.CC_F_NOMINAL)
-assert [f for f in failed if f != "liveness"] == [], failed
-with open(sys.argv[3], newline="") as fh:
-    p5 = [r for r in csv.DictReader(fh) if r["point"] == "P5"][0]
-committed_idiv = float(p5["op:i(vdivsense)"])
-if not dc["dc:i_div_a"] > 1.5 * committed_idiv:
-    sys.exit(f"validate: replica divider current {dc['dc:i_div_a']:.4e} A did not rise "
-             f"above the committed 1x value {committed_idiv:.4e} A")
-print(f"validate: VOUT {dc['dc:vout_v']:.6f} V; I_div replica {dc['dc:i_div_a']:.4e} A, "
-      f"pass {dc['dc:i_div_pass_a']:.4e} A (committed 1x {committed_idiv:.4e} A; "
-      f"measured ratio {dc['dc:i_div_a'] / committed_idiv:.3f}x); "
-      f"Iq {dc['dc:iq_a']:.4e} A")
-PYEOF
+  python3 "${E4}" validate-dc "${TMP}/val_e4_dc.csv" \
+    "${SCRIPT_DIR}/records/20261012-115531-cfa681f9.e1op.csv"
   echo "run_e4.sh: --validate OK"
   exit 0
 fi
@@ -240,9 +209,9 @@ if [[ "${MODE}" == probe ]]; then
   TMP="$(mktemp -d)"
   trap 'rm -rf "${TMP}"' EXIT
   CORNERS_OUT="${TMP}/corners"
-  copy="$(write_copy 1x 25.43e-6 1x 170e-6 "${TMP}/copies")"
-  pid="$(point_id loopgain 1x 1x)"
-  build_deck loopgain "${copy}" 25.43e-6 170e-6 "${TMP}/${pid}.spice" "${CORNERS_OUT}/${pid}_ac.csv"
+  IFS=$'\t' read -r _ l _ w key pid _ <<< "${point_by_level[1x,1x]}"
+  copy="$(write_copy "${key}" "${l}" "${w}" "${TMP}/copies")"
+  build_deck loopgain "${copy}" "${l}" "${w}" "${TMP}/${pid}.spice" "${CORNERS_OUT}/${pid}_ac.csv"
   printf '%s\t%s\n' "${pid}" "${TMP}/${pid}.spice" > "${TMP}/queue.tsv"
   echo "run_e4.sh: --probe: one fleet submission (${pid}, 1 request, 1 corner)"
   BATCH_BACKEND="${SCRIPT_DIR}/batch_backend.py"
@@ -264,24 +233,7 @@ if [[ "${MODE}" == probe ]]; then
     echo "run_e4.sh: --probe: the returned deck did not pass screening -- see ${CORNERS_OUT}/${pid}.log" >&2
     exit 1
   fi
-  python3 - "${SCRIPT_DIR}" "${CORNERS_OUT}" "${pid}" <<'PYEOF'
-import json, os, sys
-sys.path.insert(0, sys.argv[1])
-import e4_divider_cc as e
-corners, pid = sys.argv[2], sys.argv[3]
-ok, why = e.models_loaded(corners)[pid]
-if not ok:
-    sys.exit(f"probe: model load NOT confirmed: {why}")
-with open(os.path.join(corners, "_batch", "backend.json")) as fh:
-    be = json.load(fh)
-r = e.loopgain_reading(os.path.join(corners, pid + "_ac.csv"))
-print(f"probe: OSDI preload verified {len(be['jobs'][0]['osdi_preload_verified'])}/6 "
-      f"(job {be['jobs'][0]['job_id']}, runner klt {be['jobs'][0]['runner_klt_version']}, "
-      f"engine {be['engines']})")
-print(f"probe: 1x/1x P5 loop gain: f_ug {r['lg:f_ug_hz']:.2f} Hz, PM {r['lg:pm_deg']:.2f} deg "
-      f"({r['lg:pm_verdict']}), GM {r['lg:gm_db']:.2f} dB ({r['lg:gm_verdict']}: {r['lg:gm_reasons']})")
-print("probe: committed P5 (DR-0015 row): f_ug 1052 Hz, PM 17.61 deg, GM 64.26 dB (ambiguous: ceiling_unbounded)")
-PYEOF
+  python3 "${E4}" check-probe "${CORNERS_OUT}" "${pid}"
   echo "run_e4.sh: --probe OK: the batch path loads its models; the campaign may be submitted."
   exit 0
 fi
@@ -308,21 +260,12 @@ BATCH_WORK="$(mktemp -d "${TMPDIR:-/tmp}/ldo-cmos5l-e4.XXXXXX")"
 BATCH_QUEUE="${BATCH_WORK}/queue.tsv"
 : > "${BATCH_QUEUE}"
 
-# one design-netlist copy per point
-declare -A COPY_PATH
-for i in "${!POINTS[@]}"; do
-  rdiv="$(point_field "${i}" 1)"; l="$(point_field "${i}" 2)"
-  cc="$(point_field "${i}" 3)"; w="$(point_field "${i}" 4)"
-  COPY_PATH["$(key_of "${rdiv}" "${cc}")"]="$(write_copy "${rdiv}" "${l}" "${cc}" "${w}" "${COPIES_OUT}")"
-done
-
-for i in "${!POINTS[@]}"; do
-  rdiv="$(point_field "${i}" 1)"; l="$(point_field "${i}" 2)"
-  cc="$(point_field "${i}" 3)"; w="$(point_field "${i}" 4)"
-  key="$(key_of "${rdiv}" "${cc}")"
-  copy="${COPY_PATH["${key}"]}"
-  for bench in "${BENCHES[@]}"; do
-    pid="$(point_id "${bench}" "${rdiv}" "${cc}")"
+declare -A copy_by_key
+while IFS=$'\t' read -r _ l _ w key loopgain_pid psrr_pid e1op_pid; do
+  copy="$(write_copy "${key}" "${l}" "${w}" "${COPIES_OUT}")"
+  copy_by_key["${key}"]="${copy}"
+  for pid in "${loopgain_pid}" "${psrr_pid}" "${e1op_pid}"; do
+    bench="${pid%%_*}"
     netlist="${SNAPSHOTS_OUT}/${pid}.spice"
     case "${bench}" in
       loopgain|psrr) csv="${CORNERS_OUT}/${pid}_ac.csv" ;;
@@ -331,8 +274,8 @@ for i in "${!POINTS[@]}"; do
     build_deck "${bench}" "${copy}" "${l}" "${w}" "${netlist}" "${csv}"
     printf '%s\t%s\n' "${pid}" "${netlist}" >> "${BATCH_QUEUE}"
   done
-done
-echo "run_e4.sh: queued $(wc -l < "${BATCH_QUEUE}") decks (${#BENCHES[@]} benches x ${#POINTS[@]} points at P5)"
+done <<< "${point_table}"
+echo "run_e4.sh: queued $(wc -l < "${BATCH_QUEUE}") decks (loopgain, psrr and e1op at ${#point_by_level[@]} points at P5)"
 
 if [[ -n "${SWEEP_BATCH_PLAN_ONLY:-}" ]]; then
   python3 "${SCRIPT_DIR}/batch_backend.py" run --queue "${BATCH_QUEUE}" \
@@ -390,14 +333,12 @@ python3 "${E4}" reduce --record "${RECORD_ID}" \
 # manifest's pdk column, so the manifest must exist when the md is rendered.
 {
   printf 'bench\tpoint_id\trdiv\tcc\tmos\tres\ttemp_c\tload_a\tcout_f\tesr_ohm\tnetlist\tnetlist_sha256\tdesign_netlist\tdesign_netlist_sha256\tinvocation\tgit_sha\tpdk\tngspice\n'
-  for i in "${!POINTS[@]}"; do
-    rdiv="$(point_field "${i}" 1)"; cc="$(point_field "${i}" 3)"
-    key="$(key_of "${rdiv}" "${cc}")"
-    copy="${COPY_PATH["${key}"]}"
+  while IFS=$'\t' read -r rdiv _ cc _ key loopgain_pid psrr_pid e1op_pid; do
+    copy="${copy_by_key[$key]}"
     copy_rel="${copy#"${REPO_ROOT}/"}"
     copy_sha="$(sha256sum "${copy}" | cut -d' ' -f1)"
-    for bench in "${BENCHES[@]}"; do
-      pid="$(point_id "${bench}" "${rdiv}" "${cc}")"
+    for pid in "${loopgain_pid}" "${psrr_pid}" "${e1op_pid}"; do
+      bench="${pid%%_*}"
       netlist="${SNAPSHOTS_OUT}/${pid}.spice"
       sha="$(sha256sum "${netlist}" | cut -d' ' -f1)"
       group="$(awk -F'\t' -v p="${pid}" '$1==p {print $2}' "${CORNERS_OUT}/_batch/points.tsv")"
@@ -407,7 +348,7 @@ python3 "${E4}" reduce --record "${RECORD_ID}" \
         "${netlist#"${REPO_ROOT}/"}" "${sha}" "${copy_rel}" "${copy_sha}" "${invocation}" \
         "${REPO_GIT_SHA}" "${PDK} ${PDK_PIN_FOUND}" "${BATCH_NGSPICE_VERSION:-unknown}"
     done
-  done
+  done <<< "${point_table}"
 } > "${MANIFEST}"
 
 python3 "${E4}" record-md --record "${RECORD_ID}"

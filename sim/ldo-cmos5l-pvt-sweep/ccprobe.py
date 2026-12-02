@@ -42,6 +42,9 @@ crossing-count equality premise the f_ug-vs-Cc slope needs, and the
 log-log slope itself.
 
 Subcommands:
+    check-contract                verify the width table and nominal design width
+    check-vout V                  screen the operating-point voltage from the simulator log
+    bench                         print the record filename tag
     widths                        print TSV rows (label, point_id, w, @@CC_W@@ text)
     subst IN OUT LABEL            write the Cc-substituted copy of netlist IN
                                   to OUT (exit 4 = the substitution did not
@@ -65,6 +68,7 @@ import csv
 import json
 import math
 import os
+import re
 import sys
 import tempfile
 
@@ -73,6 +77,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 
 import ac_metrics as am  # noqa: E402
+from e1_oppoints import check_vout_op  # noqa: E402
 from file_hash import sha256_file  # noqa: E402 -- the one sha256-file helper (#362)
 
 BENCH = "loopgain_ccprobe"
@@ -108,6 +113,42 @@ DESIGN_NETLIST = os.path.join(HERE, "..", "..", "design", "sg13cmos5l",
 class CcSubstitutionError(RuntimeError):
     """The XCc line text drifted from what this contract expects: an
     override applied to it would not reach the deck."""
+
+
+def width_table_matches_run_sweep():
+    """ccprobe.CC_WIDTHS / CC_NOMINAL_W must equal run_sweep.sh's own Cc
+    block (the shell table is the contract of record; this module mirrors it
+    so the substitution is unit-testable)."""
+    with open(os.path.join(HERE, "run_sweep.sh"), encoding="utf-8") as fh:
+        sh = fh.read()
+    m = re.search(r'^CC_NOMINAL_W="([^"]+)"', sh, re.MULTILINE)
+    if not m or m.group(1) != CC_NOMINAL_W:
+        raise ValueError(
+            f"CC_NOMINAL_W drifted: run_sweep.sh has {m and m.group(1)!r}, "
+            f"ccprobe.py has {CC_NOMINAL_W!r}")
+    block = re.search(r"declare -A CC_WIDTHS=\(([^)]*)\)", sh, re.MULTILINE)
+    if not block:
+        raise ValueError("run_sweep.sh lost its declare -A CC_WIDTHS block")
+    shell_table = dict(re.findall(r'\["([^"]+)"\]="([^"]+)"', block.group(1)))
+    if shell_table != CC_WIDTHS:
+        raise ValueError(
+            f"CC_WIDTHS drifted: run_sweep.sh has {shell_table}, "
+            f"ccprobe.py has {CC_WIDTHS}")
+
+
+def nominal_width_tracks_design_netlist():
+    """CC_NOMINAL_W must still be what the committed design netlist draws:
+    exactly one XCc line, matching the token this contract substitutes (the
+    same invariant run_sweep.sh's subst_cc_width enforces with its exit-4
+    FATAL -- here it is asserted, not armed)."""
+    with open(DESIGN_NETLIST, encoding="utf-8") as fh:
+        text = fh.read()
+    n = text.count(XCc_TOKEN)
+    if n != 1:
+        raise ValueError(
+            f"design netlist {DESIGN_NETLIST} carries {n} occurrences of "
+            f"the expected XCc prefix ({XCc_TOKEN!r}); CC_NOMINAL_W/CC_L "
+            "have drifted from the design")
 
 
 def cc_w(label):
@@ -861,6 +902,10 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("widths")
+    sub.add_parser("bench")
+    sub.add_parser("check-contract")
+    v = sub.add_parser("check-vout")
+    v.add_argument("vout_op")
     s = sub.add_parser("subst")
     s.add_argument("infile")
     s.add_argument("outfile")
@@ -875,6 +920,25 @@ def main():
     c = sub.add_parser("check")
     c.add_argument("--record", required=True)
     a = ap.parse_args()
+    if a.cmd == "bench":
+        print(BENCH)
+        return 0
+    if a.cmd == "check-contract":
+        try:
+            width_table_matches_run_sweep()
+            nominal_width_tracks_design_netlist()
+        except (OSError, ValueError) as exc:
+            print(f"ccprobe: {exc}", file=sys.stderr)
+            return 3
+        print("ccprobe: Cc contract re-asserted against run_sweep.sh + design netlist")
+        return 0
+    if a.cmd == "check-vout":
+        try:
+            check_vout_op(a.vout_op)
+        except ValueError as exc:
+            print(f"ccprobe: {exc}", file=sys.stderr)
+            return 1
+        return 0
     if a.cmd == "widths":
         return cmd_widths(a)
     if a.cmd == "subst":

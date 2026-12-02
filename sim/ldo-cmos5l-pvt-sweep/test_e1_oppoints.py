@@ -9,8 +9,10 @@ out-of-regulation VOUT, a wrong column contract (template wrdata tokens vs
 the reducer's QUANTITIES), and record-md determinism. The happy path is
 exercised against a synthetic-but-physically-consistent fixture.
 """
+import csv
 import math
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -94,6 +96,26 @@ def _write_export(path, op, sweep=(3.299, 3.3, 3.301), drop=(), nan_at=None,
             fh.write(" ".join(cells) + "\n")
 
 
+class CampaignPoints(unittest.TestCase):
+    def test_cli_matches_committed_manifest_tokens_and_order(self):
+        manifest = os.path.join(HERE, "records", "20261012-115531-cfa681f9.e1op.manifest.tsv")
+        with open(manifest, newline="") as fh:
+            rows = list(csv.DictReader(fh, delimiter="\t"))
+        columns = ("mos", "res", "temp_c", "load_a", "cout_f", "point_id")
+        expected = [[name] + [row[col] for col in columns]
+                    for name, row in zip(("P1", "P2", "P5", "P6"), rows)]
+        output = subprocess.check_output(
+            [sys.executable, os.path.join(HERE, "e1_oppoints.py"), "points"], text=True)
+        self.assertEqual([line.split("\t") for line in output.splitlines()], expected)
+
+    def test_driver_delegates_points_and_validation(self):
+        with open(os.path.join(HERE, "run_e1op.sh")) as fh:
+            driver = fh.read()
+        self.assertEqual(driver.count('e1_oppoints.py" points'), 1)
+        self.assertIn('check-export --vout-op', driver)
+        self.assertNotIn("PYEOF", driver)
+
+
 class TokensContract(unittest.TestCase):
     def test_template_wrdata_matches_reducer_contract(self):
         """The template's wrdata line IS the reducer's QUANTITIES (deck and
@@ -146,6 +168,20 @@ class CheckExport(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_cli_optional_vout_preserves_export_screen(self):
+        path = os.path.join(self.tmp.name, "op.csv")
+        _write_export(path, self.op)
+        cmd = [sys.executable, os.path.join(HERE, "e1_oppoints.py"), "check-export", path]
+        for value, rc in ((None, 0), ("1.7", 0), ("1.9", 0), ("1.6999", 1),
+                          ("1.9001", 1), ("nan", 1), ("", 1), ("bad", 1)):
+            with self.subTest(value=value):
+                args = [] if value is None else ["--vout-op", value]
+                result = subprocess.run(cmd + args, capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, rc, result.stderr)
+        _write_export(path, self.op, sweep=(3.299,))
+        result = subprocess.run(cmd + ["--vout-op", "1.8"], capture_output=True, check=False)
+        self.assertEqual(result.returncode, 1)
 
     def test_happy_path(self):
         p = os.path.join(self.tmp.name, "ok_dc.csv")

@@ -24,7 +24,8 @@ the record's CSV + JSON + narrative md. This module owns:
 
 Subcommands:
     tokens                             print the QUANTITIES token list
-    check-export CSV                   screen one raw export
+    points                             print the ordered TSV deck fields and point ids
+    check-export [--vout-op V] CSV     screen one raw export and optional logged VOUT
     reduce --record RID --out-csv P --out-json P [--cc-f F]
     record-md --record RID
     check --record RID
@@ -50,6 +51,7 @@ import math
 import os
 import sys
 import tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -149,6 +151,20 @@ def _rows(path):
             if parts:
                 out.append([float(x) for x in parts])
     return out
+
+
+def vout_in_band(vout):
+    return 1.7 <= vout <= 1.9
+
+
+def check_vout_op(value):
+    """Screen the operating-point voltage reported in a validation log."""
+    try:
+        if vout_in_band(float(value)):
+            return
+    except ValueError:
+        raise ValueError(f"validate: invalid VOUT op {value!r}") from None
+    raise ValueError(f"validate: VOUT op {value!r} outside the 1.7-1.9 V regulation band")
 
 
 def check_export(path):
@@ -265,7 +281,7 @@ def reduce_point(pt, csv_path, liveness_vout, cc_f):
         failed.append("kcl")
         notes.append(f"KCL at VOUT: |ids_pass| - (I_div + Iload) = {kcl_residual:.3e} A")
 
-    regulation_ok = fin(vout) and 1.7 <= vout <= 1.9
+    regulation_ok = fin(vout) and vout_in_band(vout)
     if not regulation_ok:
         failed.append("regulation")
         notes.append(f"v(vout)={vout:.4f} V outside the 1.7-1.9 V regulation band")
@@ -656,7 +672,6 @@ def cmd_check(a):
     rec_csv = os.path.join(HERE, "records", f"{rid}.{BENCH}.csv")
     rec_json = os.path.join(HERE, "evidence", rid, "e1op-report.json")
     rec_md = os.path.join(HERE, "records", f"{rid}.{BENCH}.md")
-    rc = 0
     with tempfile.TemporaryDirectory() as tmp:
         a2 = argparse.Namespace(record=rid, corners_dir=None,
                                 out_csv=os.path.join(tmp, "r.csv"),
@@ -665,15 +680,15 @@ def cmd_check(a):
         rc = cmd_reduce(a2)
         for got, want, what in ((os.path.join(tmp, "r.csv"), rec_csv, "csv"),
                                 (os.path.join(tmp, "r.json"), rec_json, "json")):
-            if open(got).read() != open(want).read():
+            if Path(got).read_bytes() != Path(want).read_bytes():
                 print(f"e1_oppoints: check: regenerated {what} differs from "
                       f"{want}", file=sys.stderr)
                 rc = rc or 1
-        if record_md(rid) != open(rec_md).read():
+        if record_md(rid).encode("utf-8") != Path(rec_md).read_bytes():
             print(f"e1_oppoints: check: regenerated record md differs from "
                   f"{rec_md}", file=sys.stderr)
             rc = rc or 1
-    if rc in (0, 3) and rc == 0:
+    if rc == 0:
         print(f"e1_oppoints: check: {rid} reproduces byte-for-byte", file=sys.stderr)
     return rc
 
@@ -682,9 +697,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("points")
     sub.add_parser("tokens")
     ce = sub.add_parser("check-export")
     ce.add_argument("csv")
+    ce.add_argument("--vout-op", help="operating-point voltage from the simulator log")
     r = sub.add_parser("reduce")
     r.add_argument("--record", required=True)
     r.add_argument("--corners-dir", default=None)
@@ -696,12 +713,20 @@ def main():
     c = sub.add_parser("check")
     c.add_argument("--record", required=True)
     a = ap.parse_args()
+    if a.cmd == "points":
+        for pt in POINTS:
+            name, mos, res, temp, load_a, cout_f = pt
+            print(name, f"mos_{mos}", f"res_{res}", temp, f"{load_a:g}",
+                  f"{cout_f * 1e6:g}u", point_id(pt), sep="\t")
+        return 0
     if a.cmd == "tokens":
         for t in QUANTITIES:
             print(t)
         return 0
     if a.cmd == "check-export":
         try:
+            if a.vout_op is not None:
+                check_vout_op(a.vout_op)
             ncols = check_export(a.csv)
         except ValueError as e:
             print(f"e1_oppoints: {e}", file=sys.stderr)
