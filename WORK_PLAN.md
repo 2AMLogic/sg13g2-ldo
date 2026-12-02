@@ -3,12 +3,13 @@
 This roadmap is generated from the repository's current Loom label state.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-01T17:38:35Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T20:26:36Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#411**: chore(loom): resync installed Loom to v0.20.65 *(held: champion merge-risk hold)*
+- **#415**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#420**: chore: resync installed Loom surfaces at 0f02b75e4 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -39,18 +40,20 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316)
+- **#422**: sim/ldo-cmos5l-pvt-sweep/run_loopgain2.sh: move 5 inline PYEOF heredocs and 7 python3 -c snippets into loopgain2.py
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#424**: refactor: move run_loopgain2.sh inline Python into loopgain2.py subcommands
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#411**: chore(loom): resync installed Loom to v0.20.65 *(held: champion merge-risk hold)*
+- **#415**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#420**: chore: resync installed Loom surfaces at 0f02b75e4 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -75,14 +78,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 2 |
 | Very important | 0 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 10 |
-| PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 1 |
+| PRs awaiting review | 1 |
+| Approved PRs awaiting merge | 2 |
 | Curated | 6 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 1 |
