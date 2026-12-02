@@ -131,6 +131,15 @@ I_PREFIX = "loopgain2i_"
 TWO_PREFIX = "loopgain2_"
 SUFFIX = "_ac.csv"
 BASELINE_RID = "20261011-070111-5391c68"
+GRID_CORNERS = ("tt", "ss", "ff", "sf", "fs")
+GRID_TEMPS = (-40, 27, 125)
+GRID_RES_LABELS = ("typ", "bcs", "wcs")
+GRID_SUFFIXES = tuple(sorted(
+    f"{c}_{t}c_r{r}"
+    for c in GRID_CORNERS for t in GRID_TEMPS for r in GRID_RES_LABELS
+))
+E2_P3_POINT = "ff_-40c_rwcs"
+E2_P3_OP = {"load_ua": 50000, "cout_nf": 330, "esr_mohm": 0}
 
 FREQ_RTOL = 1e-9           # both decks share one analysis line: exact axis
 TOL_DECK_IDENTITY = 1e-6   # Tv (2v) vs control: same circuit, round-trip precision
@@ -735,19 +744,43 @@ def cmd_op(a):
     return 0
 
 
-def _campaign_op(a):
-    return op_from_args(a.load_ma or None, a.cout_uf or None, a.esr_ohm or None)
+def _opt_arg(raw):
+    return None if raw in (None, "") else raw
+
+
+def _validate_campaign_args(a, experiment=""):
+    try:
+        op = op_from_args(_opt_arg(a.load_ma), _opt_arg(a.cout_uf), _opt_arg(a.esr_ohm))
+    except dyn.InvalidOperatingPoint as exc:
+        print(f"loopgain2: invalid operating point: {exc}", file=sys.stderr)
+        return None, 2
+    only_point = a.only_point
+    if only_point and only_point not in GRID_SUFFIXES:
+        print(f"loopgain2: --only-point={only_point!r} is not a grid point "
+              "(want <corner>_<temp>c_r<rlabel>, e.g. ff_-40c_rwcs)",
+              file=sys.stderr)
+        return None, 2
+    if experiment == "e2":
+        if not only_point or op == dict(dyn.LEGACY_POINT):
+            print("loopgain2: --experiment=e2 needs --only-point and a non-legacy "
+                  "operating point", file=sys.stderr)
+            return None, 2
+        if only_point != E2_P3_POINT or op != E2_P3_OP:
+            print(f"loopgain2: --experiment=e2 is DR-0015's P3 "
+                  f"({E2_P3_POINT}, 50 mA, 0.33 uF, 0 mohm), "
+                  f"got --only-point={only_point} at {dyn.op_token(op)}",
+                  file=sys.stderr)
+            return None, 2
+    return op, 0
 
 
 def cmd_write_campaign(a):
     """Write evidence/<rid>/campaign.json (issue #218): the campaign's shape,
     read by record_md and the row10 wrapper."""
-    try:
-        op = _campaign_op(a)
-    except dyn.InvalidOperatingPoint as exc:
-        print(f"loopgain2: invalid operating point: {exc}", file=sys.stderr)
-        return 2
     only_point, experiment = a.only_point, a.experiment
+    op, rc = _validate_campaign_args(a, experiment=experiment)
+    if rc:
+        return rc
 
     def rel(name, n=None):
         return sha256_file(os.path.join(HERE, name), n)
@@ -763,7 +796,7 @@ def cmd_write_campaign(a):
         "grid": grid,
         "op_display": op_display(op),
         "op": op,
-        "points": 1 if only_point else 45,
+        "points": 1 if only_point else len(GRID_SUFFIXES),
         "decks": 3,
         "legacy_point": op == dict(dyn.LEGACY_POINT),
         "full_grid": not only_point,
@@ -778,7 +811,7 @@ def cmd_write_campaign(a):
     if experiment == "e2":
         doc["e2"] = {
             "brief": "DR-0015 experiment E2: the two-injection bench at points P3 and P6",
-            "p3_point": only_point,
+            "p3_point": E2_P3_POINT,
             "p3_conditions": f"ff / -40 C / res_wcs, {op_display(op)}",
             "p6_record": "20261012-071449-6a3c1475",
             "p6_point": "ss_125c_rbcs",
@@ -791,9 +824,17 @@ def cmd_write_campaign(a):
 
 
 def _legacy_baseline_doc(corners_dir):
+    if not os.path.isdir(corners_dir):
+        raise Loopgain2Error(f"{corners_dir}: not a directory")
     per_point = {}
-    for sfx in all_suffixes(corners_dir):
+    for sfx in sorted(set(GRID_SUFFIXES) | set(all_suffixes(corners_dir))):
+        if sfx not in GRID_SUFFIXES:
+            per_point[sfx] = {"error": "unexpected control point"}
+            continue
         ours = os.path.join(corners_dir, f"{CTL_PREFIX}{sfx}{SUFFIX}")
+        if not os.path.isfile(ours):
+            per_point[sfx] = {"error": "control trace missing"}
+            continue
         hist = os.path.join(os.path.dirname(corners_dir), BASELINE_RID,
                             f"loopgain_{sfx}{SUFFIX}")
         if not os.path.isfile(hist):
@@ -806,6 +847,7 @@ def _legacy_baseline_doc(corners_dir):
             per_point[sfx] = {"error": "frequency axis differs from the baseline trace"}
             continue
         per_point[sfx] = {"max_abs_db_diff": max(abs(db(x) - db(y)) for x, y in zip(L1, L2))}
+    n_ok = sum(1 for v in per_point.values() if "max_abs_db_diff" in v)
     worst = max((v["max_abs_db_diff"] for v in per_point.values() if "max_abs_db_diff" in v),
                 default=None)
     bad = [k for k, v in per_point.items() if "error" in v]
@@ -813,18 +855,18 @@ def _legacy_baseline_doc(corners_dir):
            "max_abs_db_diff_over_points": worst, "errors": bad,
            "expectation": ("same design bytes, PDK pin and analysis line: the traces must "
                            "agree to solver/reduction precision; > 1 dB fails the campaign")}
-    return doc, worst, bad
+    return doc, worst, bad, n_ok
 
 
-def _skipped_baseline_doc(corners_dir, op, why):
+def _skipped_baseline_doc(corners_dir, op, why, only_point=""):
     doc = {"skipped": True,
            "reason": (f"this run is not the legacy 45-point campaign at the legacy operating "
                       f"point ({why}); the gate's premise -- same design bytes, PDK pin and "
                       f"analysis line against record {BASELINE_RID}'s 1 mA / 1 uF "
                       f"traces -- does not hold, so it is skipped, not applied or relaxed"),
            "reference": None, "reference_cause": ""}
-    sfx = all_suffixes(corners_dir)
-    if len(sfx) == 1:
+    sfx = all_suffixes(corners_dir) if os.path.isdir(corners_dir) else []
+    if len(sfx) == 1 and sfx[0] in GRID_SUFFIXES and (not only_point or sfx[0] == only_point):
         corner, temp_c, res_section = parse_suffix(sfx[0])
         pid = dyn.point_id("loopgain", corner, temp_c, res_section[4:], op)
         ours = os.path.join(corners_dir, f"{CTL_PREFIX}{sfx[0]}{SUFFIX}")
@@ -861,21 +903,21 @@ def cmd_ctl_vs_baseline(a):
     operating point is gated against the historical baseline record (exit 1
     when not like-for-like); any other run is SKIPPED -- visibly, into the
     JSON -- with the informational same-point comparison for single points."""
-    try:
-        op = _campaign_op(a)
-    except dyn.InvalidOperatingPoint as exc:
-        print(f"loopgain2: invalid operating point: {exc}", file=sys.stderr)
-        return 2
+    op, rc = _validate_campaign_args(a)
+    if rc:
+        return rc
     corners_dir = os.path.abspath(a.corners_dir)
     if op == dict(dyn.LEGACY_POINT) and not a.only_point:
-        doc, worst, bad = _legacy_baseline_doc(corners_dir)
+        n_want = len(GRID_SUFFIXES)
+        doc, worst, bad, n_ok = _legacy_baseline_doc(corners_dir)
         with open(a.out_json, "w") as f:
             json.dump(doc, f, indent=1)
             f.write("\n")
         shown = "n/a" if worst is None else f"{worst:.3g}"
-        print(f"ctl-vs-baseline({BASELINE_RID}): max |dB diff| over 45 points = {shown} dB",
+        pts = f"{n_want}" if (n_ok == n_want and not bad) else f"{n_ok}/{n_want}"
+        print(f"ctl-vs-baseline({BASELINE_RID}): max |dB diff| over {pts} points = {shown} dB",
               file=sys.stderr)
-        if bad or (worst is not None and worst > 1.0):
+        if bad or n_ok != n_want or worst is None or worst > 1.0:
             print(f"ctl-vs-baseline: NOT like-for-like (errors: {bad}; worst {worst} dB)",
                   file=sys.stderr)
             return 1
@@ -885,7 +927,7 @@ def cmd_ctl_vs_baseline(a):
           "campaign", file=sys.stderr)
     print(f"loopgain2:   at the legacy operating point ({why}); the skip is recorded.",
           file=sys.stderr)
-    doc = _skipped_baseline_doc(corners_dir, op, why)
+    doc = _skipped_baseline_doc(corners_dir, op, why, only_point=a.only_point)
     with open(a.out_json, "w") as f:
         json.dump(doc, f, indent=1, sort_keys=True)
         f.write("\n")
@@ -899,10 +941,13 @@ def cmd_validate_probe(a):
     ops = []
     for b in ("loopgain_ctl", "loopgain2v", "loopgain2i"):
         v = None
-        with open(f"{d}/val_{b}.log") as fh:
-            for ln in fh:
-                if "_VOUT_OP " in ln:
-                    v = float(ln.split()[-1])
+        try:
+            with open(f"{d}/val_{b}.log") as fh:
+                for ln in fh:
+                    if "_VOUT_OP " in ln:
+                        v = float(ln.split()[-1])
+        except OSError as exc:
+            raise Loopgain2Error(f"validate: {exc}") from exc
         ops.append(v)
     print(f"validate: VOUT op per deck: {' '.join(str(v) for v in ops)}")
     spread = (max(ops) - min(ops)) if all(v is not None for v in ops) else float("nan")

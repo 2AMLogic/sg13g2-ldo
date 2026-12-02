@@ -898,21 +898,86 @@ class BaselineComparisonBlock(unittest.TestCase):
                 self.assertIn("max |dB diff| over 45 points", err)
 
     def test_legacy_gate_fails_when_baseline_trace_is_missing(self):
-        # Negative control: a corners dir whose sibling baseline record is
-        # absent must fail the gate (rc 1), not pass or skip.
+        # Negative control: a complete 45-point corners dir whose sibling
+        # baseline record is absent must fail the gate (rc 1), not pass or skip.
         tmp = tempfile.mkdtemp()
         try:
             cdir = os.path.join(tmp, "corners", "rid")
             os.makedirs(cdir)
             src = os.path.join(HERE, "corners", self.LEGACY[0])
-            name = f"{lg2.CTL_PREFIX}ff_-40c_rbcs{lg2.SUFFIX}"
-            shutil.copy(os.path.join(src, name), cdir)
+            for sfx in lg2.GRID_SUFFIXES:
+                name = f"{lg2.CTL_PREFIX}{sfx}{lg2.SUFFIX}"
+                os.symlink(os.path.join(src, name), os.path.join(cdir, name))
             out = os.path.join(tmp, "cmp.json")
             rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir", cdir, "--out-json", out)
             self.assertEqual(rc, 1)
             self.assertIn("NOT like-for-like", err)
             with open(out, encoding="utf-8") as fh:
-                self.assertTrue(json.load(fh)["errors"])
+                doc = json.load(fh)
+            self.assertEqual(doc["errors"], list(lg2.GRID_SUFFIXES))
+            self.assertIsNone(doc["max_abs_db_diff_over_points"])
+            self.assertTrue(all(v == {"error": "baseline trace missing"}
+                                for v in doc["per_point"].values()))
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_legacy_gate_fails_when_corners_dir_is_empty(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            cdir = os.path.join(tmp, "corners", "rid")
+            os.makedirs(cdir)
+            os.symlink(os.path.join(HERE, "corners", lg2.BASELINE_RID),
+                       os.path.join(tmp, "corners", lg2.BASELINE_RID))
+            out = os.path.join(tmp, "cmp.json")
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir", cdir, "--out-json", out)
+            self.assertEqual(rc, 1)
+            self.assertIn("over 0/45 points", err)
+            self.assertIn("NOT like-for-like", err)
+            with open(out, encoding="utf-8") as fh:
+                doc = json.load(fh)
+            self.assertEqual(doc["errors"], list(lg2.GRID_SUFFIXES))
+            self.assertIsNone(doc["max_abs_db_diff_over_points"])
+            self.assertTrue(all(v == {"error": "control trace missing"}
+                                for v in doc["per_point"].values()))
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_legacy_gate_fails_when_control_points_are_incomplete(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            cdir = os.path.join(tmp, "corners", "rid")
+            os.makedirs(cdir)
+            os.symlink(os.path.join(HERE, "corners", lg2.BASELINE_RID),
+                       os.path.join(tmp, "corners", lg2.BASELINE_RID))
+            src = os.path.join(HERE, "corners", self.LEGACY[0])
+            kept = "tt_27c_rtyp"
+            name = f"{lg2.CTL_PREFIX}{kept}{lg2.SUFFIX}"
+            shutil.copy(os.path.join(src, name), cdir)
+            out = os.path.join(tmp, "cmp.json")
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir", cdir, "--out-json", out)
+            self.assertEqual(rc, 1)
+            self.assertIn("over 1/45 points", err)
+            self.assertNotIn("over 45 points", err)
+            self.assertIn("NOT like-for-like", err)
+            with open(out, encoding="utf-8") as fh:
+                doc = json.load(fh)
+            want_missing = [s for s in lg2.GRID_SUFFIXES if s != kept]
+            self.assertEqual(doc["errors"], want_missing)
+            self.assertEqual(doc["per_point"][kept], {"max_abs_db_diff": 0.0})
+            for sfx in want_missing:
+                self.assertEqual(doc["per_point"][sfx], {"error": "control trace missing"})
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_ctl_vs_baseline_rejects_unknown_only_point(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            out = os.path.join(tmp, "cmp.json")
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir", tmp,
+                                   "--out-json", out, "--only-point=not_a_grid_point")
+            self.assertEqual(rc, 2)
+            self.assertIn("is not a grid point", err)
+            self.assertFalse(os.path.exists(out))
         finally:
             shutil.rmtree(tmp)
 
@@ -961,6 +1026,34 @@ class CampaignAndProbeSubcommands(unittest.TestCase):
         self.assertTrue(doc["full_grid"])
         self.assertEqual(doc["points"], 45)
         self.assertIsNone(doc["e2"])
+
+    def test_write_campaign_e2_enforces_exact_p3_corner_and_op(self):
+        cases = (
+            # Wrong corner labeled as E2 P3.
+            (["--experiment=e2", "--only-point=tt_27c_rtyp",
+              "--load-ma=50", "--cout-uf=0.33"], "DR-0015's P3"),
+            # Omitting all point/op arguments under --experiment=e2.
+            (["--experiment=e2"], "needs --only-point and a non-legacy operating point"),
+            # Right corner at legacy operating point.
+            (["--experiment=e2", "--only-point=ff_-40c_rwcs"],
+             "needs --only-point and a non-legacy operating point"),
+            # Right corner at a different non-legacy operating point.
+            (["--experiment=e2", "--only-point=ff_-40c_rwcs",
+              "--load-ma=25", "--cout-uf=0.33"], "DR-0015's P3"),
+            # Unknown --only-point even outside --experiment=e2.
+            (["--only-point=not_a_grid_point"], "is not a grid point"),
+        )
+        tmp = tempfile.mkdtemp()
+        try:
+            for i, (args, want_err) in enumerate(cases):
+                with self.subTest(args=args):
+                    out = os.path.join(tmp, f"campaign_{i}.json")
+                    rc, _o, err = _run_lg2("write-campaign", "--out", out, *args)
+                    self.assertEqual(rc, 2)
+                    self.assertIn(want_err, err)
+                    self.assertFalse(os.path.exists(out))
+        finally:
+            shutil.rmtree(tmp)
 
     def test_op_shell_form_default_and_override(self):
         rc, out, _e = _run_lg2("op")
@@ -1017,6 +1110,16 @@ class CampaignAndProbeSubcommands(unittest.TestCase):
             shutil.rmtree(tmp)
         self.assertEqual(rc, 1)
         self.assertIn("not bias-matched", err)
+
+    def test_validate_probe_rejects_missing_log(self):
+        tmp = self._probe_dir()
+        try:
+            os.remove(os.path.join(tmp, "val_loopgain2i.log"))
+            rc, _o, err = _run_lg2("validate-probe", "--dir", tmp)
+        finally:
+            shutil.rmtree(tmp)
+        self.assertEqual(rc, 1)
+        self.assertIn("val_loopgain2i.log", err)
 
 
 if __name__ == "__main__":
