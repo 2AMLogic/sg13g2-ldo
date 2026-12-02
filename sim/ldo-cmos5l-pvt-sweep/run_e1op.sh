@@ -126,7 +126,7 @@ if [[ ${VALIDATE} -eq 1 ]]; then
     exit 1
   }
   vout_op="$(sed -n 's/^E1OP_VOUT_OP //p' "${TMP}/val_e1op.log")"
-  python3 "${SCRIPT_DIR}/e1_oppoints.py" check-export --vout-op "${vout_op}" "${TMP}/val_e1op_dc.csv"
+  python3 "${SCRIPT_DIR}/e1_oppoints.py" check-export --vout-op="${vout_op}" "${TMP}/val_e1op_dc.csv"
   echo "run_e1op.sh: --validate OK (VOUT op ${vout_op} V)"
   exit 0
 fi

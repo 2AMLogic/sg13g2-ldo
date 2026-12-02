@@ -116,6 +116,12 @@ class WidthTableContract(unittest.TestCase):
                 result = subprocess.run(cmd + [value], capture_output=True, text=True, check=False)
                 self.assertEqual(result.returncode, rc, result.stderr)
 
+    def test_negative_exponent_vout_reports_regulation_failure(self):
+        result = subprocess.run([sys.executable, os.path.join(HERE, "ccprobe.py"),
+                                 "check-vout", "--", "-1E-07"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("VOUT op '-1E-07' outside the 1.7-1.9 V regulation band", result.stderr)
+
     def test_width_table_matches_run_sweep(self):
         c.width_table_matches_run_sweep()
 
@@ -393,7 +399,7 @@ class DeckContract(unittest.TestCase):
             driver = fh.read()
         self.assertNotIn("PYEOF", driver)
         self.assertNotIn("import test_ccprobe", driver)
-        for invocation in ('ccprobe.py" check-contract', 'ccprobe.py" check-vout',
+        for invocation in ('ccprobe.py" check-contract', 'ccprobe.py" check-vout -- "${vout_op}"',
                            'ccprobe.py" bench', 'ccprobe.py" widths', 'ac_sweep.py" check-template',
                            'tools/render_deck.py"'):
             with self.subTest(invocation=invocation):

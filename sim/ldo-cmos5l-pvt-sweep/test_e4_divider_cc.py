@@ -124,6 +124,14 @@ class CampaignCli(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("model load NOT confirmed", result.stderr)
 
+    def test_probe_rejects_committed_nonbaseline_trace(self):
+        pid = e.point_id("loopgain", e.point_key("0.5x", "0.65x"))
+        result = self.cli("check-probe", self.corners, pid)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(e.point_id("loopgain", e.BASELINE_KEY), result.stderr)
+        self.assertIn(pid, result.stderr)
+        self.assertEqual(result.stdout, "")
+
     def test_driver_delegates_points_and_gates(self):
         with open(os.path.join(HERE, "run_e4.sh")) as fh:
             driver = fh.read()

@@ -43,7 +43,7 @@ Subcommands:
     points                            print TSV deck parameters and bench ids
     validate-dc DC_CSV COMMITTED_E1_CSV
         check the local scaled-divider operating point against the E1 P5 baseline
-    check-probe CORNERS_DIR PID           check model preload and report loop gain
+    check-probe CORNERS_DIR PID           check model preload and loop gain for the 1x/1x P5 probe
     design-copy SRC OUT --w W --l L
         write the overridden copy; at 1x/1x it must be byte-identical to SRC
     patch-deck DECK --bench B --design COPY --w W --l L
@@ -1126,6 +1126,10 @@ def cmd_validate_dc(a):
 
 
 def cmd_check_probe(a):
+    baseline_pid = point_id("loopgain", BASELINE_KEY)
+    if a.pid != baseline_pid:
+        print(f"probe: expected baseline point {baseline_pid}, got {a.pid}", file=sys.stderr)
+        return 1
     ok, why = models_loaded(a.corners_dir).get(a.pid, (False, f"no provenance for {a.pid}"))
     if not ok:
         print(f"probe: model load NOT confirmed: {why}", file=sys.stderr)

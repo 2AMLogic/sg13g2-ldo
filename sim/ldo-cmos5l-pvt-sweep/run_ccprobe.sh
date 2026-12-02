@@ -183,7 +183,7 @@ if [[ ${VALIDATE} -eq 1 ]]; then
     exit 1
   fi
   vout_op="$(sed -n 's/^LOOPGAIN_VOUT_OP //p' "${TMP}/val_ccprobe.log")"
-  python3 "${SCRIPT_DIR}/ccprobe.py" check-vout "${vout_op}"
+  python3 "${SCRIPT_DIR}/ccprobe.py" check-vout -- "${vout_op}"
   echo "run_ccprobe.sh: --validate OK (VOUT op ${vout_op} V, Cc 0.5x reached the deck)"
   exit 0
 fi

@@ -112,7 +112,7 @@ class CampaignPoints(unittest.TestCase):
         with open(os.path.join(HERE, "run_e1op.sh")) as fh:
             driver = fh.read()
         self.assertEqual(driver.count('e1_oppoints.py" points'), 1)
-        self.assertIn('check-export --vout-op', driver)
+        self.assertIn('check-export --vout-op="${vout_op}"', driver)
         self.assertNotIn("PYEOF", driver)
 
 
@@ -182,6 +182,15 @@ class CheckExport(unittest.TestCase):
         _write_export(path, self.op, sweep=(3.299,))
         result = subprocess.run(cmd + ["--vout-op", "1.8"], capture_output=True, check=False)
         self.assertEqual(result.returncode, 1)
+
+    def test_negative_exponent_vout_reports_regulation_failure(self):
+        path = os.path.join(self.tmp.name, "op.csv")
+        _write_export(path, self.op)
+        result = subprocess.run([sys.executable, os.path.join(HERE, "e1_oppoints.py"),
+                                 "check-export", "--vout-op=-1E-07", path],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("VOUT op '-1E-07' outside the 1.7-1.9 V regulation band", result.stderr)
 
     def test_happy_path(self):
         p = os.path.join(self.tmp.name, "ok_dc.csv")
