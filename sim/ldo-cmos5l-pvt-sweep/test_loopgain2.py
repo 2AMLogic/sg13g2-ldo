@@ -849,35 +849,174 @@ class EsrDeck(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
-class BaselineComparisonBlock(unittest.TestCase):
-    """run_loopgain2.sh's single-point ctl-vs-baseline heredoc, run for real
-    against the committed record (#362: it once called the deleted
-    loopgain2._sha16 and aborted after the batch run, before writing
-    ctl-vs-baseline.json)."""
-    RID = "20261124-002001-3a6eccf3"
+def _run_lg2(*argv):
+    """Run loopgain2.py main() in-process; return (rc, stdout, stderr)."""
+    import contextlib
+    import io
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        rc = lg2.main(list(argv))
+    return rc, out.getvalue(), err.getvalue()
 
-    def test_single_point_comparison_reproduces_committed_json(self):
-        import subprocess
-        with open(os.path.join(HERE, "run_loopgain2.sh"), encoding="utf-8") as fh:
-            lines = fh.read().splitlines()
-        start = next(i for i, l in enumerate(lines) if "trace_sha256_16" in l)
-        while "<<'PYEOF'" not in lines[start]:
-            start -= 1
-        end = next(i for i in range(start + 1, len(lines)) if lines[i] == "PYEOF")
-        body = "\n".join(lines[start + 1:end]) + "\n"
+
+class BaselineComparisonBlock(unittest.TestCase):
+    """loopgain2.py ctl-vs-baseline run for real against the committed records
+    (#362: the old shell heredoc once called the deleted loopgain2._sha16 and
+    aborted after the batch run; #422 moved it here so it is tested directly)."""
+    SINGLE = ("20261124-002001-3a6eccf3",
+              ["--only-point=ff_-40c_rwcs", "--load-ma=50", "--cout-uf=0.33", "--esr-ohm=0"])
+    LEGACY = ("20261011-165616-eabde108", "20261012-071449-6a3c1475")
+
+    def _compare(self, rid, extra):
         tmp = tempfile.mkdtemp()
         try:
             out = os.path.join(tmp, "cmp.json")
-            subprocess.run(
-                [sys.executable, "-", HERE, os.path.join(HERE, "corners", self.RID), out,
-                 "50 mA, 0.33 uF, 0 ohm, --only-point=ff_-40c_rwcs",
-                 '{"op":{"load_ua":50000,"cout_nf":330,"esr_mohm":0}}'],
-                input=body, text=True, check=True, capture_output=True)
-            with open(out, encoding="utf-8") as fh, open(os.path.join(
-                    HERE, "evidence", self.RID, "ctl-vs-baseline.json"), encoding="utf-8") as ref:
-                self.assertEqual(fh.read(), ref.read())
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir",
+                                   os.path.join(HERE, "corners", rid),
+                                   "--out-json", out, *extra)
+            with open(out, encoding="utf-8") as fh:
+                got = fh.read()
+            with open(os.path.join(HERE, "evidence", rid, "ctl-vs-baseline.json"),
+                      encoding="utf-8") as ref:
+                want = ref.read()
+            return rc, got, want, err
         finally:
             shutil.rmtree(tmp)
+
+    def test_single_point_comparison_reproduces_committed_json(self):
+        rid, extra = self.SINGLE
+        rc, got, want, _err = self._compare(rid, extra)
+        self.assertEqual(rc, 0)
+        self.assertEqual(got, want)
+
+    def test_legacy_45_point_gate_reproduces_committed_json(self):
+        for rid in self.LEGACY:
+            with self.subTest(rid=rid):
+                rc, got, want, err = self._compare(rid, [])
+                self.assertEqual(rc, 0)
+                self.assertEqual(got, want)
+                self.assertIn("max |dB diff| over 45 points", err)
+
+    def test_legacy_gate_fails_when_baseline_trace_is_missing(self):
+        # Negative control: a corners dir whose sibling baseline record is
+        # absent must fail the gate (rc 1), not pass or skip.
+        tmp = tempfile.mkdtemp()
+        try:
+            cdir = os.path.join(tmp, "corners", "rid")
+            os.makedirs(cdir)
+            src = os.path.join(HERE, "corners", self.LEGACY[0])
+            name = f"{lg2.CTL_PREFIX}ff_-40c_rbcs{lg2.SUFFIX}"
+            shutil.copy(os.path.join(src, name), cdir)
+            out = os.path.join(tmp, "cmp.json")
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir", cdir, "--out-json", out)
+            self.assertEqual(rc, 1)
+            self.assertIn("NOT like-for-like", err)
+            with open(out, encoding="utf-8") as fh:
+                self.assertTrue(json.load(fh)["errors"])
+        finally:
+            shutil.rmtree(tmp)
+
+
+class CampaignAndProbeSubcommands(unittest.TestCase):
+    def test_write_campaign_matches_committed_non_digest_fields(self):
+        rid = "20261124-002001-3a6eccf3"
+        tmp = tempfile.mkdtemp()
+        try:
+            out = os.path.join(tmp, "campaign.json")
+            rc, _o, _e = _run_lg2("write-campaign", "--out", out,
+                                  "--only-point=ff_-40c_rwcs", "--experiment=e2",
+                                  "--load-ma=50", "--cout-uf=0.33", "--esr-ohm=0")
+            self.assertEqual(rc, 0)
+            with open(out, encoding="utf-8") as fh:
+                got = json.load(fh)
+            with open(os.path.join(HERE, "evidence", rid, "campaign.json"),
+                      encoding="utf-8") as fh:
+                want = json.load(fh)
+        finally:
+            shutil.rmtree(tmp)
+        digests = {"producer_sha16", "loopgain2_sha256", "tmpl2v_sha16", "tmpl2i_sha16",
+                   "row10_wrapper_sha256"}
+        self.assertEqual({k: v for k, v in got.items() if k not in digests},
+                         {k: v for k, v in want.items() if k not in digests})
+        # The pins are live digests of the files on disk.
+        from file_hash import sha256_file
+        self.assertEqual(got["producer_sha16"], sha256_file(os.path.join(HERE, "loopgain2.py"), 16))
+        self.assertEqual(got["row10_wrapper_sha256"],
+                         sha256_file(os.path.join(HERE, "row10_loopgain2.py")))
+        for key, tmpl in (("tmpl2v_sha16", "tb_loopgain2v_cmos5l.spice.tmpl"),
+                          ("tmpl2i_sha16", "tb_loopgain2i_cmos5l.spice.tmpl")):
+            self.assertEqual(got[key], sha256_file(os.path.join(HERE, "testbench", tmpl), 16))
+
+    def test_write_campaign_default_is_legacy_full_grid(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            out = os.path.join(tmp, "campaign.json")
+            rc, _o, _e = _run_lg2("write-campaign", "--out", out)
+            self.assertEqual(rc, 0)
+            with open(out, encoding="utf-8") as fh:
+                doc = json.load(fh)
+        finally:
+            shutil.rmtree(tmp)
+        self.assertTrue(doc["legacy_point"])
+        self.assertTrue(doc["full_grid"])
+        self.assertEqual(doc["points"], 45)
+        self.assertIsNone(doc["e2"])
+
+    def test_op_shell_form_default_and_override(self):
+        rc, out, _e = _run_lg2("op")
+        d = lg2.DEFAULT_DECK_LITERALS
+        self.assertEqual(rc, 0)
+        self.assertEqual(out.splitlines(),
+                         ["True", "i1000ua_c1000nf_e0mohm", "1 mA, 1 uF, 0 ohm",
+                          d["LOAD_A"], d["COUT_F"], d["COUT_BOTTOM"], "0", d["ESR_LINE"]])
+        rc, out, _e = _run_lg2("op", "--load-ma=1")
+        lines = out.splitlines()
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(lines), 8)
+        self.assertEqual(lines[0], "True")   # explicit legacy value is still the legacy op
+        doc = json.loads(_run_lg2("op", "--load-ma=1", "--json")[1])
+        self.assertEqual(lines[3:7], [doc["netlist"]["load_a"], doc["netlist"]["cout_f"],
+                                      doc["esr"]["cout_bottom"], doc["netlist"]["esr_ohm"]])
+        self.assertEqual(lines[7], doc["esr"]["esr_line"])
+
+    def test_op_json_is_the_machine_document(self):
+        rc, out, _e = _run_lg2("op", "--json")
+        self.assertEqual(rc, 0)
+        doc = json.loads(out)
+        self.assertEqual(doc["default_literals"], lg2.DEFAULT_DECK_LITERALS)
+        self.assertTrue(doc["legacy"])
+
+    def _probe_dir(self, vout_ctl="1.2"):
+        # Real committed decks stand in for the three val_* exports.
+        tmp = tempfile.mkdtemp()
+        src = os.path.join(HERE, "corners", "20261011-165616-eabde108")
+        pairs = {"loopgain_ctl": f"{lg2.CTL_PREFIX}tt_27c_rtyp{lg2.SUFFIX}",
+                 "loopgain2v": f"{lg2.V_PREFIX}tt_27c_rtyp{lg2.SUFFIX}",
+                 "loopgain2i": f"{lg2.I_PREFIX}tt_27c_rtyp{lg2.SUFFIX}"}
+        for bench, name in pairs.items():
+            shutil.copy(os.path.join(src, name), os.path.join(tmp, f"val_{bench}_ac.csv"))
+            op = vout_ctl if bench == "loopgain_ctl" else "1.2"
+            with open(os.path.join(tmp, f"val_{bench}.log"), "w") as fh:
+                fh.write(f"{bench.upper()}_VOUT_OP {op}\n")
+        return tmp
+
+    def test_validate_probe_passes_on_committed_decks(self):
+        tmp = self._probe_dir()
+        try:
+            rc, out, _e = _run_lg2("validate-probe", "--dir", tmp)
+        finally:
+            shutil.rmtree(tmp)
+        self.assertEqual(rc, 0)
+        self.assertIn("validate: Middlebrook T", out)
+
+    def test_validate_probe_rejects_a_moved_dc_operating_point(self):
+        tmp = self._probe_dir(vout_ctl="1.3")
+        try:
+            rc, _o, err = _run_lg2("validate-probe", "--dir", tmp)
+        finally:
+            shutil.rmtree(tmp)
+        self.assertEqual(rc, 1)
+        self.assertIn("not bias-matched", err)
 
 
 if __name__ == "__main__":
