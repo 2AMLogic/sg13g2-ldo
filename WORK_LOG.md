@@ -16,6 +16,7 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ### 2026-11-27
 
+- **PR #401**: docs: correct the README T1 count after post-layout verification
 - **PR #403**: refactor: use the shared deck renderer and width table for E3
 - **Issue #402** (closed): sim/ldo-cmos5l-pvt-sweep/run_ccprobe.sh: drop the last sed @@TOKEN@@ renderer, inline check-template grep, and 3 PYEOF table queries
 
