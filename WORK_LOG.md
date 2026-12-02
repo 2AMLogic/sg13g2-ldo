@@ -6,8 +6,12 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+## Entries
+
 ### 2026-12-02
 
+- **PR #424**: refactor: move run_loopgain2.sh inline Python into loopgain2.py subcommands
+- **Issue #422** (closed): sim/ldo-cmos5l-pvt-sweep/run_loopgain2.sh: move 5 inline PYEOF heredocs and 7 python3 -c snippets into loopgain2.py
 - **PR #419**: test: seed negative-control setups with copies of the committed reports
 - **Issue #417** (closed): Reuse committed characterization reports in negative-control setup
 
