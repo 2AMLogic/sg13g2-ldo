@@ -3,7 +3,7 @@
 This roadmap is generated from the repository's current Loom label state.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T23:23:54Z (snapshot; compare against live labels)_
+_Generated: 2026-12-03T01:42:32Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -40,7 +40,6 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316)
-- **#425**: sim/ldo-cmos5l-pvt-sweep: move remaining 7 PYEOF heredocs, duplicate point tables, and test_ccprobe import out of run_e1op.sh, run_ccprobe.sh, and run_e4.sh
 
 ## PRs Awaiting Review
 
@@ -68,7 +67,7 @@ Issues carrying `loom:curated`.
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#428**: layout/run_flow.sh: move all 11 inline PY heredocs into a tested sibling CLI helper *(hermit)*
 
 ## Epics
 
@@ -82,11 +81,11 @@ _None._
 | Very important | 0 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 10 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 2 |
 | Curated | 6 |
-| Architect / Hermit proposals | 0 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 1 |
 <!-- guide:plan-body:end -->

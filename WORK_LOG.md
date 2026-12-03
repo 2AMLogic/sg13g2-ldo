@@ -10,6 +10,8 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ### 2026-12-02
 
+- **PR #426**: refactor: centralize E1, E3 and E4 sweep setup and validation in Python
+- **Issue #425** (closed): sim/ldo-cmos5l-pvt-sweep: move remaining 7 PYEOF heredocs, duplicate point tables, and test_ccprobe import out of run_e1op.sh, run_ccprobe.sh, and run_e4.sh
 - **PR #424**: refactor: move run_loopgain2.sh inline Python into loopgain2.py subcommands
 - **Issue #422** (closed): sim/ldo-cmos5l-pvt-sweep/run_loopgain2.sh: move 5 inline PYEOF heredocs and 7 python3 -c snippets into loopgain2.py
 - **PR #419**: test: seed negative-control setups with copies of the committed reports
