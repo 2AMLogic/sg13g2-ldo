@@ -388,7 +388,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-monte-carlo/run_campaign.sh",
         "passed": true,
-        "content_hash": "sha256:c6c089c73688ab259f8368cd4a3cef659489ae3d435ba21635a16388d720ffea"
+        "content_hash": "sha256:6644e2350e2a4f0214aabac62a1b7b529401e99f041d4dd95c7f855ac51cad1d"
       },
       {
         "check": "present",
