@@ -190,21 +190,7 @@ pex_row4_stage() {
   # request itself is not evidence and not committed: the report pins the
   # hashes of what actually ran (request, tb, design netlist) instead.
   rm -rf "${PEX_ROW4_REQUEST}"  # fresh scratch; the script-level EXIT trap removes it again on any exit path
-  python3 - "${REPO}" "${PEX_ROW4_REQUEST}" "${ROW4_ENVELOPE_PY}" <<'PY'
-import os, sys
-repo, req, envelope = sys.argv[1], sys.argv[2], sys.argv[3]
-sys.path.insert(0, os.path.dirname(os.path.join(repo, envelope)))
-import row4_envelope as r
-os.makedirs(req)
-_, models, osdi = r.resolve_env()
-depth = len(os.path.relpath(req, repo).split(os.sep))
-subs = {"design_netlist_include": r.design_netlist_include(depth),
-        "pdk_models_dir": models, "osdi_dir": osdi}
-files = r.request_files(subs, r.coords(), open(os.path.join(repo, r.TEMPLATE)).read())
-for name, text in files.items():
-    with open(os.path.join(req, name), "w") as f:
-        f.write(text)
-PY
+  python3 "${HERE}/flow_checks.py" render-pex-row4 "${REPO}" "${PEX_ROW4_REQUEST}" "${ROW4_ENVELOPE_PY}"
   # Testbench mode: the schematic leg runs the request exactly as authored;
   # the extracted leg re-runs it with only the DUT `.include` swapped for
   # this run's extraction. `--schematic-top` is the klayout-tools#6971
@@ -309,14 +295,7 @@ say "2. DRC -- klt's curated sg13cmos5l deck"
 # worktree) that produced it.
 ( cd "${DIR}" && klt drc --deck sg13cmos5l --format json "sg13cmos5l-${CELL}.gds" \
     > drc_report.json )
-python3 - "${DIR}/drc_report.json" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1]))
-print(f"  status: {d['status']}  violations: {d['violation_count']}  {d['rule_counts']}")
-print(f"  rule categories in scope: {len(d['coverage']['deck_scope'])} -> "
-      f"{', '.join(d['coverage']['deck_scope'])}")
-sys.exit(0 if d['violation_count'] == 0 else 1)
-PY
+python3 "${HERE}/flow_checks.py" check-drc "${DIR}/drc_report.json"
 
 say "3. DRC -- the PDK's own ihp-sg13cmos5l deck"
 echo " 3a. full-strength tables"
@@ -329,68 +308,16 @@ run_pdk_deck "${GDS}" "${WORK}/pdk_precheck.lyrdb" -rd precheck_drc=true \
 # summarised here -- counts read back from the two .lyrdb reports and their
 # logs, plus the exact invocation, so the numbers in layout/README.md can be
 # traced without re-running anything.
-python3 - "${DIR}/drc_pdk_deck_report.json" "${WORK}/pdk_full.lyrdb" \
-  "${WORK}/pdk_precheck.lyrdb" "${PDK_DECK#"${PDK_ROOT}/"}" "${TABLES_FULL}" \
-  "${TABLES_PRECHECK}" <<'PY'
-import json, pathlib, subprocess, sys
-out, full, pre, deck, tf, tp = sys.argv[1:7]
-def read(stem):
-    return {
-        "rules_executed": int(pathlib.Path(stem + ".rules").read_text().strip()),
-        "violations": int(pathlib.Path(stem + ".count").read_text().strip()),
-    }
-klayout_v = subprocess.run(["klayout", "-v"], capture_output=True, text=True).stdout.strip()
-report = {
-    "schema": "sg13g2-ldo.drc.pdk-deck/1",
-    "deck": deck,  # relative to $PDK_ROOT -- the install is not in this repo
-    "engine": f"standalone {klayout_v}",
-    "invocations": [
-        {"name": "full-strength tables", "tables": tf.split(),
-         "deck_vars": ["no_feol=true", "no_beol=true"], **read(full)},
-        {"name": "precheck-mode tables", "tables": tp.split(),
-         "deck_vars": ["no_feol=true", "no_beol=true", "precheck_drc=true"], **read(pre)},
-    ],
-    "skipped_rules": {
-        "Gat.a1, Gat.a2": "1.2 V (LV) FET channel-length rules; this design has no LV FET",
-        "Gat.g, M1.g, M1.i, Mn.g, Mn.i": (
-            "45-degree-geometry rules; unrunnable on this host (the deck uses "
-            "with_angle(45, absolute), which this KLayout build does not provide) "
-            "and vacuous for this layout, which generate.py asserts is Manhattan"),
-        "3_2_angle table": "same construct, same reason",
-        "Seal.k, Seal.l, Seal.m, Seal.n": "seal-ring rules; no EdgeSeal drawn",
-        "density.drc": "not part of the deck's own `main` table selection",
-    },
-}
-report["violations_total"] = sum(i["violations"] for i in report["invocations"])
-report["rules_executed_total"] = sum(i["rules_executed"] for i in report["invocations"])
-pathlib.Path(out).write_text(json.dumps(report, indent=2) + "\n")
-print(f"  wrote {pathlib.Path(out).name}: "
-      f"{report['rules_executed_total']} rules, "
-      f"{report['violations_total']} violations")
-PY
+python3 "${HERE}/flow_checks.py" write-pdk-drc-report \
+  "${DIR}/drc_pdk_deck_report.json" "${WORK}/pdk_full.lyrdb" \
+  "${WORK}/pdk_precheck.lyrdb" "${PDK_DECK#"${PDK_ROOT}/"}" \
+  "${TABLES_FULL}" "${TABLES_PRECHECK}"
 
 say "4. DRC negative control -- a deliberately broken copy must NOT be clean"
-python3 - "${GDS}" "${WORK}/broken.gds" <<'PY'
-import sys
-import klayout.db as kdb
-ly = kdb.Layout(); ly.read(sys.argv[1])
-top = ly.top_cell()
-# Two planted defects, one per deck: a 0.10 um Metal1 stub (min width 0.16,
-# rule M1.a / metal1.width.1) and a 0.30 um Cont (Cnt.a fixes the size at
-# 0.16 um exactly, min AND max).
-m1 = ly.layer(kdb.LayerInfo(8, 0)); cont = ly.layer(kdb.LayerInfo(6, 0))
-top.shapes(m1).insert(kdb.Box(-2000, -80000, -1900, -70000))
-top.shapes(cont).insert(kdb.Box(-2000, -60000, -1700, -59700))
-ly.write(sys.argv[2])
-PY
+python3 "${HERE}/flow_checks.py" mutate-drc-gds "${GDS}" "${WORK}/broken.gds"
 # `klt drc` exits 3 when it finds violations -- which is the point here.
 klt drc --deck sg13cmos5l --format json "${WORK}/broken.gds" > "${WORK}/broken_curated.json" || true
-python3 - "${WORK}/broken_curated.json" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1]))
-print(f"  curated deck on the broken copy: {d['status']} {d['rule_counts']}")
-sys.exit(0 if d['violation_count'] > 0 else 1)
-PY
+python3 "${HERE}/flow_checks.py" check-drc-control "${WORK}/broken_curated.json"
 run_pdk_deck "${WORK}/broken.gds" "${WORK}/broken_full.lyrdb" -rd "tables=${TABLES_FULL}"
 test "$(cat "${WORK}/broken_full.lyrdb.count")" -gt 0 || {
   echo "  PDK deck did not flag the planted defect -- the deck is not seeing this layout" >&2
@@ -408,14 +335,7 @@ say "5. extract"
     --pins VIN,VOUT,VSS,VREF,IBIAS,EN --defer-resistor-fixed-offset \
     -o "sg13cmos5l-${CELL}.extracted.spice" --format json \
     "sg13cmos5l-${CELL}.gds" > extract_report.json )
-python3 - "${DIR}/extract_report.json" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1]))
-print(f"  devices: {d['device_counts']}")
-print(f"  nets:    {[n['name'] for n in d['nets']]}")
-expected = {"pfet": 128, "nfet": 5, "rhigh": 3, "cap_cmomi": 1}
-sys.exit(0 if d['device_counts'] == expected else 1)
-PY
+python3 "${HERE}/flow_checks.py" check-extract "${DIR}/extract_report.json"
 
 say "5b. HV-flavour control -- the same layout without its ThickGateOx marker"
 # The drawn ThickGateOx (44/0) is what makes these devices the HV flavour.
@@ -423,13 +343,7 @@ say "5b. HV-flavour control -- the same layout without its ThickGateOx marker"
 # the marker must change every binding from sg13_hv_* to sg13_lv_*: that is
 # the direct evidence that the HV flavour is drawn and recognised, not
 # assumed.
-python3 - "${GDS}" "${WORK}/no_tgo.gds" <<'PY'
-import sys
-import klayout.db as kdb
-ly = kdb.Layout(); ly.read(sys.argv[1])
-ly.top_cell().shapes(ly.layer(kdb.LayerInfo(44, 0))).clear()
-ly.write(sys.argv[2])
-PY
+python3 "${HERE}/flow_checks.py" strip-tgo-gds "${GDS}" "${WORK}/no_tgo.gds"
 PDK_ROOT="${PDK_ROOT}" klt extract --deck sg13cmos5l --pdk ihp-sg13cmos5l --top "${TOP}" \
   -o "${WORK}/hv.spice" "${GDS}" > /dev/null
 PDK_ROOT="${PDK_ROOT}" klt extract --deck sg13cmos5l --pdk ihp-sg13cmos5l --top "${TOP}" \
@@ -460,15 +374,7 @@ cat > "${DIR}/lvs_request.json" <<EOF
 }
 EOF
 ( cd "${DIR}" && klt lvs lvs_request.json --format json > lvs_report.json ) || true
-python3 - "${DIR}/lvs_report.json" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1]))
-print(f"  status: {d['status']}")
-print(f"  counts: {d['counts']}")
-for m in d.get('mismatches', []):
-    print(f"  {m['severity']}: {m['category']}: {m['description']}")
-sys.exit(0 if d['status'] == 'match' else 1)
-PY
+python3 "${HERE}/flow_checks.py" check-lvs "${DIR}/lvs_report.json"
 
 say "7. LVS negative controls -- every mutation MUST mismatch"
 control() {  # <name> <sed-expression|@drop:REGEX> <what it breaks>
@@ -487,15 +393,7 @@ control() {  # <name> <sed-expression|@drop:REGEX> <what it breaks>
  "options":{"combine_devices":true}}
 EOF
   klt lvs "${WORK}/${name}.json" --format json > "${WORK}/${name}.out.json" || true
-  python3 - "${WORK}/${name}.out.json" "${name}" "${what}" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1]))
-cats = sorted({m['category'] for m in d.get('mismatches', []) if m['severity'] == 'error'})
-print(f"  {sys.argv[2]} ({sys.argv[3]}): status={d['status']}  {cats}")
-# A control that mismatches only because the request itself is malformed
-# proves nothing: the mutation must be what breaks the compare.
-sys.exit(0 if d['status'] != 'match' and 'reference.unresolved_subckt_call' not in cats else 1)
-PY
+  python3 "${HERE}/flow_checks.py" check-lvs-control "${WORK}/${name}.out.json" "${name}" "${what}"
 }
 # Topology mutation: move Mn3's gate off G1 onto N1. Nothing about the drawn
 # geometry changes -- only the reference's claim about which net drives it.
@@ -542,32 +440,12 @@ ERC_GDS_REL="layout/sg13cmos5l-${CELL}/sg13cmos5l-${CELL}.gds"
 ERC_SPEC_REL="layout/sg13cmos5l-${CELL}/erc-supply-spec.json"
 ( cd "${REPO}" && klt erc "${ERC_GDS_REL}" "${ERC_SPEC_REL}" --deck sg13cmos5l --format json \
     > "${ERC_REPORT}" ) || test $? -eq 4
-python3 - "${ERC_REPORT}" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1]))
-cov = d["erc_coverage"]
-ties = sorted(i for i in cov["checked"] if i.startswith("erc.missing_tie:"))
-print(f"  erc_status: {d['erc_status']}  findings: {d['erc_finding_count']}")
-print(f"  ties checked: {ties}")
-print(f"  checked_by_assertion: {cov['checked_by_assertion']}")
-print(f"  skipped: {cov['skipped']}  inapplicable: {cov['inapplicable']}")
-rules = {f["rule"] for f in d["erc_findings"]}
-ok = (d["erc_status"] == "clean" and not d["erc_findings"] and len(ties) == 3
-      and not cov["skipped"] and not cov["inapplicable"]
-      and sorted(cov["checked_by_assertion"]) == ties)
-sys.exit(0 if ok else 1)
-PY
+python3 "${HERE}/flow_checks.py" check-erc "${ERC_REPORT}"
 
 say "8b. ERC negative control -- one tap box moved off its tap MUST be flagged"
 python3 "${HERE}/erc_ties.py" --mutate "${TAPS}" "${ERC_SPEC}" "${WORK}/erc-mutated-spec.json"
 ( cd "${REPO}" && klt erc "${ERC_GDS_REL}" "${WORK}/erc-mutated-spec.json" --deck sg13cmos5l --format json \
     > "${WORK}/erc-mutated.json" ) || test $? -ne 1
-python3 - "${WORK}/erc-mutated.json" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1]))
-hits = [f for f in d["erc_findings"] if f["rule"] == "erc.missing_tie"]
-print(f"  mutated spec: erc_status={d['erc_status']}  missing_tie findings={len(hits)}")
-sys.exit(0 if hits else 1)
-PY
+python3 "${HERE}/flow_checks.py" check-erc-control "${WORK}/erc-mutated.json"
 
 say "done"
