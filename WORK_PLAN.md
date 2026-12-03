@@ -3,12 +3,12 @@
 This roadmap is generated from the repository's current Loom label state.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-03T04:58:13Z (snapshot; compare against live labels)_
+_Generated: 2026-12-03T08:39:20Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#430**: chore(loom): resync installed Loom to v0.20.77 *(held: champion merge-risk hold)*
+- **#436**: chore(loom): resync installed Loom to v0.20.78 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -26,7 +26,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#428**: layout/run_flow.sh: move all 11 inline PY heredocs into a tested sibling CLI helper
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -50,7 +50,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#430**: chore(loom): resync installed Loom to v0.20.77 *(held: champion merge-risk hold)*
+- **#436**: chore(loom): resync installed Loom to v0.20.78 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -78,7 +78,7 @@ _None._
 | Operator merge-risk holds | 1 |
 | Very important | 0 |
 | Important | 1 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 10 |
 | PRs awaiting review | 0 |
