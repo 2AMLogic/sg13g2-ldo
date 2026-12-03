@@ -47,6 +47,12 @@ from collections import OrderedDict
 from pathlib import Path
 
 _MC_SUFFIX = re.compile(r"/mc\d+$")
+DEFAULT_TARGET_YIELD = 0.99
+DEFAULT_NC_DESCRIPTION = (
+    "deterministic negative control: VREF forced 0.90 V -> 0.93 V "
+    "(+30 mV, ~+60 mV on VOUT through the 2:1 divider), same netlist, "
+    "corner, seed and sample indices as the nominal population"
+)
 
 
 def _value(corner: dict, name: str):
@@ -160,8 +166,8 @@ def _entry(name, unit, limits, pop, policy, source_corners):
     return e
 
 
-def build(report: dict, negctl: dict | None, name: str, target_yield,
-          nc_description: str, policy: str = "errored"):
+def build(report: dict, negctl: dict | None, name: str, target_yield=DEFAULT_TARGET_YIELD,
+          nc_description: str = DEFAULT_NC_DESCRIPTION, policy: str = "errored"):
     """Return (docs, negctl_docs): label -> sample-set document."""
     limits, unit = _limits(report, name, target_yield)
     pops = split_report(report, name)
@@ -187,13 +193,20 @@ def build(report: dict, negctl: dict | None, name: str, target_yield,
     return docs, nc_docs
 
 
+def sample_files(docs, nc_docs):
+    """Yield the file name and document for each population."""
+    for suffix, group in ((".samples.json", docs), (".negctl.samples.json", nc_docs)):
+        for label, doc in group.items():
+            yield f"{label}{suffix}", doc
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--report", required=True, type=Path)
     ap.add_argument("--negctl", type=Path)
     ap.add_argument("--outdir", required=True, type=Path)
     ap.add_argument("--measurement", default="vout_v")
-    ap.add_argument("--target-yield", type=float, default=0.99,
+    ap.add_argument("--target-yield", type=float, default=DEFAULT_TARGET_YIELD,
                     help="planning yield the lower confidence bound is checked "
                     "against (README.md 'Sample size'); not a ratified spec value")
     ap.add_argument("--no-target-yield", action="store_true",
@@ -201,12 +214,7 @@ def main(argv=None) -> int:
                     "fails) -- for diagnostic populations that make no claim")
     ap.add_argument("--null-policy", choices=("errored", "failed_unmeasurable"),
                     default="errored")
-    ap.add_argument(
-        "--nc-description",
-        default="deterministic negative control: VREF forced 0.90 V -> 0.93 V "
-        "(+30 mV, ~+60 mV on VOUT through the 2:1 divider), same netlist, "
-        "corner, seed and sample indices as the nominal population",
-    )
+    ap.add_argument("--nc-description", default=DEFAULT_NC_DESCRIPTION)
     a = ap.parse_args(argv)
     report = json.loads(a.report.read_text())
     negctl = json.loads(a.negctl.read_text()) if a.negctl else None
@@ -217,14 +225,13 @@ def main(argv=None) -> int:
         print("no Monte Carlo draws in report", file=sys.stderr)
         return 1
     a.outdir.mkdir(parents=True, exist_ok=True)
-    for suffix, group in ((".samples.json", docs), (".negctl.samples.json", nc_docs)):
-        for label, doc in group.items():
-            p = a.outdir / f"{label}{suffix}"
-            p.write_text(json.dumps(doc, indent=1) + "\n")
-            m = doc["measurements"][0]
-            print(f"{p.name}: {len(m['samples'])} samples, "
-                  f"{sum(s is None for s in m['samples'])} null, "
-                  f"{m['inconclusive']} inconclusive")
+    for filename, doc in sample_files(docs, nc_docs):
+        p = a.outdir / filename
+        p.write_text(json.dumps(doc, indent=1) + "\n")
+        m = doc["measurements"][0]
+        print(f"{p.name}: {len(m['samples'])} samples, "
+              f"{sum(s is None for s in m['samples'])} null, "
+              f"{m['inconclusive']} inconclusive")
     return 0
 
 

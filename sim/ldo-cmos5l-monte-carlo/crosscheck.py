@@ -22,16 +22,20 @@ one JSON document with:
                 full-mismatch tt sigma.
   yield         the verdict fields of every committed klt yield report.
 
-Usage: crosscheck.py <record-dir> [--csv <out.csv>]
+Usage: crosscheck.py <record-dir> [--csv <out.csv> | --check]
 
 --csv also writes one row per simulated draw (every request, every draw,
 nothing filtered): the raw-sample table the record's .csv carries.
+--check compares derived files byte for byte and checks campaign invariants.
 """
 from __future__ import annotations
 
+import argparse
 import csv
+import io
 import json
 import math
+import os
 import statistics
 import sys
 from pathlib import Path
@@ -53,7 +57,17 @@ COMMITTED_TT_NOM_TOL_V = 1e-6
 
 
 def load(p: Path):
-    return json.loads(p.read_text())
+    try:
+        return json.loads(p.read_text())
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{p}: {exc}") from exc
+
+
+def read_reports(rec: Path):
+    raw = {n: load(rec / "raw" / f"row2-{n}.sim.json")
+           for n in ("probe", "mc", "attribution", "negctl", "repro")}
+    yields = {p.relative_to(rec): load(p) for p in sorted((rec / "yield").rglob("*.yield.json"))}
+    return raw, yields
 
 
 def _mc_corners(report):
@@ -180,14 +194,13 @@ def attribution(att: dict, mc: dict, nominal_oid: str) -> dict:
     return out
 
 
-def yield_summary(rec: Path) -> dict:
+def yield_summary(reports: dict) -> dict:
     out = {}
-    for p in sorted((rec / "yield").rglob("*.yield.json")):
-        d = load(p)
+    for path, d in reports.items():
         m = d["measurements"][0]
         nc = m.get("negative_control") or {}
         cap = m.get("capability") or {}
-        out[str(p.relative_to(rec))] = {
+        out[str(path)] = {
             "status": d.get("status"), "n": m.get("n"), "errored": m.get("errored"),
             "failed_unmeasurable": m.get("failed_unmeasurable"), "inconclusive": m.get("inconclusive"),
             "mean_v": m["distribution"].get("mean"), "stdev_v": m["distribution"].get("stddev"),
@@ -219,20 +232,9 @@ def draw_rows(name: str, report: dict):
                "vout_status": mst, "value_state": state}
 
 
-def main(argv=None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
-    csv_out = None
-    if len(argv) == 3 and argv[1] == "--csv":
-        csv_out = Path(argv[2])
-        argv = argv[:1]
-    if len(argv) != 1:
-        print(__doc__, file=sys.stderr)
-        return 2
-    rec = Path(argv[0])
-    raw = {n: load(rec / "raw" / f"row2-{n}.sim.json")
-           for n in ("probe", "mc", "attribution", "negctl", "repro")}
+def build_doc(rec: Path, raw: dict, yields: dict) -> dict:
     nominal = _only_oid(raw["repro"])
-    doc = {
+    return {
         "record": rec.name,
         "accounting": [accounting(n, r) for n, r in raw.items()],
         "seeds": {n: seeds_distinct(r) for n, r in raw.items() if n != "probe"},
@@ -241,16 +243,109 @@ def main(argv=None) -> int:
         "attribution": attribution(raw["attribution"], raw["mc"], nominal),
         "probe": [{"corner_id": c["corner_id"], "status": c["status"],
                    "vout_v": b._value(c, MEAS)[0]} for c in raw["probe"]["corners"]],
-        "yield": yield_summary(rec),
+        "yield": yield_summary(yields),
     }
-    print(json.dumps(doc, indent=1))
-    if csv_out is not None:
-        with csv_out.open("w", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=CSV_FIELDS, lineterminator="\n")
-            w.writeheader()
-            for n, r in raw.items():
-                for row in draw_rows(n, r):
-                    w.writerow(row)
+
+
+def render_csv(raw: dict) -> str:
+    buf = io.StringIO(newline="")
+    writer = csv.DictWriter(buf, fieldnames=CSV_FIELDS, lineterminator="\n")
+    writer.writeheader()
+    for name, report in raw.items():
+        writer.writerows(draw_rows(name, report))
+    return buf.getvalue()
+
+
+def invariant_failures(doc: dict) -> list[str]:
+    failures = []
+    if not doc["reproduction"]["ok"]:
+        failures.append("reproduction")
+    if not all(v["ok"] for v in doc["seeds"].values()):
+        failures.append("seeds")
+    checks = doc["attribution"]["checks"]
+    if not (checks.get("no_mismatch_zero_spread") and checks.get("no_mismatch_matches_committed_corner")):
+        failures.append("sampler control")
+    if doc["negctl_pairs"]["seed_mismatches"] != 0:
+        failures.append("negative-control seed pairing")
+    for account in doc["accounting"]:
+        for oid, pop in account["populations"].items():
+            if pop["draws"] != pop["usable"] + pop["null"] + pop["inconclusive"]:
+                failures.append(f"accounting {account['request']} {oid}")
+    return failures
+
+
+def check_record(rec: Path) -> list[str]:
+    """Rebuild the derived artifacts in memory and report all discrepancies."""
+    rec = rec.absolute()
+    if not rec.is_dir():
+        return [f"no such record dir: {rec}"]
+    try:
+        raw, yields = read_reports(rec)
+        return check_artifacts(rec, raw, yields)
+    except (OSError, ValueError, SystemExit) as exc:
+        # The yield builder also uses SystemExit for invalid campaign inputs.
+        return [str(exc)]
+
+
+def check_artifacts(rec: Path, raw: dict, yields: dict) -> list[str]:
+    failures = []
+    expected = {}
+    for folder, (docs, nc_docs) in (
+        (Path("yield"), b.build(raw["mc"], raw["negctl"], MEAS)),
+        (Path("yield/attribution"), b.build(raw["attribution"], None, MEAS, target_yield=None)),
+    ):
+        if not docs:
+            return [f"no Monte Carlo draws for {folder}"]
+        if not any(p.parent == folder for p in yields):
+            failures.append(f"no yield reports in {folder}")
+        for name, sample in b.sample_files(docs, nc_docs):
+            expected[rec / folder / name] = json.dumps(sample, indent=1) + "\n"
+
+    samples = set((rec / "yield").rglob("*.samples.json"))
+    for path in sorted(samples - expected.keys()):
+        failures.append(f"extra: {path.relative_to(rec)}")
+    for path, report in yields.items():
+        name = report.get("samples")
+        if not (isinstance(name, str) and Path(name).name == name and name.endswith(".samples.json")
+                and (rec / path.parent / name).is_file()):
+            failures.append(f"dangling samples path in {path}: {name}")
+
+    doc = build_doc(rec, raw, yields)
+    expected[rec / "crosscheck.json"] = json.dumps(doc, indent=1) + "\n"
+    expected[rec.parent / (rec.name + ".csv")] = render_csv(raw)
+    for path, content in expected.items():
+        if not path.is_file():
+            failures.append(f"missing: {os.path.relpath(path, rec)}")
+        elif path.read_bytes() != content.encode("utf-8"):
+            failures.append(f"drift: {os.path.relpath(path, rec)}")
+    invariants = invariant_failures(doc)
+    if invariants:
+        failures.append("crosscheck invariants failed: " + ", ".join(invariants))
+    return failures
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("record", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--csv", type=Path)
+    args = parser.parse_args(argv)
+    rec = args.record.absolute()
+    if args.check:
+        failures = check_record(rec)
+        if failures:
+            for failure in failures:
+                print(failure, file=sys.stderr)
+            print("record check FAILED: re-run 'run_campaign.sh analyse' and review the diff", file=sys.stderr)
+            return 1
+        print("record check OK: sample sets, crosscheck.json and CSV reproduce exactly from the raw reports",
+              file=sys.stderr)
+        return 0
+    raw, yields = read_reports(rec)
+    print(json.dumps(build_doc(rec, raw, yields), indent=1))
+    if args.csv is not None:
+        args.csv.write_bytes(render_csv(raw).encode("utf-8"))
     return 0
 
 
