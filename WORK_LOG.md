@@ -10,6 +10,7 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ### 2026-12-03
 
+- **PR #436**: chore(loom): resync installed Loom to v0.20.78
 - **PR #434**: refactor: verify Monte Carlo campaign records in one Python process
 - **Issue #433** (closed): sim/ldo-cmos5l-monte-carlo/run_campaign.sh: move inline check heredoc, python3 -c loop, and temp-dir diffing into crosscheck.py --check
 - **PR #432**: refactor: move layout/run_flow.sh inline Python into flow_checks.py
