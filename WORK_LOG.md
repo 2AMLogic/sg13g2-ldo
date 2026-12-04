@@ -8,6 +8,10 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-04
+
+- **PR #443**: chore(loom): resync installed Loom to v0.20.87
+
 ### 2026-12-03
 
 - **PR #436**: chore(loom): resync installed Loom to v0.20.78
