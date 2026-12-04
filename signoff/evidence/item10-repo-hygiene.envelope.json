@@ -24,7 +24,7 @@
         "role": "hygiene",
         "path": "CLAUDE.md",
         "passed": true,
-        "content_hash": "sha256:58779a8f707777c1fc8749fb1495599fcbef712aa81cf5dcb3bf4a6a72e37413"
+        "content_hash": "sha256:68271a0bad20b441f1b633a4ce353e17ce6491d378b403948ca00616233f197f"
       },
       {
         "check": "present",
