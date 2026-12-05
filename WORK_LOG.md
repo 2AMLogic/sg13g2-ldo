@@ -8,8 +8,13 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-05
+
+- **PR #446**: chore(loom): resync installed Loom to v0.20.92
+
 ### 2026-12-04
 
+- **PR #445**: Install Repo Skills 0.27.8
 - **PR #443**: chore(loom): resync installed Loom to v0.20.87
 
 ### 2026-12-03
