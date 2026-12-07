@@ -364,12 +364,13 @@ def check_record(rid, problems):
         record_dir, rid, problems, report=report, prov=prov, slug="row4",
         request_files_fn=request_files, template_rel=TEMPLATE,
         summarise_report=summarise_report, summary_md=summary_md)
-    if report is not None and request is not None:
+    if report is not None:
         re_.check_hash_pins(record_dir, rid, problems, report, slug="row4",
                             tail=f"row4-envelope/{rid}/tb.spice")
-        re_.check_declared_gates(rid, problems, report, request,
-                                 measurements_fn=measurements, graded=GRADED,
-                                 row_id=ROW4_ID, slug="row4")
+        if request is not None:
+            re_.check_declared_gates(rid, problems, report, request,
+                                     measurements_fn=measurements, graded=GRADED,
+                                     row_id=ROW4_ID, slug="row4")
     return summ
 
 

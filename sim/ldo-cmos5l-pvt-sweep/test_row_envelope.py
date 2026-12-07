@@ -139,6 +139,26 @@ class GateChecks(unittest.TestCase):
         return (re_.read_json(os.path.join(tmp, "report.json")),
                 re_.read_json(os.path.join(tmp, "request.json")))
 
+    def test_missing_request_does_not_hide_input_hash_mismatch(self):
+        for driver in (r4, r5, r7):
+            with self.subTest(driver=driver.__name__), tempfile.TemporaryDirectory() as root:
+                rid = driver.records()[0]
+                record = os.path.join(root, rid)
+                shutil.copytree(os.path.join(driver.ROOT, rid), record,
+                                ignore=shutil.ignore_patterns("request.json"))
+                path = os.path.join(record, "report.json")
+                report = re_.read_json(path)
+                report["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
+                with open(path, "w") as f:
+                    json.dump(report, f)
+
+                problems = []
+                with mock.patch.object(driver, "ROOT", root):
+                    driver.check_record(rid, problems)
+                self.assertTrue(any("cannot read request.json" in p for p in problems), problems)
+                self.assertTrue(any("envelope provenance.input.content_hash" in p
+                                    for p in problems), problems)
+
     def test_relaxed_limit_in_the_request_is_caught(self):
         for driver, slug in ((r4, "row4"), (r7, "row7")):
             with self.subTest(driver=slug):
