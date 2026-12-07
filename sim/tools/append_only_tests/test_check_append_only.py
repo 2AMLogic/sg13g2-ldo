@@ -1,7 +1,11 @@
 """Offline tests for sim/tools/check_append_only.py (issue #102).
 
 Builds temporary git repositories and drives the real CLI. Run:
-    python3 -m unittest discover -s sim/tools -p 'test_*.py' -v
+    python3 -m unittest discover -s sim/tools/append_only_tests -p 'test_*.py' -v
+
+This directory is deliberately not a package (no __init__.py), so discovery
+from sim/tools does not descend into it: CI runs this suite in the
+sim-append-only job alone, not in the characterization-report job (#455).
 """
 import json
 import os
@@ -11,7 +15,7 @@ import sys
 import tempfile
 import unittest
 
-CHECKER = pathlib.Path(__file__).resolve().parent / "check_append_only.py"
+CHECKER = pathlib.Path(__file__).resolve().parent.parent / "check_append_only.py"
 ALLOW = "sim/tools/append_only_allowlist.json"
 CLASSES = ("records", "corners", "netlist-snapshots", "evidence",
            "backend-validation", "startup")

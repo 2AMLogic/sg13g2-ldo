@@ -145,7 +145,8 @@ statement does too.
 
 This is mechanically enforced on pull requests by
 [`tools/check_append_only.py`](tools/check_append_only.py) (CI job
-`sim-append-only`; tests in `tools/test_check_append_only.py`). It diffs the
+`sim-append-only`; tests in
+`tools/append_only_tests/test_check_append_only.py`). It diffs the
 PR head against its merge base and rejects any path that already existed at
 the merge base and was modified, deleted, type-changed, renamed away, or
 overwritten. New files and new record IDs always pass. The protected set is

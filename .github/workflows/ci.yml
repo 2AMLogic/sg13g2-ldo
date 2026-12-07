@@ -601,7 +601,10 @@ jobs:
           python-version: "3.12"
 
       - name: Append-only checker tests (temporary git repos, real CLI)
-        run: python3 -m unittest discover -s sim/tools -p 'test_check_append_only.py' -v
+        # The fixture lives in sim/tools/append_only_tests/, deliberately not
+        # a package: discovery from sim/tools (the characterization-report
+        # job) does not descend into it, so this suite runs here alone (#455).
+        run: python3 -m unittest discover -s sim/tools/append_only_tests -p 'test_check_append_only.py' -v
 
       - name: Landed sim/ evidence is unmodified
         env:
@@ -662,44 +665,16 @@ jobs:
       - name: design/ netlist helper tests (fixtures only; no xschem/PDK)
         run: python3 -m unittest discover -s design -p 'test_*.py' -v
 
-      - name: Preflight output-validation tests (--check-env gate, stub simulator, no PDK)
-        run: python3 -m unittest discover -s sim/tools -p 'test_preflight.py' -v
-
-      - name: OSDI libLLVM21 helper tests (dpkg-deb diagnostic fixtures; no PDK / no network)
-        # Issue #325: drives ensure_libllvm21 from build-osdi.sh in a stub
-        # environment (PATH holding only cat, empty LLVM cache, decoy
-        # LD_LIBRARY_PATH) so the missing-dpkg-deb diagnostic stays one
-        # actionable install instruction and a populated cache still short-
-        # circuits without the extractor.
-        run: python3 -m unittest discover -s sim/tools -p 'test_build_osdi.py' -v
-
-      - name: Shared @@TOKEN@@ renderer tests (byte-identity vs the old sed chains; no PDK / no simulator)
-        # Issue #236: sim/tools/render_deck.py is the one template renderer
-        # every sweep/campaign driver calls. Its tests freeze each pre-#236
-        # site's substitution chain as data and prove, per real template,
-        # that sed and the renderer stay byte-identical -- the "decks do not
-        # move" gate, re-proven every push.
-        run: python3 -m unittest discover -s sim/tools -p 'test_render_deck.py' -v
-
-      - name: Shared sha256-file helper tests (equivalence vs the pre-#362 hand-rolled copies; no PDK / no simulator)
-        # Issue #362: sim/tools/file_hash.py is the one file-digest helper
-        # the sweep/campaign drivers call for their producer pins. Its tests
-        # freeze the pre-#362 hand-rolled copies' digests as oracles, so the
-        # consolidation stays behaviour-identical -- re-proven every push.
-        run: python3 -m unittest discover -s sim/tools -p 'test_file_hash.py' -v
-
-      - name: Shared PDK revision pin check tests (E1/E3/E4 lookup order and fail-closed controls; no PDK / no simulator)
-        # Issue #379: sim/tools/pdk_pin.py is the one SG13CMOS5L revision
-        # check called by run_e1op.sh, run_ccprobe.sh and run_e4.sh. Exercises
-        # fetcher/.git/fleet lookup precedence, conflicting markers, and
-        # malformed/unreadable metadata against temporary directories and the
-        # three real drivers.
-        run: python3 -m unittest discover -s sim/tools -p 'test_pdk_pin.py' -v
-
-      - name: Test-main-guard checker unit tests (fixtures + negative controls; offline)
-        # Issue #247: unit tests for sim/tools/check_test_main_guard.py in
-        # the same temp-git-repo shape as test_check_append_only.py.
-        run: python3 -m unittest discover -s sim/tools -p 'test_check_test_main_guard.py' -v
+      - name: sim/tools unit tests (offline helper fixtures and negative controls; no PDK / no simulator)
+        # Issue #455: one discovery step for every top-level test_*.py under
+        # sim/tools, so a new tool fixture runs in CI without a second
+        # registration here. Suites today: test_preflight.py (--check-env
+        # gate, stub simulator), test_build_osdi.py (#325), test_render_deck.py
+        # (#236), test_file_hash.py (#362), test_pdk_pin.py (#379) and
+        # test_check_test_main_guard.py (#247). append_only_tests/ is not a
+        # package, so discovery does not descend into it: the append-only
+        # checker's own tests run in the sim-append-only job alone.
+        run: python3 -m unittest discover -s sim/tools -p 'test_*.py' -v
 
       - name: Tracked test files keep the `if __name__` guard last (offline)
         # Issue #247 (the trap #235 paid for): unittest.main() inside the
