@@ -82,10 +82,9 @@ name: CI
 # xschem export and diffs the result), and gating it would mean CI checks
 # nothing on an ordinary PR (a schematic edit that forgets to re-run the
 # export, or that breaks ERC, should fail loudly on the PR that introduces
-# it, not wait for a nightly job). The PDK-free tier is the last five jobs
-# above. The IHP-Open-PDK fetch (~350 MB, pinned to v0.3.0,
-# checksum-verified by 2AMLogic/klayout-tools' own fetch script) is cached
-# across runs via actions/cache to keep the steady-state cost low.
+# it, not wait for a nightly job). The IHP-Open-PDK fetch (~350 MB, pinned
+# to v0.3.0, checksum-verified by 2AMLogic/klayout-tools' own fetch script)
+# is cached across runs via actions/cache to keep the steady-state cost low.
 #
 # The ihp-sg13cmos5l PDK (the ihp-sg13cmos5l/ subtree of IHP-GmbH/IHP-Open-PDK
 # `dev`, pinned to a commit and checksum-verified by klayout-tools'
@@ -498,9 +497,10 @@ jobs:
     # Exit codes: 0 means every T1 item met (tier: T1); 3 means the report
     # ran clean and says the block is NOT yet T1 -- both are successful,
     # well-formed grading runs and neither fails this job. Anything else is
-    # an error envelope and a real failure. The honest committed state today
-    # is exit 3 with t1_met_count 8/11 (items 1, 2, 3, 4, 8, 9, 10, 11); when this block actually reaches T1
-    # the job keeps passing with exit 0 and a fuller report.
+    # an error envelope and a real failure. The honest committed state is
+    # whatever `signoff/sg13g2-ldo.t1-report.json` says (`t1_met_count` and
+    # each item's `reason`); when this block actually reaches T1 the job
+    # keeps passing with exit 0 and a fuller report.
     runs-on: ubuntu-latest
     steps:
       - name: Check out sg13g2-ldo
