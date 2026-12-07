@@ -241,8 +241,10 @@ def write_or_check(record_dir, files, check):
         if check:
             if not os.path.exists(path):
                 bad.append(f"{name}: missing")
-            elif open(path).read() != text:
-                bad.append(f"{name}: stale")
+            else:
+                with open(path) as f:
+                    if f.read() != text:
+                        bad.append(f"{name}: stale")
         else:
             with open(path, "w") as f:
                 f.write(text)
@@ -259,18 +261,33 @@ def f9(v):
     return "" if v is None else (f"{v:.9g}" if isinstance(v, float) else str(v))
 
 
-def summary_files(record_dir, slug, summarise_report, summary_md):
-    """(files, summ) for one record: the machine-readable `<slug>-envelope.json`
-    and the human `<slug>-envelope.md`, both derived purely from report.json +
-    provenance.json. The row supplies its own `summarise_report` / `summary_md`."""
-    report = json.load(open(os.path.join(record_dir, "report.json")))
-    prov = json.load(open(os.path.join(record_dir, "provenance.json")))
+def read_json(path):
+    """One JSON document, read through a context manager: no handle is left
+    for the garbage collector (#372)."""
+    with open(path) as f:
+        return json.load(f)
+
+
+def summary_files_from(report, prov, slug, summarise_report, summary_md):
+    """(files, summ) for one record from its PARSED report and provenance:
+    the machine-readable `<slug>-envelope.json` and the human
+    `<slug>-envelope.md`, both derived purely from those two documents. The
+    row supplies its own `summarise_report` / `summary_md`. Pure: no file is
+    opened here, so `check` renders from the same documents its gates judge."""
     summ, points = summarise_report(report, prov)
     return {
         f"{slug}-envelope.json": json.dumps({"summary": summ, "points": points},
                                             indent=1, sort_keys=True) + "\n",
         f"{slug}-envelope.md": summary_md(summ, points, prov),
     }, summ
+
+
+def summary_files(record_dir, slug, summarise_report, summary_md):
+    """The file-based entry point for `submit` and `summarise`: parse the
+    record's report.json + provenance.json, then render."""
+    report = read_json(os.path.join(record_dir, "report.json"))
+    prov = read_json(os.path.join(record_dir, "provenance.json"))
+    return summary_files_from(report, prov, slug, summarise_report, summary_md)
 
 
 def summarise_cmd(a, root, summary_files_fn):
@@ -510,44 +527,61 @@ def submit_record(a, *, slug, root, template_rel, design_netlist_rel,
 # rules stay in each driver)
 # --------------------------------------------------------------------------- #
 
-def check_request_and_summary(record_dir, rid, problems, *, slug,
-                              request_files_fn, template_rel, summary_files_fn):
+def load_record(record_dir, rid, problems):
+    """(report, request, prov): the three JSON documents a record's checks
+    read, each parsed ONCE per record (#453) and handed to every gate, so the
+    summary, the echoed-option, hash-pin and declared-gate checks all judge
+    one copy of the evidence instead of re-reading the files.
+
+    Fail-closed: a document that is missing, not JSON, or not a JSON object
+    is appended to `problems` and comes back None. The caller then skips the
+    gates that need it; nothing unreadable is ever treated as absent-and-fine,
+    and the check cannot pass over it."""
+    docs = []
+    for name in ("report.json", "request.json", "provenance.json"):
+        try:
+            doc = read_json(os.path.join(record_dir, name))
+            if not isinstance(doc, dict):
+                raise ValueError("not a JSON object")
+        except (OSError, ValueError) as exc:
+            problems.append(f"{rid}: cannot read {name}: {exc}")
+            doc = None
+        docs.append(doc)
+    return tuple(docs)
+
+
+def check_request_and_summary(record_dir, rid, problems, *, report, prov, slug,
+                              request_files_fn, template_rel,
+                              summarise_report, summary_md):
     """Steps 1-2: the request reproduces byte-for-byte from the template plus
-    the recorded substitutions, and the summary files reproduce from
-    report.json + provenance.json."""
-    prov = json.load(open(os.path.join(record_dir, "provenance.json")))
+    the recorded substitutions, and the summary files reproduce from the
+    record's report + provenance (`report` / `prov`: the parsed documents
+    load_record returned). With no readable report there is no summary to
+    compare -- the request is still reconstructed and None comes back."""
     cs = coords(prov.get("probe", False))
-    template_text = open(os.path.join(REPO, template_rel)).read()
+    with open(os.path.join(REPO, template_rel)) as f:
+        template_text = f.read()
     want = request_files_fn(prov["substitutions"], cs, template_text)
     problems += [f"{rid}: request {b}"
                  for b in write_or_check(record_dir, want, check=True)]
-    try:
-        files, summ = summary_files_fn(record_dir)
-    except FileNotFoundError as exc:
-        problems.append(f"{rid}: {exc}")
-        return None, prov
+    if report is None:
+        return None
+    files, summ = summary_files_from(report, prov, slug, summarise_report,
+                                     summary_md)
     problems += [f"{rid}: summary {b}"
                  for b in write_or_check(record_dir, files, check=True)]
-    return summ, prov
+    return summ
 
 
-def check_echoed_options(record_dir, rid, problems):
-    """The record's report.json echoes exactly the solver options its
-    request.json asked for (files read with context managers)."""
-    try:
-        with open(os.path.join(record_dir, "report.json")) as f:
-            rep = json.load(f)
-        with open(os.path.join(record_dir, "request.json")) as f:
-            req = json.load(f)
-    except (OSError, ValueError) as exc:
-        problems.append(f"{rid}: cannot compare echoed solver options: {exc}")
-        return
-    if not echoed_options_match(rep, req):
+def check_echoed_options(rid, problems, report, request):
+    """The record's report echoes exactly the solver options its request
+    asked for. Both are the parsed documents load_record read."""
+    if not echoed_options_match(report, request):
         problems.append(
             f"{rid}: report.json environment.ngspice_options "
-            f"{(rep.get('environment') or {}).get('ngspice_options')!r} != "
+            f"{(report.get('environment') or {}).get('ngspice_options')!r} != "
             f"request.json options.ngspice_options "
-            f"{(req.get('options') or {}).get('ngspice_options')!r}")
+            f"{(request.get('options') or {}).get('ngspice_options')!r}")
 
 
 def selected_record(repo, selection_key):
@@ -574,11 +608,11 @@ def check_selected_record(repo, selection_key, row_label, summaries, problems,
     return selected
 
 
-def check_hash_pins(record_dir, rid, problems, *, slug, tail):
+def check_hash_pins(record_dir, rid, problems, report, *, slug, tail):
     """Step 3: the envelope's recorded input hash is the committed tb.spice,
     its models-lib hash is the committed corners.lib, and the report's
-    netlist names THIS record's tb.spice."""
-    report = json.load(open(os.path.join(record_dir, "report.json")))
+    netlist names THIS record's tb.spice (`report`: the parsed document
+    load_record read)."""
     tb = sha256_file(os.path.join(record_dir, "tb.spice"))
     lib = sha256_file(os.path.join(record_dir, "corners.lib"))
     got = ((report.get("provenance") or {}).get("input") or {}).get("content_hash")
@@ -619,18 +653,17 @@ def corner_shape_ok(corner, step_names, graded):
     return all(mnames.count(n) == 1 for n in graded)
 
 
-def check_declared_gates(record_dir, rid, problems, *, measurements_fn,
+def check_declared_gates(rid, problems, report, request, *, measurements_fn,
                          graded, row_id, slug):
     """Step 4: the request the envelope was graded against still declares the
     limits and spec_row tags this driver says it does -- a relaxed gate or a
-    dropped tag cannot hide in the record."""
-    req = json.load(open(os.path.join(record_dir, "request.json")))
-    report = json.load(open(os.path.join(record_dir, "report.json")))
+    dropped tag cannot hide in the record (`report` / `request`: the parsed
+    documents load_record read)."""
     # Exactly once (review of #322): a dict comprehension below would collapse
     # a repeated declaration, and a report with a graded declaration removed
     # would simply never reach the per-measurement loop. Compare NAME LISTS.
     want_names = [m["name"] for m in measurements_fn()]
-    req_names = [m["name"] for m in req["measurements"]]
+    req_names = [m["name"] for m in request["measurements"]]
     if sorted(req_names) != sorted(want_names):
         problems.append(f"{rid}: request declares measurements {sorted(req_names)}, "
                         f"expected each of {sorted(want_names)} exactly once")
@@ -640,11 +673,11 @@ def check_declared_gates(record_dir, rid, problems, *, measurements_fn,
         problems.append(f"{rid}: envelope declares graded measurements "
                         f"{sorted(rep_names)}, expected each of {sorted(graded)} "
                         "exactly once -- the fleet graded something else")
-    declared = {m["name"]: m.get("limits") for m in req["measurements"]}
+    declared = {m["name"]: m.get("limits") for m in request["measurements"]}
     expect = {m["name"]: m.get("limits") for m in measurements_fn()}
     if declared != expect:
         problems.append(f"{rid}: request limits {declared} != the row gates {expect}")
-    tagged = {m["name"]: m.get("spec_row") for m in req["measurements"]}
+    tagged = {m["name"]: m.get("spec_row") for m in request["measurements"]}
     want_tags = {m["name"]: m.get("spec_row") for m in measurements_fn()}
     if tagged != want_tags:
         problems.append(f"{rid}: request spec_row tags {tagged} != {want_tags}")

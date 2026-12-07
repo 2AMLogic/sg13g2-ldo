@@ -16,6 +16,7 @@ import sys
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -117,7 +118,9 @@ class SkeletonShape(unittest.TestCase):
 
 class GateChecks(unittest.TestCase):
     """The shared declared-gate check catches a dropped tag or relaxed limit
-    in a committed record's request, for either driver's shape."""
+    in a committed record's request, for either driver's shape. Since #453 the
+    gates take the record's PARSED documents (what load_record hands them),
+    so each test parses the scratch record once itself."""
 
     def record_dir(self, driver):
         tmp = tempfile.mkdtemp(prefix="row-envelope-gate-test.")
@@ -131,6 +134,11 @@ class GateChecks(unittest.TestCase):
                        "environment": {}, "measurements": [], "corners": []}, f)
         return tmp
 
+    def parsed(self, tmp):
+        """(report, request) of a scratch record, as load_record returns them."""
+        return (re_.read_json(os.path.join(tmp, "report.json")),
+                re_.read_json(os.path.join(tmp, "request.json")))
+
     def test_relaxed_limit_in_the_request_is_caught(self):
         for driver, slug in ((r4, "row4"), (r7, "row7")):
             with self.subTest(driver=slug):
@@ -141,8 +149,9 @@ class GateChecks(unittest.TestCase):
                     if m.get("limits"):
                         m["limits"] = {"max": 9.0}
                 json.dump(req, open(path, "w"), indent=1)
+                report, request = self.parsed(tmp)
                 problems = []
-                re_.check_declared_gates(tmp, "rid", problems,
+                re_.check_declared_gates("rid", problems, report, request,
                                          measurements_fn=driver.measurements,
                                          graded=driver.GRADED,
                                          row_id=(r4.ROW4_ID if slug == "row4"
@@ -156,8 +165,9 @@ class GateChecks(unittest.TestCase):
         req = json.load(open(path))
         req["measurements"][0].pop("spec_row")
         json.dump(req, open(path, "w"), indent=1)
+        report, request = self.parsed(tmp)
         problems = []
-        re_.check_declared_gates(tmp, "rid", problems,
+        re_.check_declared_gates("rid", problems, report, request,
                                  measurements_fn=r7.measurements,
                                  graded=r7.GRADED, row_id=r7.ROW7_ID, slug="row7")
         self.assertTrue(any("spec_row" in p for p in problems), problems)
@@ -170,41 +180,85 @@ class GateChecks(unittest.TestCase):
         rep["measurements"] = [
             {"name": "v3v30_i0.isup_a", "limits": None, "spec_row": r7.ROW7_ID}]
         json.dump(rep, open(os.path.join(tmp, "report.json"), "w"))
+        report, request = self.parsed(tmp)
         problems = []
-        re_.check_declared_gates(tmp, "rid", problems,
+        re_.check_declared_gates("rid", problems, report, request,
                                  measurements_fn=r7.measurements,
                                  graded=r7.GRADED, row_id=r7.ROW7_ID, slug="row7")
         self.assertTrue(any("claims spec_row" in p for p in problems), problems)
 
     def test_echoed_options_gate(self):
+        # The gate compares the two PARSED documents; the unreadable-file
+        # cases it used to own are load_record's (LoadRecord below).
         tmp = self.record_dir(r7)
-        req = json.load(open(os.path.join(tmp, "request.json")))
-        asked = (req.get("options") or {}).get("ngspice_options")
+        request = re_.read_json(os.path.join(tmp, "request.json"))
+        asked = (request.get("options") or {}).get("ngspice_options")
         self.assertIsNotNone(asked)
-        rpath = os.path.join(tmp, "report.json")
-        rep = json.load(open(rpath))
 
-        rep["environment"] = {"ngspice_options": dict(asked)}
-        json.dump(rep, open(rpath, "w"))
         problems = []
-        re_.check_echoed_options(tmp, "rid", problems)
+        re_.check_echoed_options(
+            "rid", problems, {"environment": {"ngspice_options": dict(asked)}},
+            request)
         self.assertEqual(problems, [])
 
-        rep["environment"] = {"ngspice_options": {"reltol": 0.5}}
-        json.dump(rep, open(rpath, "w"))
         problems = []
-        re_.check_echoed_options(tmp, "rid", problems)
+        re_.check_echoed_options(
+            "rid", problems, {"environment": {"ngspice_options": {"reltol": 0.5}}},
+            request)
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("ngspice_options", problems[0])
 
-        open(rpath, "w").write("{not json")
+
+class LoadRecord(unittest.TestCase):
+    """One parse per record (#453): the loader hands back the documents the
+    gates used to re-open, and a document it cannot read is a PROBLEM."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="row-envelope-load-test.")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.docs = {"report.json": {"status": "pass"},
+                     "request.json": {"options": {}},
+                     "provenance.json": {"record_id": "rid"}}
+        self.write(self.docs)
+
+    def write(self, docs):
+        for name, text in docs.items():
+            with open(os.path.join(self.dir, name), "w") as f:
+                f.write(text if isinstance(text, str) else json.dumps(text))
+
+    def test_each_document_is_parsed_once_and_handed_back(self):
         problems = []
-        re_.check_echoed_options(tmp, "rid", problems)
-        self.assertTrue(any("cannot compare" in p for p in problems), problems)
-        os.remove(rpath)
+        with mock.patch.object(json, "load", wraps=json.load) as load:
+            report, request, prov = re_.load_record(self.dir, "rid", problems)
+        self.assertEqual(problems, [])
+        self.assertEqual((report, request, prov),
+                         (self.docs["report.json"], self.docs["request.json"],
+                          self.docs["provenance.json"]))
+        self.assertEqual(
+            sorted(os.path.basename(c.args[0].name) for c in load.call_args_list),
+            ["provenance.json", "report.json", "request.json"])
+
+    def test_an_unreadable_document_is_a_problem_and_none_never_a_pass(self):
+        self.write({"report.json": "{not json", "provenance.json": "[]"})
+        os.remove(os.path.join(self.dir, "request.json"))
         problems = []
-        re_.check_echoed_options(tmp, "rid", problems)
-        self.assertTrue(any("cannot compare" in p for p in problems), problems)
+        self.assertEqual(re_.load_record(self.dir, "rid", problems),
+                         (None, None, None))
+        self.assertEqual(len(problems), 3, problems)
+        for name in ("report.json", "request.json", "provenance.json"):
+            self.assertTrue(any(f"rid: cannot read {name}:" in p for p in problems),
+                            problems)
+
+    def test_a_json_document_that_is_not_an_object_is_unreadable(self):
+        for text in ("[]", "null", "3"):
+            with self.subTest(text=text):
+                self.write({"report.json": text})
+                problems = []
+                report, _request, _prov = re_.load_record(self.dir, "rid", problems)
+                self.assertIsNone(report)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("cannot read report.json: not a JSON object",
+                              problems[0])
 
     def test_summarise_corners_empty_report_is_never_definitive(self):
         summ, points, base = re_.summarise_corners(
