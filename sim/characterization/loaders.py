@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import csv
 import gzip
-import hashlib
 import json
 import math
 from pathlib import Path
 
+from ..tools import pdk_pin
 from .common import (
     CORNERS,
     RES,
@@ -461,19 +461,14 @@ def _corner_id(row: dict) -> str:
     return f"mos_{row['corner']}__res_{res}__cap_typ/novdd/{row['temp_c']}C"
 
 
-_PDK_PIN_KEYS = ("pinned_commit", "pinned_tarball_sha256", "pinned_tarball_url", "subtree")
-
-
 def _pdk_pin_projection_sha256(path: Path) -> str:
-    """Same canonical projection as row_envelope.pdk_pin_projection_sha256 (a
-    test asserts they agree): sort_keys + fixed separators over the keys that
-    decide which PDK tree was fetched; a missing key is an error, never a skip."""
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    bad = [k for k in _PDK_PIN_KEYS if not isinstance(doc.get(k), str) or not doc[k]]
-    if bad:
-        raise GenError(f"{path}: projected PDK pin key(s) {bad} missing or not strings")
-    canon = json.dumps({k: doc[k] for k in _PDK_PIN_KEYS}, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canon.encode()).hexdigest()
+    """The canonical projection of the PDK pin's fetch-determining keys
+    (sim/tools/pdk_pin.py, #456), with the shared helper's OSError/ValueError
+    turned into a hard generator error, exactly as common.sha256_file does."""
+    try:
+        return pdk_pin.projection_sha256(path)
+    except (OSError, ValueError) as exc:
+        raise GenError(f"cannot project PDK pin {path}: {exc}") from exc
 
 
 def _load_row7_pair(root: Path, blk: dict, rid: str, sources: list) -> dict:

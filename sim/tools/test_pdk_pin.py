@@ -21,9 +21,17 @@ prerequisite before writing any campaign files) and asserts that:
   - all three delegate to sim/tools/pdk_pin.py and pass PDK_PIN_FOUND through
     to their manifest writers without duplicating marker-lookup logic.
 
+The canonical PDK-pin projection (issue #456: projection_sha256, the one
+definition behind row_envelope.pdk_pin_projection_sha256 and the
+characterization generator's wrapper) is checked against a literal
+restatement of the pre-#456 row_envelope.py copy on the committed fact
+sheet, and on temporary pin files for canonicalisation, per-key sensitivity
+and the fail-closed ValueError / OSError contract.
+
 Offline and stdlib-only: no PDK install, no simulator.
     python3 -m unittest discover -s sim/tools -p 'test_pdk_pin.py' -v
 """
+import hashlib
 import json
 import os
 import pathlib
@@ -431,6 +439,109 @@ class TestPdkPinApi(_TempPdkMixin, unittest.TestCase):
             self.mod.verify_pdk_pin(self.pdk_root, PDK_NAME, PIN_JSON)
         self.assertEqual(ctx.exception.found, WRONG_PIN)
         self.assertEqual(ctx.exception.expected, EXPECTED_PIN)
+
+
+PIN_PROJECTION_KEYS = ("pinned_commit", "pinned_tarball_sha256", "pinned_tarball_url",
+                       "subtree")
+
+
+def restated_row_envelope_projection(path) -> str:
+    """The pre-#456 row_envelope.py copy of the projection, restated as the oracle."""
+    with open(path) as f:
+        doc = json.load(f)
+    canon = json.dumps({k: doc[k] for k in PIN_PROJECTION_KEYS}, sort_keys=True,
+                       separators=(",", ":"))
+    return hashlib.sha256(canon.encode()).hexdigest()
+
+
+class TestPinProjection(_TempPdkMixin, unittest.TestCase):
+    """The canonical PDK-pin projection (issue #456): one definition behind
+    row_envelope.pdk_pin_projection_sha256 and the characterization wrapper."""
+
+    DOC = {"_comment": "prose", "fetch_method": "prose",
+           "pinned_commit": "a" * 40, "pinned_tarball_sha256": "b" * 64,
+           "pinned_tarball_url": "https://example.invalid/x.tar.gz",
+           "subtree": "ihp-sg13cmos5l/"}
+
+    @classmethod
+    def setUpClass(cls):
+        if str(TOOLS) not in sys.path:
+            sys.path.insert(0, str(TOOLS))
+        import pdk_pin  # noqa: E402
+        cls.mod = pdk_pin
+
+    def digest(self, doc, name="pin.json", **kw) -> str:
+        pin_file = self.tmp / name
+        pin_file.write_text(json.dumps(doc, **kw), encoding="utf-8")
+        return self.mod.projection_sha256(pin_file)
+
+    def test_key_tuple_is_the_four_fetch_determining_keys(self):
+        self.assertEqual(self.mod.PDK_PIN_KEYS, PIN_PROJECTION_KEYS)
+
+    def test_committed_fact_sheet_matches_the_restated_projection(self):
+        self.assertEqual(self.mod.projection_sha256(PIN_JSON),
+                         restated_row_envelope_projection(PIN_JSON))
+
+    def test_key_order_whitespace_and_unprojected_keys_do_not_matter(self):
+        want = self.digest(self.DOC)
+        self.assertEqual(
+            self.digest(dict(reversed(list(self.DOC.items()))), name="reordered.json",
+                        indent=4),
+            want)
+        self.assertEqual(
+            self.digest({**self.DOC, "fetch_method": "reworded", "notes": [1, 2]},
+                        name="prose.json", indent=2, sort_keys=True),
+            want)
+
+    def test_each_projected_key_change_moves_the_digest(self):
+        want = self.digest(self.DOC)
+        for key in self.mod.PDK_PIN_KEYS:
+            with self.subTest(key=key):
+                got = self.digest({**self.DOC, key: self.DOC[key] + "x"},
+                                  name=f"changed-{key}.json")
+                self.assertNotEqual(got, want)
+
+    def test_missing_or_non_string_projected_key_raises_valueerror(self):
+        bad_values = {"empty": "", "none": None, "number": 7, "list": [], "object": {}}
+        for key in self.mod.PDK_PIN_KEYS:
+            docs = {"deleted": {k: v for k, v in self.DOC.items() if k != key}}
+            docs.update({label: {**self.DOC, key: value}
+                         for label, value in bad_values.items()})
+            for label, doc in docs.items():
+                with self.subTest(key=key, case=label):
+                    pin_file = self.tmp / f"{key}-{label}.json"
+                    pin_file.write_text(json.dumps(doc), encoding="utf-8")
+                    with self.assertRaises(ValueError) as ctx:
+                        self.mod.projection_sha256(pin_file)
+                    self.assertIn(repr(key), str(ctx.exception))
+                    self.assertIn(str(pin_file), str(ctx.exception))
+
+    def test_non_object_document_raises_valueerror(self):
+        for text in ('["pinned_commit"]', '"prose"', "null", "[]"):
+            with self.subTest(text=text):
+                pin_file = self.tmp / "non-object.json"
+                pin_file.write_text(text, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    self.mod.projection_sha256(pin_file)
+
+    def test_undecodable_pin_file_raises_valueerror(self):
+        pin_file = self.tmp / "undecodable.json"
+        pin_file.write_bytes(b'{"pinned_commit": "\xff\xfe"}')
+        with self.assertRaises(ValueError):
+            self.mod.projection_sha256(pin_file)
+
+    def test_unreadable_pin_file_raises_oserror_unwrapped(self):
+        # The sweep driver's stale_inputs catches (OSError, ValueError) and the
+        # characterization wrapper turns both into GenError; the shared helper
+        # must not swallow either.
+        with self.assertRaises(OSError):
+            self.mod.projection_sha256(self.tmp / "no-such-pin.json")
+
+    def test_accepts_str_and_pathlike(self):
+        pin_file = self.tmp / "pin.json"
+        pin_file.write_text(json.dumps(self.DOC), encoding="utf-8")
+        self.assertEqual(self.mod.projection_sha256(str(pin_file)),
+                         self.mod.projection_sha256(pin_file))
 
 
 class TestSweepDrivers(_TempPdkMixin, unittest.TestCase):

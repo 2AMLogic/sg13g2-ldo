@@ -53,7 +53,7 @@ def _grading_package() -> str:
     # Preserve ordinary package imports when their dependencies resolve here.
     if __package__ == "sim.characterization" and __package__ in sys.modules:
         names = ("characterization.common", "characterization.loaders",
-                 "characterization.rows", "tools.file_hash")
+                 "characterization.rows", "tools.file_hash", "tools.pdk_pin")
         for name in names:
             spec = find_spec(f"sim.{name}")
             path = sim_dir.joinpath(*name.split(".")).with_suffix(".py")
