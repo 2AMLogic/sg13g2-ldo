@@ -38,7 +38,6 @@ every corner fail (see row4_envelope.py's header for the incident).
 """
 import argparse
 import datetime
-import hashlib
 import json
 import os
 import re
@@ -51,6 +50,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import render_deck  # noqa: E402
 from file_hash import sha256_file  # noqa: E402 -- the one sha256-file helper (#362)
+import pdk_pin  # noqa: E402 -- the one PDK-pin projection helper (#456)
 
 PDK = "ihp-sg13cmos5l"
 PDK_PIN = "sim/pdk-cmos5l.json"
@@ -73,9 +73,9 @@ OSDI_ORDER = ["psp103", "psp103_nqs", "mosvar", "r3_cmc", "cap_cmomi", "cap_cmom
 # sheet no code consumes, so a whole-file hash made a documentation edit stale
 # the citation. Records pin a canonical projection of the keys that decide
 # which PDK tree was fetched; legacy records (PDK_PIN inside `input_sha256`)
-# keep their whole-file byte compare.
-PDK_PIN_KEYS = ("pinned_commit", "pinned_tarball_sha256", "pinned_tarball_url",
-                "subtree")
+# keep their whole-file byte compare. The projection is sim/tools/pdk_pin.py's
+# (#456), shared with the characterization generator.
+PDK_PIN_KEYS = pdk_pin.PDK_PIN_KEYS
 PDK_PIN_PROJECTION_FIELD = "pdk_pin_projection_sha256"
 
 # The fixed tail of every corners.lib: one .lib section per (MOS, RES, CAP)
@@ -198,24 +198,11 @@ def design_netlist_include(depth, design_netlist):
 # --------------------------------------------------------------------------- #
 
 def pdk_pin_projection_sha256(path=None):
-    """sha256 of the canonical JSON of the PDK pin's fetch-determining keys.
-
-    Canonical = sort_keys + fixed separators, so key order and whitespace in
-    the fact sheet do not matter. A missing or non-string projected key raises
+    """sha256 of the canonical JSON of the PDK pin's fetch-determining keys
+    (sim/tools/pdk_pin.py, #456). A missing or non-string projected key raises
     ValueError: a renamed key must never be a silent skip (it would pin an
-    empty projection and let a real pin change through).
-    """
-    path = path or os.path.join(REPO, PDK_PIN)
-    with open(path) as f:
-        doc = json.load(f)
-    bad = [k for k in PDK_PIN_KEYS
-           if not isinstance(doc.get(k), str) or not doc[k]]
-    if bad:
-        raise ValueError(f"{PDK_PIN}: projected key(s) {bad} missing or not a "
-                         "non-empty string; the PDK pin cannot be projected")
-    canon = json.dumps({k: doc[k] for k in PDK_PIN_KEYS}, sort_keys=True,
-                       separators=(",", ":"))
-    return hashlib.sha256(canon.encode()).hexdigest()
+    empty projection and let a real pin change through)."""
+    return pdk_pin.projection_sha256(path or os.path.join(REPO, PDK_PIN))
 
 
 def resolve_env():

@@ -457,7 +457,8 @@ class NegativeControls(unittest.TestCase):
             shutil.copy2(original / name, self.out / name)
         tools = self.tmp / "sim/tools"
         tools.mkdir()
-        shutil.copy2(REPO / "sim/tools/file_hash.py", tools)
+        for helper in ("file_hash.py", "pdk_pin.py"):
+            shutil.copy2(REPO / "sim/tools" / helper, tools / helper)
         (self.out / G.REPORT_MD).unlink()
 
         def load_generator(name, directory):
@@ -475,6 +476,7 @@ class NegativeControls(unittest.TestCase):
         self.assertIn(f"{G.REPORT_MD}: missing", err)
         for helper in (second.metric, second.load_startup, second.row_9_startup):
             self.assertEqual(Path(inspect.getfile(helper)).parent, self.out)
+        self.assertEqual(Path(inspect.getfile(second._loaders.pdk_pin)).parent, tools)
 
     def test_remove_selected_record_fails_and_clears_pass(self):
         self.pvt().unlink()
@@ -963,14 +965,22 @@ class NegativeControls(unittest.TestCase):
         self.assertIn("pdk-cmos5l.json", chk["detail"])
         self.assertEqual(self.env_status(), "fail")
 
-    def test_r7_pdk_projection_agrees_with_the_driver_module(self):
-        sys.path.insert(0, str(REPO / "sim/ldo-cmos5l-pvt-sweep"))
-        try:
-            import row_envelope as re_
-        finally:
-            sys.path.pop(0)
-        self.assertEqual(G._pdk_pin_projection_sha256(REPO / "sim/pdk-cmos5l.json"),
-                         re_.pdk_pin_projection_sha256(str(REPO / "sim/pdk-cmos5l.json")))
+    def test_r7_pdk_projection_delegates_to_the_shared_helper(self):
+        pdk_pin = importlib.import_module(".tools.pdk_pin", G._package.partition(".")[0])
+        pin = REPO / "sim/pdk-cmos5l.json"
+        self.assertEqual(G._pdk_pin_projection_sha256(pin), pdk_pin.projection_sha256(pin))
+
+    def test_r7_pdk_pin_missing_key_is_a_generator_error(self):
+        pin = self.tmp / "sim/pdk-cmos5l.json"
+        doc = json.loads(pin.read_text())
+        del doc["subtree"]
+        pin.write_text(json.dumps(doc))
+        rc, _, err = run_main("--root", str(self.tmp))
+        self.assertEqual(rc, 1)
+        self.assertIn("cannot project PDK pin", err)
+        self.assertIn("'subtree'", err)
+        with self.assertRaises(G.GenError):
+            G._pdk_pin_projection_sha256(self.tmp / "sim/no-such-pin.json")
 
     def test_r7_incomplete_pair_is_rejected(self):
         selp = self.tmp / "sim/characterization/selection.json"

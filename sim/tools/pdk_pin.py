@@ -16,11 +16,18 @@ but mismatches, is empty, or is unreadable/malformed, verification fails
 closed (exit 3) without falling back to a lower-priority marker. Unreadable
 or malformed pin metadata likewise fails closed (exit 3).
 
+The same module owns the canonical PDK-pin *projection* (issue #456): the
+sha256 of the pin file's fetch-determining keys that the row 4/5/7 envelope
+records and the characterization generator compare to judge whether a PDK
+re-pin made a citation stale (DR-0021). Until #456 it was spelled twice, in
+ldo-cmos5l-pvt-sweep/row_envelope.py and in characterization/loaders.py.
+
 Python API:
     import pdk_pin
     expected = pdk_pin.read_expected_commit("sim/pdk-cmos5l.json")
     found, source = pdk_pin.read_installed_commit(pdk_dir)
     verified = pdk_pin.verify_pdk_pin(pdk_root, pdk, pin_file)
+    digest = pdk_pin.projection_sha256("sim/pdk-cmos5l.json")
 
 Shell API:
     PDK_PIN_FOUND="$(python3 sim/tools/pdk_pin.py \\
@@ -32,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 import re
@@ -89,6 +97,40 @@ def read_expected_commit(pin_file: str | os.PathLike[str]) -> str:
     return _validate_revision_string(
         doc["pinned_commit"], label=f"{pin_file}['pinned_commit']"
     )
+
+
+# DR-0021: the PDK pin is NOT byte-pinned. sim/pdk-cmos5l.json is a prose fact
+# sheet no code consumes, so a whole-file hash made a documentation edit stale
+# the citation. Records pin a canonical projection of the keys that decide
+# which PDK tree was fetched; legacy records (PDK_PIN inside `input_sha256`)
+# keep their whole-file byte compare.
+PDK_PIN_KEYS = ("pinned_commit", "pinned_tarball_sha256", "pinned_tarball_url",
+                "subtree")
+
+
+def projection_sha256(pin_file: str | os.PathLike[str]) -> str:
+    """sha256 of the canonical JSON of ``pin_file``'s fetch-determining keys.
+
+    Canonical = sort_keys + fixed separators, so key order and whitespace in
+    the fact sheet do not matter. A missing or non-string projected key raises
+    ValueError: a renamed key must never be a silent skip (it would pin an
+    empty projection and let a real pin change through). An unreadable file
+    raises OSError; callers that need fail-closed wrapping do it at their own
+    boundary.
+    """
+    with open(pin_file, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    if not isinstance(doc, dict):
+        raise ValueError(f"{pin_file}: expected JSON object; the PDK pin "
+                         "cannot be projected")
+    bad = [k for k in PDK_PIN_KEYS
+           if not isinstance(doc.get(k), str) or not doc[k]]
+    if bad:
+        raise ValueError(f"{pin_file}: projected key(s) {bad} missing or not a "
+                         "non-empty string; the PDK pin cannot be projected")
+    canon = json.dumps({k: doc[k] for k in PDK_PIN_KEYS}, sort_keys=True,
+                       separators=(",", ":"))
+    return hashlib.sha256(canon.encode()).hexdigest()
 
 
 def _read_git_head(pdk_dir: str) -> str:
