@@ -8,6 +8,12 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-07
+
+- **PR #457**: chore(ci): discover sim/tools tests instead of per-file steps
+- **PR #454**: refactor(sim): parse each row envelope record's JSON once per check
+- **PR #452**: chore(loom): resync installed Loom to v0.20.101
+
 ### 2026-12-06
 
 - **PR #448**: chore(loom): resync installed Loom to v0.20.95
