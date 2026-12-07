@@ -542,21 +542,27 @@ def check_record(rid, problems):
     if not os.path.exists(os.path.join(record_dir, "provenance.json")):
         problems.append(f"{rid}: no provenance.json")
         return None
-    prov = json.load(open(os.path.join(record_dir, "provenance.json")))
+    report, request, prov = re_.load_record(record_dir, rid, problems)
+    if prov is None:
+        return None
     profile = prov.get("solver_profile", "standard")
     if profile not in PROFILES:
         problems.append(f"{rid}: unknown solver_profile {profile!r}")
         return None
-    summ, prov = re_.check_request_and_summary(
-        record_dir, rid, problems, slug="row7",
+    summ = re_.check_request_and_summary(
+        record_dir, rid, problems, report=report, prov=prov, slug="row7",
         request_files_fn=lambda subs, cs, t: request_files(subs, cs, t, profile),
-        template_rel=TEMPLATE, summary_files_fn=summary_files)
-    re_.check_echoed_options(record_dir, rid, problems)
-    re_.check_hash_pins(record_dir, rid, problems, slug="row7",
-                        tail=f"row7-envelope/{rid}/tb.spice")
-    re_.check_declared_gates(record_dir, rid, problems,
-                             measurements_fn=measurements, graded=GRADED,
-                             row_id=ROW7_ID, slug="row7")
+        template_rel=TEMPLATE, summarise_report=summarise_report,
+        summary_md=summary_md)
+    if report is not None:
+        if request is not None:
+            re_.check_echoed_options(rid, problems, report, request)
+        re_.check_hash_pins(record_dir, rid, problems, report, slug="row7",
+                            tail=f"row7-envelope/{rid}/tb.spice")
+        if request is not None:
+            re_.check_declared_gates(rid, problems, report, request,
+                                     measurements_fn=measurements, graded=GRADED,
+                                     row_id=ROW7_ID, slug="row7")
     if profile in TIGHT_PROFILES:
         base = prov.get("pair_of")
         if not base or not os.path.isdir(os.path.join(ROOT, base)):

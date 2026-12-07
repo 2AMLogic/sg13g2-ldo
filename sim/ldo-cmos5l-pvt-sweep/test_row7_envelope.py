@@ -12,7 +12,9 @@ derived expr (the issue's "the verdict must be `klt sim`'s own"), never as an
 offline subtraction, and the tolerances that bound the difference's numerical
 noise must be pinned in the request too.
 """
+import contextlib
 import copy
+import io
 import json
 import math
 import os
@@ -21,6 +23,7 @@ import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -528,6 +531,55 @@ class CommittedRecords(unittest.TestCase):
         # ... and the selected-record test still reads selection.json.
         self.test_selected_record_is_definitive()
         self.assertEqual(self.selected_id(), rid)
+
+    def test_check_record_parses_each_document_once(self):
+        # #453: report, request and provenance are each parsed once per
+        # record and handed to every gate. A gate that re-opened report.json
+        # -- or the profile read that re-opened provenance.json -- is the
+        # regression this pins. The standard record has no pair comparison.
+        rid = self.selected_id()
+        with mock.patch.object(json, "load", wraps=json.load) as load:
+            problems = []
+            ev.check_record(rid, problems)
+        self.assertEqual(problems, [])
+        self.assertEqual(
+            sorted(os.path.basename(c.args[0].name) for c in load.call_args_list),
+            ["provenance.json", "report.json", "request.json"])
+
+    def test_an_unreadable_document_is_a_problem_not_a_crash(self):
+        # Before #453 each of these aborted `check` with an uncaught
+        # exception. Fail-closed is kept -- a problem is appended, so the
+        # command exits 1 -- but it is now reported instead of a traceback.
+        def overwrite(text):
+            def apply(path):
+                with open(path, "w") as f:
+                    f.write(text)
+            return apply
+        rid = self.selected_id()
+        cases = [("report.json", overwrite("{not json"), True),
+                 ("report.json", os.remove, True),
+                 ("request.json", os.remove, False),
+                 ("provenance.json", overwrite("[]"), True)]
+        for name, tamper, summ_is_none in cases:
+            with self.subTest(name=name, tamper=tamper):
+                path = os.path.join(self.root, rid, name)
+                tamper(path)
+                problems = []
+                summ = ev.check_record(rid, problems)
+                self.assertEqual(summ is None, summ_is_none, problems)
+                self.assertTrue(any(f"cannot read {name}" in p for p in problems),
+                                problems)
+                shutil.copy2(os.path.join(self._orig, rid, name), path)
+
+    def test_the_check_command_exits_1_on_an_unreadable_record(self):
+        rid = self.selected_id()
+        with open(os.path.join(self.root, rid, "report.json"), "w") as f:
+            f.write("{not json")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = ev.cmd_check(types.SimpleNamespace())
+        self.assertEqual(rc, 1)
+        self.assertIn(f"{rid}: cannot read report.json", err.getvalue())
 
 
 class SubmitPairTarget(unittest.TestCase):
