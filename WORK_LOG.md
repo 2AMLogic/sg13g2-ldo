@@ -4,12 +4,23 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Archives
 
+- [2026-10](work_log/WORK_LOG_2026-10.md)
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
 ## Entries
 
 ### 2026-12-07
 
+- **PR #464**: chore(loom): resync installed Loom to v0.20.108
+- **PR #463**: chore(loom): resync installed Loom to v0.20.103
+- **PR #461**: chore(ci): stop restating live facts in ci.yml comments
+- **PR #462**: docs: remove stale .github/workflows/README.md, keep ci.yml header
+- **PR #458**: refactor(sim): share one PDK-pin projection helper
+- **Issue #460** (closed): Remove two hand-copied live facts from ci.yml comments ("last five jobs" at :85, "t1_met_count 8/11" at :502): both drifted again and each fix costs a signoff regeneration
+- **Issue #456** (closed): sim: share one PDK-pin projection helper instead of the row_envelope.py and characterization copies
+- **Issue #455** (closed): Discover offline simulation tool tests without per-file CI steps
+- **Issue #453** (closed): Parse each row envelope report once per record check
+- **Issue #451** (closed): Remove .github/workflows/README.md: second copy of ci.yml's header, stale again after #17's resync
 - **PR #457**: chore(ci): discover sim/tools tests instead of per-file steps
 - **PR #454**: refactor(sim): parse each row envelope record's JSON once per check
 - **PR #452**: chore(loom): resync installed Loom to v0.20.101
@@ -371,13 +382,4 @@ Chronological record of recently merged pull requests and closed issues, maintai
 - **Issue #59** (closed): Power delivery: declare checked well/substrate ties (tap_boxes) in the klt erc supply spec (T1 item 11)
 - **Issue #80** (closed): Guard decision review: keep untracked-file cleanup flagged
 - **Issue #79** (closed): README understates current T1 evidence count (2 versus 3)
-
-### 2026-10-08
-
-- **PR #76**: sim: T1 item 5 coverage inventory + informational DC evidence (partial; klt sim envelope blocked by klayout-tools#2727)
-- **PR #73**: sim: per-spec-row characterization report + generic envelope for T1 item 8 (#58)
-- **PR #65**: spec: ratify DR-0007 row 4 (dropout @ 50 mA) via the two-key ceremony; nine rows stay open
-- **PR #61**: spec: DR-0007 row-by-row ratification record for the target table (#54)
-- **Issue #58** (closed): Characterization: one aggregated per-spec-row report with a generic envelope (T1 item 8)
-- **Issue #54** (closed): spec: ratify the target-spec table through the two-key mechanism (prerequisite for T1 items 5 and 6)
 
