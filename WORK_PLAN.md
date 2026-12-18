@@ -3,12 +3,12 @@
 This roadmap is generated from the repository's current Loom label state.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-15T06:35:39Z (snapshot; compare against live labels)_
+_Generated: 2026-12-18T20:13:16Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#469**: chore(loom): resync installed Loom to v0.20.136 *(held: champion merge-risk hold)*
+- **#472**: Bump Repo Skills 0.27.8 -> 0.29.20 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -50,7 +50,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#469**: chore(loom): resync installed Loom to v0.20.136 *(held: champion merge-risk hold)*
+- **#472**: Bump Repo Skills 0.27.8 -> 0.29.20 *(held: champion merge-risk hold)*
 
 ## Proposed
 
