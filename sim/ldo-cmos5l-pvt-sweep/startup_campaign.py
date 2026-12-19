@@ -45,6 +45,7 @@ import gzip
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -307,14 +308,19 @@ def expected_osdi(gd, gname):
         if listed != want:
             problems.append(f"request stages {listed}, expected {want}")
     inv_pre = inv.get("osdi_preload")
-    entries = [(e.get("name"), e.get("sha256")) for e in inv_pre
-               if isinstance(e, dict)] if isinstance(inv_pre, list) else []
-    if [n for n, _ in entries] != want or any(not isinstance(s, str) for _, s in entries):
-        problems.append("plan-time inventory does not name the six staged binaries")
-        return None, problems
+    if (not isinstance(inv_pre, list) or not all(isinstance(e, dict) for e in inv_pre)
+            or [e.get("name") for e in inv_pre] != want):
+        return None, problems + ["plan-time inventory does not name the six staged binaries"]
+    staged = {}
+    for entry in inv_pre:
+        name, digest = entry["name"], entry.get("sha256")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+            problems.append(f"{name}: invalid SHA-256 in plan-time inventory")
+        else:
+            staged[name] = digest
     if problems:
         return None, problems
-    return dict(entries), []
+    return staged, []
 
 
 def ambiguous_osdi_problems(rep, staged):
@@ -340,14 +346,45 @@ def ambiguous_osdi_problems(rep, staged):
     return out
 
 
-def error_diagnostic_codes(diagnostics):
-    """Sorted error-severity diagnostic codes of a klt diagnostic list (the
-    rule batch_backend.collect applies to a corner)."""
-    return sorted({d.get("code") or "?" for d in diagnostics or []
-                   if isinstance(d, dict) and d.get("severity") == "error"})
+def diagnostic_problem(record, scope):
+    """A missing diagnostics field is normal. A present one must be a list
+    of diagnostics whose severity and code can be read unambiguously."""
+    diagnostics = record.get("diagnostics", [])
+    if not isinstance(diagnostics, list):
+        return f"{scope} diagnostics is not a list"
+    codes = set()
+    for diagnostic in diagnostics:
+        if not isinstance(diagnostic, dict):
+            return f"{scope} diagnostics contains a malformed entry"
+        severity, code = diagnostic.get("severity"), diagnostic.get("code")
+        if severity not in ("error", "warning", "info") or not isinstance(code, str) or not code:
+            return f"{scope} diagnostics contains a malformed severity or code"
+        if severity == "error":
+            codes.add(code)
+    if codes:
+        return f"{scope} carries error-severity diagnostics ({', '.join(sorted(codes))})"
+    return ""
 
 
-def report_error_problems(rep):
+def index_corners(rep, problems):
+    """Keep every entry for an identity so duplicates cannot hide an error."""
+    corners = rep.get("corners")
+    by_corner = {}
+    if not isinstance(corners, list):
+        problems.append("report corners is not a list")
+        return by_corner
+    for c in corners:
+        try:
+            sv = (c.get("supply_v") or {}).get("vin")
+            key = (c["process"], float(c["temperature_c"]),
+                   None if sv is None else round(float(sv), 2))
+            by_corner.setdefault(key, []).append(c)
+        except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+            problems.append("report corner entry is malformed")
+    return by_corner
+
+
+def report_error_problems(rep, has_errored_corner):
     """Report-level errors of a klt report: a job-level `error` object, an
     error-severity diagnostic of the report itself, or an `error` status that
     no errored corner accounts for. klt rolls a report's `status` up to
@@ -356,12 +393,10 @@ def report_error_problems(rep):
     out = []
     if rep.get("error"):
         out.append(f"klt report error: {json.dumps(rep.get('error'))[:300]}")
-    codes = error_diagnostic_codes(rep.get("diagnostics"))
-    if codes:
-        out.append(f"klt report carries error-severity diagnostics ({', '.join(codes)})")
-    if rep.get("status") == "error" and not any(
-            isinstance(c, dict) and c.get("status") == "error"
-            for c in rep.get("corners") or []):
+    problem = diagnostic_problem(rep, "klt report")
+    if problem:
+        out.append(problem)
+    if rep.get("status") == "error" and not has_errored_corner:
         out.append("klt report status error with no errored corner to attribute it to")
     return out
 
@@ -593,6 +628,24 @@ def _git_head(path):
     return rev or "unknown"
 
 
+def corner_raw(c):
+    """Return a readable artifact path only for a corner with usable evidence."""
+    problem = diagnostic_problem(c, "corner")
+    if problem:
+        return None, problem
+    if c.get("status") == "error":
+        return None, "corner status error (no diagnostic recorded)"
+    artifacts = c.get("artifacts", {})
+    if not isinstance(artifacts, dict):
+        return None, "corner artifacts is not an object"
+    raw = artifacts.get("raw")
+    if raw is not None and not isinstance(raw, str):
+        return None, "corner artifacts.raw is not a path"
+    if not raw or not os.path.isfile(raw):
+        return None, f"no rawfile (corner status {c.get('status')})"
+    return raw, ""
+
+
 def cmd_collect(a):
     sd = stage_dir(a.rid, a.stage)
     plan = json.load(open(os.path.join(sd, "plan.json")))
@@ -607,11 +660,13 @@ def cmd_collect(a):
         gd = os.path.join(sd, g["group"])
         rep, err = None, ""
         try:
-            rep = json.load(open(os.path.join(gd, "report.json")))
+            with open(os.path.join(gd, "report.json")) as f:
+                rep = json.load(f)
+            if not isinstance(rep, dict):
+                err, rep = f"klt report is not a JSON object: {type(rep).__name__}", None
         except (OSError, ValueError) as e:
             err = f"no klt report: {e}"
-        if rep is not None and not isinstance(rep, dict):
-            err, rep = f"klt report is not a JSON object: {type(rep).__name__}", None
+        planned = {p["id"]: (section(p), float(p["temp"]), round(p["vin"], 2)) for p in g["points"]}
         by_corner, group_problems = {}, []
         if rep is None:
             group_problems.append(err)
@@ -624,7 +679,11 @@ def cmd_collect(a):
                          "runner_klt_version": remote.get("runner_klt_version"),
                          "instance_type": remote.get("instance_type"),
                          "lifecycle": remote.get("lifecycle")})
-            runners.add(remote.get("runner_klt_version") or "unknown")
+            runner = remote.get("runner_klt_version")
+            if runner is not None and not isinstance(runner, str):
+                group_problems.append("report runner_klt_version is not a string")
+                runner = None
+            runners.add(runner or "unknown")
             # Provenance gate (issue #330): the runner's report must carry the
             # six digests this request staged, in environment.osdi_preload and
             # in the worker's model_inputs. Anything else and no corner of the
@@ -641,47 +700,34 @@ def cmd_collect(a):
             group_problems += [f"OSDI provenance: {p}" for p in problems]
             provenance[g["group"]] = {"verified": staged is not None and not problems,
                                       "problems": problems}
-            for c in rep.get("corners") or []:
-                try:
-                    sv = (c.get("supply_v") or {}).get("vin")
-                    by_corner[(c["process"], float(c["temperature_c"]),
-                               None if sv is None else round(float(sv), 2))] = c
-                except (AttributeError, KeyError, TypeError, ValueError):
-                    group_problems.append("report corner entry is malformed")
-            group_problems += report_error_problems(rep)
+            by_corner = index_corners(rep, group_problems)
+            has_errored_corner = any(c.get("status") == "error" for key in planned.values()
+                                     for c in by_corner.get(key, []))
+            group_problems += report_error_problems(rep, has_errored_corner)
         rejected = "; ".join(group_problems)
         for p in g["points"]:
             row = {"point": p["id"], "mos": p["mos"], "temp": p["temp"], "res": p["res"],
                    "vin": f"{p['vin']:.2f}", "load_ma": p["load_ma"], "cout_nf": p["cout_nf"],
                    "esr_mohm": p["esr_mohm"], "tmax_ns": p["tmax_ns"], "group": g["group"]}
-            c = by_corner.get((section(p), float(p["temp"]), round(p["vin"], 2)))
+            matches = by_corner.get(planned[p["id"]], [])
             tr, why = None, ""
             if rejected:
                 why = f"group rejected: {rejected}"
-            elif c is None:
+            elif not matches:
                 why = "corner missing from klt report"
+            elif len(matches) > 1:
+                why = f"duplicate corner in klt report ({len(matches)} entries)"
             else:
+                c = matches[0]
                 row["corner_status"] = c.get("status")
-                # Per-corner gate: an error-severity diagnostic (osdi_load_failed
-                # in particular) reports values beside models that did not load.
-                # The other corners of the same report stay evaluable.
-                codes = error_diagnostic_codes(c.get("diagnostics"))
-                if codes:
-                    why = (f"corner carries error-severity diagnostics ({', '.join(codes)}); "
-                           "its values are not accepted")
-                elif c.get("status") == "error":
-                    why = "corner status error (no diagnostic recorded); its values are not accepted"
-                else:
-                    raw = (c.get("artifacts") or {}).get("raw")
-                    if raw and os.path.isfile(raw):
-                        try:
-                            tr, command = trace_from_raw(raw)
-                            engines.add(command.split(",")[0].strip())
-                            row["raw_sha256"] = sha256_file(raw)
-                        except (CampaignError, bb.BackendError, OSError, ValueError) as e:
-                            why = f"rawfile unreadable: {e}"
-                    else:
-                        why = f"no rawfile (corner status {c.get('status')})"
+                raw, why = corner_raw(c)
+                if raw:
+                    try:
+                        tr, command = trace_from_raw(raw)
+                        engines.add(command.split(",")[0].strip())
+                        row["raw_sha256"] = sha256_file(raw)
+                    except (CampaignError, bb.BackendError, OSError, ValueError) as e:
+                        tr, why = None, f"rawfile unreadable: {e}"
             res = se.evaluate(tr)
             if tr is None and why:
                 res["reasons"] = [why] + res["reasons"]

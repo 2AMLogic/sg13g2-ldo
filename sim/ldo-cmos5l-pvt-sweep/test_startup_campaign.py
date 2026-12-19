@@ -420,7 +420,10 @@ class Collect(_ScratchCampaign):
         self.assertTrue(os.path.isfile(os.path.join(sc.HERE, "records", row["trace_file"])))
 
     def test_valid_provenance_and_clean_corners_are_evaluated(self):
-        self._write_report([self._corner(p) for p in self.pts])
+        info = {"severity": "info", "code": "info"}
+        warning = {"severity": "warning", "code": "warning"}
+        self._write_report([self._corner(p, diagnostics=[warning]) for p in self.pts],
+                           diagnostics=[info])
         rows, meta, md = self._collect()
         for p in self.pts:
             self._accepted(p, rows[sc.point_id(p)])
@@ -440,6 +443,67 @@ class Collect(_ScratchCampaign):
         self.assertEqual((meta["evaluated"], meta["insufficient"]), (1, 1))
         self.assertEqual(meta["osdi_sha256"], dict(sorted(self.staged.items())))
         self.assertNotIn("UNVERIFIED", md)
+
+    def test_duplicate_corner_is_refused_in_either_order_its_sibling_evaluates(self):
+        first, second = self.pts
+        clean = self._corner(first)
+        errored = self._corner(first, status="error", diagnostics=[OSDI_LOAD_FAILED])
+        for duplicates in ([errored, clean], [clean, errored], [clean, clean]):
+            with self.subTest(statuses=[c["status"] for c in duplicates]):
+                self._write_report([*duplicates, self._corner(second)])
+                rows, meta, _ = self._collect()
+                self._refused(rows[sc.point_id(first)], "duplicate corner")
+                self._accepted(second, rows[sc.point_id(second)])
+                self.assertEqual((meta["evaluated"], meta["insufficient"]), (1, 1))
+
+    def test_invalid_digest_is_unverified_even_when_all_three_sources_agree(self):
+        inventory_path = os.path.join(self.gd, sc.OSDI_INVENTORY)
+        inventory = json.loads(_read(inventory_path))
+        entry = inventory["osdi_preload"][0]
+        for digest in ("", "0" * 63, "0" * 65, "g" * 64):
+            with self.subTest(digest=digest):
+                self.staged[entry["name"]] = entry["sha256"] = digest
+                with open(inventory_path, "w") as f:
+                    json.dump(inventory, f)
+                self._write_report([self._corner(p) for p in self.pts])
+                rows, meta, _ = self._collect()
+                for p in self.pts:
+                    self._refused(rows[sc.point_id(p)], entry["name"], "SHA-256")
+                self.assertFalse(meta["osdi_provenance"][self.gname]["verified"])
+                self.assertEqual(meta["osdi_sha256"], {})
+
+    def test_malformed_report_and_corner_fields_preserve_valid_siblings_and_groups(self):
+        affected, sibling = self.pts
+        later = dict(sc.NOMINAL, res="wcs")
+        self.rid = "malformed"
+        (gd, _), (other_gd, _) = self._plan(self.rid, "grid", [affected, sibling, later])
+        self._write_group_report(other_gd, later)
+        self.gd = gd
+        self._write_report([self._corner(affected), self._corner(sibling)])
+        report_path = os.path.join(gd, "report.json")
+        original = _read(report_path)
+        malformed = [OSDI_LOAD_FAILED, [dict(OSDI_LOAD_FAILED, code=["error"])],
+                     [dict(OSDI_LOAD_FAILED, severity=["error"])], [None], None]
+        cases = [(scope, "diagnostics", value) for scope in ("report", "corner")
+                 for value in malformed]
+        cases.extend([("report", "corners", 1), ("remote", "runner_klt_version", ["47"]),
+                      ("corner", "artifacts", "bad"),
+                      ("corner", "artifacts", {"raw": [self.raw]})])
+        for scope, field, value in cases:
+            with self.subTest(scope=scope, field=field, value=value):
+                report = json.loads(original)
+                target = {"report": report, "corner": report["corners"][0],
+                          "remote": report["environment"]["remote"]}[scope]
+                target[field] = value
+                with open(report_path, "w") as f:
+                    json.dump(report, f)
+                rows, _, _ = self._collect()
+                self._refused(rows[sc.point_id(affected)], field)
+                if scope != "corner":
+                    self._refused(rows[sc.point_id(sibling)], field)
+                else:
+                    self._accepted(sibling, rows[sc.point_id(sibling)])
+                self._accepted(later, rows[sc.point_id(later)])
 
     def test_errored_status_without_a_diagnostic_is_refused_too(self):
         bad, good = (self._corner(p) for p in self.pts)
@@ -488,6 +552,14 @@ class Collect(_ScratchCampaign):
                 for p in self.pts:
                     self._refused(rows[sc.point_id(p)], "group rejected", needle)
                 self.assertEqual(meta["evaluated"], 0)
+
+    def test_unrequested_error_cannot_explain_the_report_status(self):
+        corners = [self._corner(p) for p in self.pts]
+        unrequested = self._corner(dict(sc.NOMINAL, temp=-40), status="error")
+        self._write_report([*corners, unrequested])
+        rows, _, _ = self._collect()
+        for p in self.pts:
+            self._refused(rows[sc.point_id(p)], "no errored corner to attribute it to")
 
     def test_provenance_is_bound_to_the_original_request_inputs(self):
         req = os.path.join(self.gd, "request.json")
