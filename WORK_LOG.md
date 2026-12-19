@@ -9,6 +9,14 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-19
+
+- **Issue #313** (closed): sim: replay one loop-gain deck at DR-0015 point P3 on the current batch runner, and retire batch_backend.py's deck-side pre_osdi preamble if it is the cause (klayout-tools#5766 hold on #218 and #219)
+
+### 2026-12-18
+
+- **PR #472**: Bump Repo Skills 0.27.8 -> 0.29.20
+
 ### 2026-12-16
 
 - **PR #471**: chore(loom): resync installed Loom to v0.20.144
