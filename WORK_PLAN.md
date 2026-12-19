@@ -3,7 +3,7 @@
 This roadmap is generated from the repository's current Loom label state.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-19T18:29:19Z (snapshot; compare against live labels)_
+_Generated: 2026-12-19T20:14:49Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -39,6 +39,7 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316)
+- **#330**: sim: startup_campaign.py still emits the deck-side pre_osdi preamble retired from batch_backend.py in #313
 
 ## PRs Awaiting Review
 
@@ -60,7 +61,9 @@ Issues carrying `loom:curated`.
 - **#64**: sim: parameterise loop-gain/PSRR benches over load, Cout and ESR for rows 3, 6, 10 dynamic coverage *(curated)* *(held)*
 - **#190**: SG13CMOS5L: integrate ldo_ilimit_cmos5l into the core with refreshed PVT/startup/loop-gain and layout/LVS evidence *(curated)* *(held)*
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316) *(curated)*
+- **#330**: sim: startup_campaign.py still emits the deck-side pre_osdi preamble retired from batch_backend.py in #313 *(curated)*
 - **#343**: Run the strict row-7 Iq evidence pair for PR #322 on a batch-enabled worker *(curated)* *(held)*
+- **#476**: Run one nominal startup corner on the batch fleet for PR #475 *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -78,11 +81,11 @@ _None._
 | Very important | 0 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 9 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 5 |
+| Curated | 7 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 1 |
 <!-- guide:plan-body:end -->
