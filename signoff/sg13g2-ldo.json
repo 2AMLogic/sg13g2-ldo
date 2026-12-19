@@ -123,7 +123,7 @@
     },
     "8": {
       "file": "sim/characterization/characterization-envelope.json",
-      "content_hash": "sha256:f2322a5a697d9b75302c84ce6c039bbefa0fe758a404a1839c832ed314ac5dcd"
+      "content_hash": "sha256:b4ea4e044df74f47da58798b9a660f683d50c7e0263eedb63f961d24acf3a9ae"
     },
     "9": {
       "file": "signoff/evidence/item9-testbenches.envelope.json",

@@ -68,6 +68,12 @@ python3 sim/ldo-cmos5l-startup-ramp/ramp_campaign.py clauses --rid <RID>
 artifacts do not contain the string `osdi_load_failed` (per-job `report.json` was not committed), so the
 diagnosis is an **inference, not re-derivable from them**: the deck-side OSDI preamble conflicts with the
 runner's `osdi_preload` (per `batch_backend.py`, #313; closed klayout-tools#5766). Its direct support is that
-dropping the preamble made the identical 7-request set pass. The driver now writes an empty preamble (and
-therefore also drops `set num_threads=1`, harmless here as every request is a single corner). The same
-preamble remains in `startup_campaign.py` and will affect the next batch startup campaign: tracked in #330.
+dropping the preamble made the identical 7-request set pass. For that run the driver wrote an empty preamble
+(and therefore also dropped `set num_threads=1`, harmless here as every request is a single corner); the
+comment-only `startup/20261123-212501-9e332bb0/osdi-preamble.cir` is that run's evidence and is untouched.
+Issue #330 moved the fix into the shared builder: `startup_campaign.py` now emits a control-only preamble (no
+`pre_osdi`, `set num_threads=1` kept) and `ramp_campaign.py plan` no longer overrides it, so planning the ramp
+stage under a run ID leaves decks already generated for other stages as they were. #330 also retained the
+diagnosis directly: the pre-#330 request, rebuilt and submitted on runner klt 0.10.0, reports
+`osdi_load_failed` (`startup/20261219-185625-de38f42f/control-pre330/`); see "Runner-side OSDI load and
+collection gates" in `../ldo-cmos5l-pvt-sweep/README.md`.
