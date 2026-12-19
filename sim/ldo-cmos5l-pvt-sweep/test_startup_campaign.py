@@ -11,6 +11,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import startup_campaign as sc  # noqa: E402
@@ -316,6 +317,16 @@ class RequestOsdi(_ScratchCampaign):
         self.assertEqual({included_preamble(gd) for gd, _ in grid}, {preamble})
         self.assertEqual(_read(preamble), text)
         self.assertEqual(snap(nom), before)
+        # a matching preamble is returned without ever being reopened for
+        # writing (opening with "w" truncates it, even briefly)
+        real_open = open
+        def no_write(path, mode="r", *a, **k):
+            if os.path.abspath(str(path)) == os.path.abspath(preamble) and "r" not in mode:
+                raise AssertionError("existing preamble reopened for writing")
+            return real_open(path, mode, *a, **k)
+        with unittest.mock.patch("builtins.open", no_write):
+            self.assertEqual(sc.write_preamble(os.path.dirname(preamble)), preamble)
+        self.assertEqual(os.listdir(os.path.dirname(preamble)).count(sc.PREAMBLE_NAME), 1)
         # a preamble with other content (hand-edited, or left by an older
         # driver) is not overwritten: decks already planned include it
         with open(preamble, "a") as f:
@@ -507,6 +518,89 @@ class Collect(_ScratchCampaign):
         os.remove(os.path.join(self.gd, sc.OSDI_INVENTORY))
         rows, _, _ = self._collect()
         self._refused(rows[sc.point_id(self.pts[0])], "not bound to the request inputs")
+
+    def _two_groups(self):
+        """Replan the stage as two groups (tt and ff); only the tt group's
+        report is written by the caller, ff keeps a valid one."""
+        self.rid = "rid2"
+        # groups are planned in sorted order: ff first, tt second; pts[i] is in group i
+        self.pts = [dict(sc.NOMINAL, mos="ff"), dict(sc.NOMINAL)]
+        (g1, n1), (g2, n2) = self._plan(self.rid, "grid", self.pts)
+        self.assertIn("ff", n1)
+        self.staged, _ = sc.expected_osdi(g1, n1)
+        return (g1, n1), (g2, n2)
+
+    def _write_group_report(self, gd, p, preload=None, worker=None, **extra):
+        self.gd = gd
+        self._write_report([self._corner(p)], preload=preload, worker=worker, **extra)
+
+    def test_conflicting_duplicate_hash_is_ambiguous_in_either_list(self):
+        good_pre = [{"name": n, "sha256": s, "scope": "external", "path": None}
+                    for n, s in self.staged.items()]
+        good_wk = [{"name": "corners.lib", "sha256": "0" * 64}] + [
+            {"name": n, "sha256": s} for n, s in self.staged.items()]
+        bogus = {"name": "psp103.osdi", "sha256": "e" * 64}
+        cases = {"environment.osdi_preload": dict(preload=[bogus] + good_pre),
+                 "worker_environment.model_inputs": dict(worker=[bogus] + good_wk)}
+        for needle, kw in cases.items():
+            with self.subTest(needle=needle):
+                self._write_report([self._corner(p) for p in self.pts], **kw)
+                rows, meta, _ = self._collect()
+                for p in self.pts:
+                    self._refused(rows[sc.point_id(p)], "ambiguous digest", needle)
+                self.assertEqual(meta["osdi_sha256"], {})
+                self.assertFalse(meta["osdi_provenance"][self.gname]["verified"])
+
+    def test_malformed_inputs_reject_their_group_and_the_next_group_is_collected(self):
+        (g1, n1), (g2, n2) = self._two_groups()
+        req = os.path.join(g1, "request.json")
+        original = _read(req)
+
+        def bad_request(mutate):
+            doc = json.loads(original)
+            mutate(doc)
+            with open(req, "w") as f:
+                json.dump(doc, f)
+
+        def bad_inventory(value):
+            inv_path = os.path.join(g1, sc.OSDI_INVENTORY)
+            inv = json.load(open(inv_path))
+            inv["osdi_preload"] = value
+            inv["request_sha256"] = sc.sha256_file(req)
+            with open(inv_path, "w") as f:
+                json.dump(inv, f)
+        inv_orig = _read(os.path.join(g1, sc.OSDI_INVENTORY))
+        cases = {
+            "preload [null]": lambda: bad_request(lambda d: d["options"].update(osdi_preload=[None])),
+            "options list": lambda: bad_request(lambda d: d.update(options=[])),
+            "numeric inventory preload": lambda: bad_inventory(5),
+            "string report remote": lambda: None,
+            "string report environment": lambda: None,
+        }
+        for label, mutate in cases.items():
+            with self.subTest(label=label):
+                with open(req, "w") as f:
+                    f.write(original)
+                with open(os.path.join(g1, sc.OSDI_INVENTORY), "w") as f:
+                    f.write(inv_orig)
+                mutate()
+                extra = {}
+                if label == "string report remote":
+                    extra = dict(environment=None)
+                self._write_group_report(g1, self.pts[0])
+                if label.startswith("string report"):
+                    rep = json.load(open(os.path.join(g1, "report.json")))
+                    if label.endswith("remote"):
+                        rep["environment"]["remote"] = "oops"
+                    else:
+                        rep["environment"] = "oops"
+                    json.dump(rep, open(os.path.join(g1, "report.json"), "w"))
+                self._write_group_report(g2, self.pts[1])
+                rows, meta, _ = self._collect()
+                self.assertEqual(rows[sc.point_id(self.pts[0])]["verdict"], "insufficient")
+                self._accepted(self.pts[1], rows[sc.point_id(self.pts[1])])
+                self.assertFalse(meta["osdi_provenance"][n1]["verified"])
+                self.assertTrue(meta["osdi_provenance"][n2]["verified"])
 
 
 if __name__ == "__main__":

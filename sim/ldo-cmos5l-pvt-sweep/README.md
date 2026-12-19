@@ -2209,13 +2209,16 @@ the collected record under `records/`):
 | control: the pre-#330 request, built by the previous `write_requests()` | `klt-sim-62e5d6715a6f` | `klt sim` exit 4, report `error`, corner `osdi_load_failed`, `liveness_vout` 1.80026 V beside it |
 
 - The six digests in both `environment.osdi_preload` and the worker's
-  `model_inputs` equal the plan-time inventory for all three jobs
+  `model_inputs` equal the nominal run's plan-time inventory for all three jobs
   (`psp103` `dba873bc…`, `psp103_nqs` `ad99ea64…`, `mosvar` `cded61b1…`,
   `r3_cmc` `746f86fd…`, `cap_cmomi` `972ff31c…`, `cap_cmomf` `d44927b3…`).
 - **The thread setting reaches the deck:** each report's
-  `environment.netlist_closure` and `remote.runner_netlist_closure` carry
-  `osdi-preamble.cir` with sha256 `6627571140b9…`, the committed preamble's,
-  and `netlist_closure_verified_by` is `worker`.
+  `environment.netlist_closure` and `remote.runner_netlist_closure` of the
+  nominal and the nine-corner job carry `osdi-preamble.cir` with sha256
+  `6627571140b9…`, the committed preamble's, and
+  `netlist_closure_verified_by` is `worker`. The control, built by the
+  previous `write_requests()`, carries preamble `5e033a3e11ab…` and has no
+  per-request inventory; its six digests do match the nominal inventory.
 - **The original shape fails, and why.** The control is the first retained
   report of what run `20261123-212200-433395a5` could only infer: the
   diagnostic reads `osdi_load_failed ... ngspice said: Error: Library
@@ -2224,8 +2227,10 @@ the collected record under `records/`):
   reported the nominal run's value), but the deck-side relative
   `pre_osdi inputs/<name>.osdi` lines find no file on the worker. The new
   collector, given that report, returns `insufficient` with no trace.
-- **Limit of the thread-limit evidence.** Both jobs report `concurrency: 1`
-  and `threads_per_worker: 1`: this image ran the nine corners one at a
+- **Limit of the thread-limit evidence.** Both successful jobs report
+  `concurrency: 1`, but only the nine-corner job reports
+  `threads_per_worker: 1` (the nominal's value is `null`): this image ran
+  the nine corners one at a
   time, so the parallel-worker OpenMP stall recorded under "Tool friction"
   was not exercised. `set num_threads=1` is kept for an image that does run
   corners concurrently; a same-request A/B without the setting was not run.

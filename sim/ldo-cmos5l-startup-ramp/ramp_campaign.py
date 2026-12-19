@@ -221,9 +221,17 @@ def cmd_clauses(a):
     rows = list(csv.DictReader(open(rec)))
     out = ["| point | (a) start_pass/reen_pass | (b) Ipk A / bound A | (c) Vsg start/reen V | (d) T_ramp us (start/reen) | VREFR max V |",
            "|---|---|---|---|---|---|"]
-    statuses, missing = [], []
+    statuses, missing, insufficient = [], [], []
     for r in rows:
         raw = None
+        if r.get("verdict") == "insufficient":
+            # The collector rejected this row's evidence: never reopen its
+            # rawfile or grade it. Every clause is n/a (not a failure).
+            st = {k: "n/a" for k in "abcd"}
+            statuses.append(st)
+            insufficient.append(r["point"])
+            out.append(f"| `{r['point']}` | insufficient | n/a | n/a | n/a | n/a |")
+            continue
         sd = sc.stage_dir(a.rid, STAGE)
         try:
             rep = json.load(open(os.path.join(sd, r["group"], "report.json")))
@@ -249,6 +257,9 @@ def cmd_clauses(a):
                    f"| {f(vs)}/{f(vr)} {st['c']} "
                    f"| {f(tr_s)}/{f(tr_r)} {st['d']} | {f(vmax)} |")
     out.append("")
+    if insufficient:
+        out.append(f"{len(insufficient)} of {len(rows)} points were rejected by the collector "
+                   "(verdict `insufficient`): none of their clauses is evaluated.")
     if missing:
         out.append(f"Rawfile absent for {len(missing)} of {len(rows)} points (rawfiles are not "
                    "committed): clauses (b) and (d) are `n/a` (not evaluable, NOT a failure) "

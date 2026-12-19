@@ -15,6 +15,7 @@ import re
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAMP = os.path.abspath(os.path.join(HERE, "..", "ldo-cmos5l-startup-ramp"))
@@ -225,6 +226,49 @@ class PublishedRunIsProtected(PlanReachesDeck):
     def test_fresh_rid_is_not_refused(self):
         self.assertEqual(rc._existing_evidence("fresh", "plan"), [])
         self.assertEqual(rc._existing_evidence("fresh", "collect"), [])
+
+class ClausesHonorCollectorRejection(PlanReachesDeck):
+    """`clauses` must not reopen or grade evidence `collect` rejected."""
+    COLS = ["point", "mos", "res", "temp", "vin", "group", "load_ma", "cout_nf", "verdict",
+            "start_pass", "reen_pass", "start_max_vsg_pass_v", "reen_max_vsg_pass_v",
+            "start_peak_supply_current_a"]
+
+    def _record(self, rows):
+        import csv
+        rec = os.path.join(sc.HERE, "records")
+        os.makedirs(rec, exist_ok=True)
+        with open(os.path.join(rec, f"t-startup-{rc.STAGE}.csv"), "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=self.COLS, restval="")
+            w.writeheader()
+            w.writerows(rows)
+
+    def _row(self, n, **kw):
+        base = dict(point=f"p{n}", mos="tt", res="typ", temp="27", vin="3.30", group="g",
+                    load_ma="1", cout_nf="1000", verdict="insufficient")
+        base.update(kw)
+        return base
+
+    def _clauses(self):
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), \
+                unittest.mock.patch.object(rc, "t_ramp_us",
+                                           side_effect=AssertionError("rawfile opened")):
+            rc.cmd_clauses(type("A", (), {"rid": "t"})())
+        return buf.getvalue()
+
+    def test_entirely_insufficient_record_stays_inconclusive(self):
+        self._record([self._row(i) for i in range(7)])
+        out = self._clauses()
+        self.assertIn("Overall: INCONCLUSIVE", out)
+        self.assertNotIn("FAIL", out)
+
+    def test_genuine_failure_in_another_row_still_rejects(self):
+        failing = self._row(9, verdict="fail", start_pass="False", reen_pass="False",
+                            start_max_vsg_pass_v="0.5", reen_max_vsg_pass_v="0.5")
+        self._record([self._row(i) for i in range(6)] + [failing])
+        self.assertIn("Overall: REJECT", self._clauses())
 
 
 class RampWindow(unittest.TestCase):

@@ -236,8 +236,18 @@ def write_preamble(root):
         raise CampaignError(
             f"{os.path.relpath(path, REPO)} already exists with other content; decks planned "
             "under this run ID include it, so it is not rewritten (use a new --rid)")
-    with open(path, "w") as f:
-        f.write(PREAMBLE_TEXT)
+    if existing == PREAMBLE_TEXT:
+        return path          # never reopen a matching file: "w" would truncate it
+    # New file: publish it whole (temp file + rename) so a concurrent submit or
+    # an interrupted planner never sees an empty or partial include.
+    tmp = f"{path}.tmp{os.getpid()}"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(PREAMBLE_TEXT)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
     return path
 
 
@@ -288,17 +298,46 @@ def expected_osdi(gd, gname):
     problems = []
     if sha256_file(req_path) != inv.get("request_sha256"):
         problems.append("request document differs from its plan-time inventory (edited after planning)")
-    listed = [os.path.basename(p) for p in (req.get("options") or {}).get("osdi_preload") or []]
-    if listed != want:
-        problems.append(f"request stages {listed}, expected {want}")
-    entries = [(e.get("name"), e.get("sha256")) for e in inv.get("osdi_preload") or []
-               if isinstance(e, dict)]
-    if [n for n, _ in entries] != want or any(s is None for _, s in entries):
+    opts = req.get("options")
+    pre = opts.get("osdi_preload") if isinstance(opts, dict) else None
+    if not isinstance(pre, list) or not all(isinstance(p, str) for p in pre):
+        problems.append("request options.osdi_preload is not a list of paths")
+    else:
+        listed = [os.path.basename(p) for p in pre]
+        if listed != want:
+            problems.append(f"request stages {listed}, expected {want}")
+    inv_pre = inv.get("osdi_preload")
+    entries = [(e.get("name"), e.get("sha256")) for e in inv_pre
+               if isinstance(e, dict)] if isinstance(inv_pre, list) else []
+    if [n for n, _ in entries] != want or any(not isinstance(s, str) for _, s in entries):
         problems.append("plan-time inventory does not name the six staged binaries")
         return None, problems
     if problems:
         return None, problems
     return dict(entries), []
+
+
+def ambiguous_osdi_problems(rep, staged):
+    """Each staged OSDI must appear exactly once in environment.osdi_preload
+    and in worker_environment.model_inputs: osdi_provenance_problems() builds
+    name->digest dicts, so an earlier conflicting entry would be discarded
+    silently. Other model inputs of the worker are not constrained."""
+    env = rep.get("environment")
+    env = env if isinstance(env, dict) else {}
+    remote = env.get("remote")
+    remote = remote if isinstance(remote, dict) else {}
+    wenv = remote.get("worker_environment")
+    wenv = wenv if isinstance(wenv, dict) else {}
+    out = []
+    for where, lst in (("environment.osdi_preload", env.get("osdi_preload")),
+                       ("worker_environment.model_inputs", wenv.get("model_inputs"))):
+        if not isinstance(lst, list):
+            continue
+        names = [e.get("name") for e in lst if isinstance(e, dict)]
+        for n in sorted(staged):
+            if names.count(n) > 1:
+                out.append(f"{n}: listed {names.count(n)} times in {where} (ambiguous digest)")
+    return out
 
 
 def error_diagnostic_codes(diagnostics):
@@ -578,7 +617,9 @@ def cmd_collect(a):
             group_problems.append(err)
             provenance[g["group"]] = {"verified": False, "problems": list(group_problems)}
         else:
-            remote = (rep.get("environment") or {}).get("remote") or {}
+            env_ = rep.get("environment")
+            remote = env_.get("remote") if isinstance(env_, dict) else None
+            remote = remote if isinstance(remote, dict) else {}
             jobs.append({"group": g["group"], "job_id": remote.get("job_id"),
                          "runner_klt_version": remote.get("runner_klt_version"),
                          "instance_type": remote.get("instance_type"),
@@ -591,7 +632,8 @@ def cmd_collect(a):
             staged, problems = expected_osdi(gd, g["group"])
             if staged is not None:
                 try:
-                    problems = bb.osdi_provenance_problems(rep, staged)
+                    problems = (ambiguous_osdi_problems(rep, staged)
+                                or bb.osdi_provenance_problems(rep, staged))
                 except (AttributeError, TypeError) as e:
                     problems = [f"report environment is unreadable: {e}"]
                 if not problems:
@@ -600,9 +642,12 @@ def cmd_collect(a):
             provenance[g["group"]] = {"verified": staged is not None and not problems,
                                       "problems": problems}
             for c in rep.get("corners") or []:
-                sv = (c.get("supply_v") or {}).get("vin")
-                by_corner[(c["process"], float(c["temperature_c"]),
-                           None if sv is None else round(float(sv), 2))] = c
+                try:
+                    sv = (c.get("supply_v") or {}).get("vin")
+                    by_corner[(c["process"], float(c["temperature_c"]),
+                               None if sv is None else round(float(sv), 2))] = c
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    group_problems.append("report corner entry is malformed")
             group_problems += report_error_problems(rep)
         rejected = "; ".join(group_problems)
         for p in g["points"]:
