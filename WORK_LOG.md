@@ -9,6 +9,14 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #478**: docs: refresh the roadmap to 2026-12-21
+- **Issue #64** (closed): sim: parameterise loop-gain/PSRR benches over load, Cout and ESR for rows 3, 6, 10 dynamic coverage
+- **Issue #343** (closed): Run the strict row-7 Iq evidence pair for PR #322 on a batch-enabled worker
+- **Issue #74** (closed): Guard decision review: keep stash-scope:create-redirect flagged
+- **Issue #75** (closed): Auditor Capability Request: local Python runtime for cheap validation
+
 ### 2026-12-19
 
 - **Issue #313** (closed): sim: replay one loop-gain deck at DR-0015 point P3 on the current batch runner, and retire batch_backend.py's deck-side pre_osdi preamble if it is the cause (klayout-tools#5766 hold on #218 and #219)
@@ -299,9 +307,4 @@ Chronological record of recently merged pull requests and closed issues, maintai
 - **Issue #71** (closed): Clarify row 4 branch status: ratified target, SG13CMOS5L pass, SG13G2 gap
 - **Issue #186** (closed): main CI: openvaf-r cannot load libxml2.so.2 in pass-device-screening --check-env
 - **Issue #185** (closed): main CI: loopgain2 generate.py --check differs from regeneration
-
-### 2026-10-20
-
-- **PR #175**: feat(layout): add extraction-only pex stage and committed klt pex report
-- **Issue #172** (closed): Post-layout slice 1: klt pex stage in layout/run_flow.sh and a committed pex report for the CMOS5L core (T1 item 7)
 
