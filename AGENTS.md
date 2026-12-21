@@ -12,3 +12,9 @@ the documented order with the exact pinned grader and confirm the committed
 output reproduces. Do not weaken CI gates, spec thresholds, records or
 verdicts; `sim/` results stay append-only and exit 3 remains an honest non-T1
 result.
+
+## Direction
+
+Where this project is going, and what is next, is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Read it before proposing or planning work. `WORK_PLAN.md` is a generated
+snapshot of the tracker, not direction.
