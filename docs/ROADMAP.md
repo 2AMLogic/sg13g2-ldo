@@ -15,7 +15,7 @@ This file is the reasoned plan. [`WORK_PLAN.md`](../WORK_PLAN.md) is the generat
 | 1 Design sources, 9 Testbenches, 10 Repo hygiene | met | Produced by `klt signoff --attest` at the pinned build (#199, closed 2026-11-17); see `signoff/README.md` |
 | 2 Layout | met | Hand-rolled inventory envelope under `signoff/evidence/`; the tool does not attest item 2 (`signoff/README.md`) |
 | 3 DRC clean, 4 LVS clean | met | `layout/sg13cmos5l-ldo_core_cmos5l/{drc,lvs}_report.json`; deck coverage limits are disclosed in `signoff/README.md` |
-| 5 Corner verification vs a ratified spec | unmet, `partial_coverage` | Only the ratified row 4 counts; the other nine rows are unratified and uncovered. Graded `klt sim` envelopes now exist for row 5 (#319) and row 7 (#317) but cite Open rows |
+| 5 Corner verification vs a ratified spec | unmet, `partial_coverage` | Only the ratified row 4 counts; the other nine rows are unratified and uncovered. Graded `klt sim` envelopes now exist for row 5 (#319) and row 7 (#317) but cite Open rows; row 2 has no item-5 envelope |
 | 6 Monte Carlo for statistical rows | unmet, `partial_coverage` | Row 2's campaign (`sim/ldo-cmos5l-monte-carlo/`) is cited against a still-Open window; row 8 is a declared gap (no limiter in the core; #164, #190) |
 | 7 Post-layout verification | met | `layout/sg13cmos5l-ldo_core_cmos5l/pex_row4_report.json`: the row-4 bench re-simulated on the extracted netlist over the 45-corner grid (#312). Row 4 only; the grader does not check which rows a pex report covers (`signoff/README.md`) |
 | 8 Characterization report | met | `sim/characterization/`; "met" means complete and fresh, not that the circuit meets spec |
@@ -34,12 +34,12 @@ This file is the reasoned plan. [`WORK_PLAN.md`](../WORK_PLAN.md) is the generat
 
 In progress on the tracker; neither is drawable without a hand.
 
-1. **Rows 2, 5 and 7 ratification packet** (#318, PR #360). The PR carries a CI failure and an operator hold, and the engineering key's request on row 5 is unanswered. Done when both keys post releasing verdicts on one head and the operator ratifies; #359 then records the verdicts and regenerates signoff. A ratified row 5 or 7 lets its existing envelope count toward item 5.
+1. **Rows 2, 5 and 7 ratification packet** (#318, PR #360). The PR is on an operator hold, and three things stand between it and merge. First, an operator decision: the amendment moves the DR-0007 hash that the committed item-5 coverage inventory pins, so the `sim/characterization generate.py --check` job is red at the packet head `96d969ea` on its item-5 coverage-inventory step, and the one-line inventory refresh that would clear it is refused by the append-only check on `sim/` evidence. The [operator handoff of 2026-11-24](https://github.com/2AMLogic/sg13g2-ldo/pull/360#issuecomment-7129638042) records three ways to resolve it and none is chosen (question 6). Second, the engineering key's request on row 5 is unanswered. Third, the branch conflicts with `main` in six signoff and characterization files. Done when the inventory decision is applied and that job is green, both keys post releasing verdicts on one head, and the operator ratifies; #359 then records the verdicts and regenerates signoff. A ratified row 5 or 7 lets its existing envelope count toward item 5. Row 2 has no item-5 envelope, so ratifying it leaves it in item 5's `uncovered_rows` (see "Later").
 2. **Startup campaign OSDI double-load fix** (#330, PR #475). Review asked for one fresh nominal startup corner on the batch fleet with the final collector (#476); the submitting session lacked batch access, so #476 waits for a batch-enabled worker.
 
 ## Next
 
-No issue exists for any of these; each needs the question under "Open direction questions" answered before it is filed.
+The first two have no issue; each needs its question under "Open direction questions" answered before it is filed. The third is already tracked on #64 and needs no new issue; its question unblocks that issue.
 
 - **Compensation prototype screen (DR-0015 family B)**, at most 72 AC runs, with `Cc` in {1x, 0.65x} as an axis per the E4 addendum. Done when each candidate has a verdict at the six recorded points; a candidate that does not clear every recorded `fail` stops there. DR-0015 prices this for "a separately approved issue".
 - **Startup successor record.** DR-0020's addendum says the recommendation "falls to a successor record re-ranking Candidates 3 and 4" on the rejection evidence. Done when that record exists with its own bounded confirm/reject experiment.
@@ -49,6 +49,7 @@ No issue exists for any of these; each needs the question under "Open direction 
 
 Direction; each depends on an answer above.
 
+- **Item-5 corner envelope for row 2.** The packet under "Now" does not close item 5 for row 2. Its only cited evidence is the item-6 Monte Carlo campaign, #316 scoped `klt sim` envelopes for rows 5 and 7 only, and the report at the packet head `96d969ea` still lists `dr0007-row2-output` under item 5's `uncovered_rows`. The row needs a `klt sim` corner envelope tagged with that row and cited under item 5 (the rows 4, 5 and 7 shape); the row-4 envelope reports VOUT at Vin = 3.30 V ungraded and untagged today (`signoff/README.md`). No issue carries this. It counts toward item 5 only once the row is ratified.
 - **Ratify the remaining rows** (1, 3, 6, 8, 9, 10). Each needs evidence over its full window and two independent review keys (`ratification/`), then an item-5 envelope cited against it (the row-4 shape). Rows 3, 6 and 10 wait on the compensation outcome, row 9 on a startup remedy, row 8 on the limiter.
 - **Layout for whatever the compensation, startup and limiter work changes**, then the full [`signoff/README.md#regenerating`](../signoff/README.md#regenerating) order, including a refreshed post-layout delta.
 - **SG13G2 (BiCMOS) implementation.** Resized pass device, transistor-level amplifier, closed-loop dropout bench (README, row 4 branch note). Not scheduled.
@@ -78,3 +79,4 @@ Direction; each depends on an answer above.
 3. What spend cap and scope does #190 get, and does that authorization also cover #166's 135-point row-8 grid?
 4. What is the refinement stopping rule, and the measurement policy for a missing -180 deg crossing, that #64 is waiting on?
 5. Is the SG13G2 (BiCMOS) branch to be carried to parity with SG13CMOS5L, and with which pass device given DR-0001 and the HBT screen in DR-0001a, or is T1 sought on SG13CMOS5L alone?
+6. PR #360 amends DR-0007, whose hash the committed item-5 coverage inventory pins, and that inventory is append-only evidence. Which of the three options in the [operator handoff on PR #360](https://github.com/2AMLogic/sg13g2-ldo/pull/360#issuecomment-7129638042) applies: (A) allowlist the one-line inventory refresh in the append-only check and re-pin the characterization selection, (B) mint a fresh inventory record and re-select it, or (C) leave DR-0007 unchanged and carry the rows 2, 5 and 7 proposals in a new file?
