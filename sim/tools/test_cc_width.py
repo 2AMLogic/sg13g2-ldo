@@ -36,6 +36,33 @@ COMMITTED = os.path.join(HERE, "..", "..", "design", "sg13cmos5l", "netlist",
 RUN_SWEEP = os.path.join(HERE, "..", "ldo-cmos5l-pvt-sweep", "run_sweep.sh")
 OFF_NOMINAL = "85e-6"  # run_sweep.sh's and ccprobe.py's 0.5x
 
+# Options on which ngspice reads past a comment character, so an assignment
+# after it is live: a //, $ or ; inside a quoted value is text, a '$' glued to
+# the token before it starts no comment, and neither does a ';' directly after
+# a closing quote. Each entry is the text that replaces `mm_ok=1` and the
+# duplicate geometry ngspice 47 then reads back in place of the card's own.
+LIVE_AFTER_COMMENT_CHARACTER = {
+    "width_after_quoted_slashes": ("tag=\"a//b\" mm_ok='1'", "w=160e-6"),
+    "width_after_quoted_dollar": ("tag=\"a$b\" mm_ok='1'", "w=160e-6"),
+    "width_after_quoted_slashes_and_brace": ('tag="a//b" mm_ok={1}', "w=160e-6"),
+    "length_after_quoted_slashes": ("tag=\"a//b\" mm_ok='1'", "l=60e-6"),
+    "length_after_quoted_dollar_and_brace": ('tag="a$b" mm_ok={1}', "L=60e-6"),
+    "width_after_quoted_semicolon": ("tag=\"a;b\" mm_ok='1'", "w=160e-6"),
+    "width_after_single_quoted_slashes": ("tag='a//b' mm_ok='1'", "w=160e-6"),
+    "width_after_glued_dollar": ("mm_ok=1 tag=a$b", " w=160e-6"),
+    "width_after_quote_and_semicolon": ("mm_ok='1';", " w=160e-6"),
+    "width_in_unterminated_quote": ('mm_ok=1 tag="abc ;', " w=160e-6"),
+    "continued_width_after_glued_dollar": ("mm_ok=1\n+$", " w=160e-6"),
+    "continued_length_after_quoted_dollar": ('mm_ok=1\n+ tag="a$b" mm_ok={1}', "l=60e-6"),
+}
+# The same quoted text with the geometry behind a real end-of-line comment.
+COMMENTED_AFTER_QUOTED_TEXT = (
+    "tag=\"a//b\" mm_ok='1' $ w=160e-6",
+    "tag=\"a;b\" mm_ok='1' ; w=160e-6",
+    "tag=\"a//b\" mm_ok='1' // l=60e-6",
+    "mm_ok=1\n+; w=160e-6",
+)
+
 
 def _committed_text():
     with open(COMMITTED, encoding="utf-8") as fh:
@@ -80,6 +107,8 @@ def _variants(text):
         "width_after_brace": text.replace(line, line.replace("mm_ok=1", "mm_ok={1}w=160e-6"), 1),
         "length_after_quote": text.replace(line, line.replace("mm_ok=1", "mm_ok='1'l=60e-6"), 1),
         "length_after_brace": text.replace(line, line.replace("mm_ok=1", "mm_ok={1}L=60e-6"), 1),
+        **{name: text.replace(line, line.replace("mm_ok=1", option + geometry), 1)
+           for name, (option, geometry) in LIVE_AFTER_COMMENT_CHARACTER.items()},
         "continued_width": text.replace(line, line + "\n* options\n+ W=160e-6", 1),
         "backslash_width": text.replace(line, line + " \\\\\nw=160e-6", 1),
         "backslash_length": text.replace(line, line + " \\\\\nl=60e-6", 1),
@@ -271,6 +300,42 @@ class Cli(unittest.TestCase):
                             self.assertEqual(result.returncode, 4, result.stderr)
                             self.assertIn(message, result.stderr)
                             self.assertFalse(os.path.exists(out))
+
+    def test_annotated_cards_without_a_duplicate_keep_the_requested_width(self):
+        """The negative controls' annotations with no live duplicate -- alone,
+        or with the geometry text behind a real comment -- change only the w=
+        token, through every entry point."""
+        text = _committed_text()
+        line = _xcc_line(text)
+        options = dict.fromkeys([option for option, _ in LIVE_AFTER_COMMENT_CHARACTER.values()]
+                                + list(COMMENTED_AFTER_QUOTED_TEXT))
+        with tempfile.TemporaryDirectory() as tmp:
+            for n, option in enumerate(options):
+                card = text.replace(line, line.replace("mm_ok=1", option), 1)
+                self.assertNotEqual(card, text)
+                src = os.path.join(tmp, f"{n}.spice")
+                with open(src, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(card)
+                for label, e4_label in (("1x", "1x"), ("0.5x", "0.65x")):
+                    w = ccprobe.cc_w(label)
+                    e4_w = e4_divider_cc.CC_LEVELS[e4_label]
+                    commands = (
+                        ([CLI, "subst", src], ["--w", w], w),
+                        ([ccprobe.__file__, "subst", src], [label], w),
+                        ([e4_divider_cc.__file__, "design-copy", src],
+                         ["--w", e4_w, "--l", e4_divider_cc.RDIV_NOMINAL_L], e4_w),
+                    )
+                    for k, (command, point, want_w) in enumerate(commands):
+                        with self.subTest(option=option, w=want_w, cli=command[0]):
+                            out = os.path.join(tmp, f"{n}-{label}-{k}.out")
+                            result = subprocess.run([sys.executable, *command, out, *point],
+                                                    capture_output=True, text=True, check=False)
+                            self.assertEqual(result.returncode, 0, result.stderr)
+                            want = card.replace(
+                                cw.XCc_TOKEN, f"{cw.CC_LINE_PREFIX}w={want_w} l={cw.CC_L}", 1)
+                            with open(out, "rb") as fh:
+                                self.assertEqual(fh.read(), want.encode("utf-8"))
+                            self.assertTrue(cw.has_xcc_geometry(want, want_w))
 
     def test_1x_copy_is_the_committed_bytes_and_the_source_is_untouched(self):
         with open(COMMITTED, "rb") as fh:

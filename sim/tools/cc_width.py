@@ -93,13 +93,41 @@ def _joined_from_previous(lines, index):
     return False
 
 
-def _check_card_options(lines, index, options, w):
+def _comment_start(line):
+    """Where the end-of-line comment starts on one physical line of a card,
+    or len(line): ngspice's rule (inp_stripcomments_line, the same source in
+    ngspice 46 and 47), not a search for the first comment character. A
+    quoted string is skipped whole, to the end of the line when it is never
+    closed. Outside one, ';' starts a comment unless it is the first
+    character or directly follows a closing quote, '$' only after a blank or
+    a comma, and '//' always."""
+    start = len(line) - len(line.lstrip(" \t"))  # ngspice drops leading blanks
+    i = start
+    while i < len(line):
+        c = line[i]
+        i += 1
+        if c in "'\"":
+            while i < len(line) and (line[i] != c or line[i - 1] == "\\"):
+                i += 1
+            i += 1
+        elif line[i:i + 1] == ";":
+            return i
+        elif c == "$":
+            if i - 2 >= start and line[i - 2] in " ,\t":
+                return i - 1
+        elif c == "/" and line[i:i + 1] == "/":
+            return i - 1
+    return len(line)
+
+
+def _check_card_options(lines, index, match, w):
     """Check backslash joins and repeated geometry on the same logical XCc card."""
     backslash_error = f"Cc width -> {w}: the XCc line uses a backslash continuation"
     if _joined_from_previous(lines, index) or "\\" in lines[index]:
         raise CcSubstitutionError(backslash_error)
 
-    parts = [options]
+    card = match.string
+    parts = [card[match.start(3) + len(f" l={CC_L}"):_comment_start(card)]]
     pending_join = False
     for line in lines[index + 1:]:
         line = line.strip()
@@ -115,13 +143,13 @@ def _check_card_options(lines, index, options, w):
         elif line.startswith("+"):
             if "\\" in line:
                 raise CcSubstitutionError(backslash_error)
-            parts.append(line[1:])
+            parts.append(line[1:_comment_start(line)])
         elif not line.startswith(("//", "#")) and line != r"\\":
             # A standalone ';' starts a separate card for continuation purposes.
             break
         pending_join = line.endswith("\\\\")
 
-    active = " ".join(re.split(r";|//|\$", part, maxsplit=1)[0] for part in parts)
+    active = " ".join(parts)
     # A geometry assignment can start immediately after a quoted or braced
     # value. Mark those boundaries for the check, consuming quotes in pairs
     # so an opening quote or a brace inside a string adds no boundary.
@@ -140,8 +168,7 @@ def _checked_xcc_card(lines, w):
     match = CC_LINE_RE.fullmatch(lines[index].rstrip("\r\n"))
     if match is None:
         raise CcSubstitutionError(f"{expected}, found 0")
-    tail = match.group(3)
-    _check_card_options(lines, index, tail.removeprefix(f" l={CC_L}"), w)
+    _check_card_options(lines, index, match, w)
     return index, match
 
 
