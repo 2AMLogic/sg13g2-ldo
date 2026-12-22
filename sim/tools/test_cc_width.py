@@ -94,6 +94,12 @@ def _variants(text):
         # and only with text after it on the line.
         "comment_ends_in_one_backslash": text.replace(line, line + " ; note \\", 1),
         "active_backslash": text.replace(line, line + " a\\b ; note", 1),
+        "embedded_dollar_width": text.replace(
+            line, line + r" p$test=1 w=160e-6 ; routing A\B note", 1),
+        "embedded_dollar_continued_width": text.replace(
+            line, line + "\n" + r"+ p$test=1 w=160e-6 ; routing A\B note", 1),
+        "embedded_dollar_active_backslash": text.replace(line, line + r" p$test\q=1", 1),
+        "quoted_delimiter_length": text.replace(line, line + ' tag="a; b" l=60e-6', 1),
         "renamed_node": text.replace(line, line.replace("XCc OUT MZ", "XCc VOUT MZ", 1), 1),
     }
 
@@ -225,6 +231,8 @@ class InlineCommentBackslash(unittest.TestCase):
     NOTES = {
         "semicolon": " ; routing A\\B note",
         "dollar": " $ routing A\\B note",
+        "tab_dollar": "\t$ was l=60e-6 ; routing A\\B note",
+        "embedded_dollar_before_comment": r" p$test=1 ; routing A\B note",
         "slashes": " // routing A\\B note",
         "plus_line": "\n+ dtemp=0 ; routing A\\B note",
         "assignment_in_comment": " ; was w=160e-6 \\ l=60e-6",

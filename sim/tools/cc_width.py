@@ -79,8 +79,15 @@ def xcc_instance_count(text):
 
 
 def _active(part):
-    """The text of one physical line ahead of its inline comment."""
-    return re.split(r";|//|\$", part, maxsplit=1)[0]
+    """Keep text up to an unambiguous inline comment on a default-mode device card."""
+    # ngspice accepts '$' after a space, tab or comma. In an option name
+    # such as p$test it leaves the rest of the card active.
+    prefix = re.split(r";|//|(?<=[ \t,])\$", part, maxsplit=1)[0]
+    # A delimiter inside a quoted value can precede an active override.
+    # Keep the whole line under the geometry and backslash checks in that case.
+    if '"' in prefix or "'" in prefix:
+        return part
+    return prefix
 
 
 def _backslash_joins(line):
