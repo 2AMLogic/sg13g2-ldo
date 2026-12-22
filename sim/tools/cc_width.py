@@ -23,6 +23,10 @@ The contract, pinned to the committed design:
     backslash continuation (a backslash inside an inline comment, with text
     after it on the line, is not one). An inline comment is what ngspice
     strips from the line: a delimiter inside a quoted value starts none;
+  * a line is what ngspice reads as one. It ends at a newline and nowhere
+    else, so text behind a form feed or a vertical tab is still on the card,
+    and a carriage return is dropped wherever it sits. On the XCc card one
+    may only end the line (#495);
   * that line's width is the committed CC_NOMINAL_W, checked unconditionally
     so a drifted baseline cannot pass as a no-op at 1x;
   * only the w= token is rewritten: l=30e-6, the MoM-cap options and every
@@ -57,7 +61,11 @@ XCc_TOKEN = f"{CC_LINE_PREFIX}w={CC_NOMINAL_W} l={CC_L}"
 # Every XCc line at the committed l, whatever its width. The committed line
 # carries the MoM-cap options after l=30e-6 (`... mmin=1 mmax=4 feed=double
 # subblock=0 m=1 mm_ok=1`); only the w= token is rewritten.
-CC_INSTANCE_RE = re.compile(r"^[ \t]*XCc(?=\s|$)", re.IGNORECASE)
+# A form feed or a vertical tab before the name counts as well. ngspice turns
+# a line that starts with a form feed into a comment, and ngspice 47 stopped
+# with an error on one that starts with a vertical tab. The guard relies on
+# neither.
+CC_INSTANCE_RE = re.compile(r"^[ \t\f\v]*XCc(?=\s|$)", re.IGNORECASE)
 CC_LINE_RE = re.compile(
     r"([ \t]*" + re.escape(CC_LINE_PREFIX) + r")w=(\S+)( l=" + re.escape(CC_L) + r"(?=\s|$).*)")
 
@@ -68,15 +76,40 @@ class CcSubstitutionError(RuntimeError):
     token -- an override applied to it would not reach the deck."""
 
 
+def _physical_lines(text):
+    """The deck's lines as the file has them, without their newlines.
+
+    A line ends where ngspice's readline ends one (src/frontend/inpcom.c, the
+    same in ngspice 46 and 47): at a newline and nowhere else.
+    str.splitlines() also ends a line at a form feed, a vertical tab, a lone
+    carriage return and U+001C to U+001E, U+0085, U+2028 and U+2029, all of
+    which ngspice leaves on the card (#495). Joining the result with newlines
+    gives the text back byte for byte."""
+    return text.split("\n")
+
+
+def _as_read(line):
+    """One physical line as ngspice reads it: readline drops every carriage
+    return, wherever it sits, so the text on either side of one is joined."""
+    return line.replace("\r", "")
+
+
+def _carriage_return_inside(line):
+    """Whether a physical line carries a carriage return anywhere but at its
+    end, where it is part of the line ending."""
+    return "\r" in line.rstrip("\r")
+
+
 def xcc_widths(text):
     """(head, w, tail) for every `XCc OUT MZ cap_cmomi w=<w> l=<CC_L>...` line."""
-    return [match.groups() for line in text.splitlines() if (match := CC_LINE_RE.fullmatch(line))]
+    return [match.groups() for line in _physical_lines(text)
+            if (match := CC_LINE_RE.fullmatch(_as_read(line)))]
 
 
 def xcc_instance_count(text):
     """How many lines instantiate something named XCc, whatever follows the
     name -- so an instance CC_LINE_RE does not match is still counted."""
-    return sum(1 for line in text.splitlines() if CC_INSTANCE_RE.match(line))
+    return sum(1 for line in _physical_lines(text) if CC_INSTANCE_RE.match(_as_read(line)))
 
 
 def _comment_start(line):
@@ -147,16 +180,24 @@ def _joined_from_previous(lines, index):
     return False
 
 
-def _check_card_options(lines, index, options, w):
-    """Check backslash joins and repeated geometry on the same logical XCc card."""
+def _check_card_options(raw, lines, index, options, w):
+    """Check carriage returns, backslash joins and repeated geometry on the
+    same logical XCc card. `raw` holds the deck's physical lines and `lines`
+    the same lines as ngspice reads them."""
     backslash_error = f"Cc width -> {w}: the XCc line uses a backslash continuation"
+    # ngspice drops a carriage return, so the text on either side of one is
+    # joined: it reads `mm_ok='1'<CR>w=160e-6` as a second width that no blank
+    # or comma announces. A carriage return inside the card is refused.
+    cr_error = f"Cc width -> {w}: the XCc line carries a carriage return inside the card"
+    if _carriage_return_inside(raw[index]):
+        raise CcSubstitutionError(cr_error)
     if _joined_from_previous(lines, index) or _backslash_joins(lines[index]):
         raise CcSubstitutionError(backslash_error)
 
     parts = [options]
     pending_join = False
-    for line in lines[index + 1:]:
-        line = line.strip()
+    for i in range(index + 1, len(lines)):
+        line = lines[i].strip()
         if not line:
             continue
         if pending_join:
@@ -167,6 +208,8 @@ def _check_card_options(lines, index, options, w):
         elif line.startswith(("*", "$")):
             continue
         elif line.startswith("+"):
+            if _carriage_return_inside(raw[i]):
+                raise CcSubstitutionError(cr_error)
             if _backslash_joins(line):
                 raise CcSubstitutionError(backslash_error)
             parts.append(_active(line)[1:])
@@ -180,28 +223,34 @@ def _check_card_options(lines, index, options, w):
         raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
 
 
-def _checked_xcc_card(lines, w):
-    """Locate the sole XCc instance and verify its literal length and unique geometry."""
+def _checked_xcc_card(raw, w):
+    """Locate the sole XCc instance among the deck's physical lines and verify
+    its literal length and unique geometry.
+
+    Returns the card's index and its match. The match is on the line as
+    ngspice reads it. Its offsets hold on the physical line as well, because
+    the checks allow a carriage return only at the end of the card's line."""
+    lines = [_as_read(line) for line in raw]
     instances = [i for i, line in enumerate(lines) if CC_INSTANCE_RE.match(line)]
     expected = f"Cc width -> {w}: expected exactly one {CC_LINE_PREFIX.strip()} line at l={CC_L}"
     if len(instances) != 1:
         raise CcSubstitutionError(f"{expected}, found {len(instances)}")
     index = instances[0]
-    card = lines[index].rstrip("\r\n")
+    card = lines[index]
     match = CC_LINE_RE.fullmatch(card)
     if match is None:
         raise CcSubstitutionError(f"{expected}, found 0")
     # The comment is found on the whole line, as ngspice finds it, and the
     # tokens CC_LINE_RE already matched are then dropped from the front.
     options = _active(card)[match.start(3) + len(f" l={CC_L}"):]
-    _check_card_options(lines, index, options, w)
+    _check_card_options(raw, lines, index, options, w)
     return index, match
 
 
 def has_xcc_geometry(text, w):
     """Read back the whole staged card and check its width against the requested point."""
     try:
-        _, match = _checked_xcc_card(text.splitlines(), w)
+        _, match = _checked_xcc_card(_physical_lines(text), w)
     except CcSubstitutionError:
         return False
     return match.group(2) == w
@@ -218,7 +267,7 @@ def subst_cc_width(text, w):
     CcSubstitutionError instead of substituting nothing."""
     if not w or w.split() != [w]:
         raise CcSubstitutionError(f"Cc width -> {w!r}: the width must be one non-empty token")
-    lines = text.splitlines(keepends=True)
+    lines = _physical_lines(text)
     index, match = _checked_xcc_card(lines, w)
     found_w = match.group(2)
     if found_w != CC_NOMINAL_W:
@@ -226,7 +275,7 @@ def subst_cc_width(text, w):
             f"Cc width -> {w}: the XCc line's w= is {found_w}, not the committed {CC_NOMINAL_W}")
     start, end = match.span(2)
     lines[index] = lines[index][:start] + w + lines[index][end:]
-    return "".join(lines)
+    return "\n".join(lines)
 
 
 def cmd_subst(a):
