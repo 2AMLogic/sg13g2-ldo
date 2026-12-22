@@ -77,38 +77,53 @@ def xcc_instance_count(text):
     return sum(1 for line in text.splitlines() if CC_INSTANCE_RE.match(line))
 
 
-def _backslash_continued(lines, index):
-    """Whether a backslash touches the card starting at lines[index]: on the
-    line before it, on the card itself or on one of its '+' lines. ngspice
-    can join the next physical line across a trailing backslash, which would
-    hide an assignment from _extra_geometry, so the syntax is refused."""
-    if index and lines[index - 1].rstrip().endswith("\\"):
-        return True
-    if "\\" in lines[index]:
-        return True
-    for line in lines[index + 1:]:
-        line = line.strip()
-        if not line or line.startswith(("*", "$", ";", "//")):
+def _joined_from_previous(lines, index):
+    """ngspice keeps a pending double-backslash join across blank lines."""
+    for i in range(index - 1, -1, -1):
+        previous = lines[i].strip()
+        if not previous:
             continue
-        if not line.startswith("+"):
-            break
-        if "\\" in line:
+        if i == index - 1 and previous.endswith("\\"):
+            return True  # Retain the guard's stricter immediate-line check.
+        if not previous.endswith("\\\\"):
+            return False
+        # A '*' or '$' comment can carry a pending join, but cannot start one.
+        if not previous.startswith(("*", "$")):
             return True
     return False
 
 
-def _extra_geometry(options, following_lines):
-    """Check the rest of this SPICE card, including '+' continuation lines."""
+def _check_card_options(lines, index, options, w):
+    """Check backslash joins and repeated geometry on the same logical XCc card."""
+    backslash_error = f"Cc width -> {w}: the XCc line uses a backslash continuation"
+    if _joined_from_previous(lines, index) or "\\" in lines[index]:
+        raise CcSubstitutionError(backslash_error)
+
     parts = [options]
-    for line in following_lines:
+    pending_join = False
+    for line in lines[index + 1:]:
         line = line.strip()
-        if not line or line.startswith(("*", "$", ";", "//")):
+        if not line:
             continue
-        if not line.startswith("+"):
+        if pending_join:
+            # ngspice prepends '+' before stripping comments. Only '//' and
+            # ';' still start comments immediately after that generated '+'.
+            if not line.startswith(("//", ";")):
+                raise CcSubstitutionError(backslash_error)
+        elif line.startswith(("*", "$")):
+            continue
+        elif line.startswith("+"):
+            if "\\" in line:
+                raise CcSubstitutionError(backslash_error)
+            parts.append(line[1:])
+        elif not line.startswith(("//", "#")) and line != r"\\":
+            # A standalone ';' starts a separate card for continuation purposes.
             break
-        parts.append(line[1:])
+        pending_join = line.endswith("\\\\")
+
     active = " ".join(re.split(r";|//|\$", part, maxsplit=1)[0] for part in parts)
-    return re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE) is not None
+    if re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE):
+        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
 
 
 def _checked_xcc_card(lines, w):
@@ -122,10 +137,7 @@ def _checked_xcc_card(lines, w):
     if match is None:
         raise CcSubstitutionError(f"{expected}, found 0")
     tail = match.group(3)
-    if _backslash_continued(lines, index):
-        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line uses a backslash continuation")
-    if _extra_geometry(tail.removeprefix(f" l={CC_L}"), lines[index + 1:]):
-        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
+    _check_card_options(lines, index, tail.removeprefix(f" l={CC_L}"), w)
     return index, match
 
 
