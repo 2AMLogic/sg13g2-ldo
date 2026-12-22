@@ -76,6 +76,10 @@ def _variants(text):
         "length_expression": text.replace(line, line.replace(cw.CC_L, cw.CC_L + "*2"), 1),
         "repeated_width": text.replace(line, line + " w=160e-6", 1),
         "repeated_length": text.replace(line, line + " L = 60e-6", 1),
+        "width_after_quote": text.replace(line, line.replace("mm_ok=1", "mm_ok='1'w=160e-6"), 1),
+        "width_after_brace": text.replace(line, line.replace("mm_ok=1", "mm_ok={1}w=160e-6"), 1),
+        "length_after_quote": text.replace(line, line.replace("mm_ok=1", "mm_ok='1'l=60e-6"), 1),
+        "length_after_brace": text.replace(line, line.replace("mm_ok=1", "mm_ok={1}L=60e-6"), 1),
         "continued_width": text.replace(line, line + "\n* options\n+ W=160e-6", 1),
         "backslash_width": text.replace(line, line + " \\\\\nw=160e-6", 1),
         "backslash_length": text.replace(line, line + " \\\\\nl=60e-6", 1),
@@ -197,6 +201,17 @@ class NegativeControls(unittest.TestCase):
         text = self.text.replace(line, "* " + line + "\n" + annotated + "\nXCc2 other pins model")
         self.assertEqual(cw.subst_cc_width(text, OFF_NOMINAL), text.replace(
             annotated, annotated.replace("w=170e-6", "w=85e-6")))
+
+    def test_geometry_text_in_comments_and_quoted_values_is_preserved(self):
+        line = _xcc_line(self.text)
+        for option in ("mm_ok='1';w=160e-6", 'mm_ok=1 tag="w=160e-6"',
+                       "mm_ok=1 tag='w=160e-6'", 'mm_ok=1 tag="}w=160e-6"'):
+            text = self.text.replace(line, line.replace("mm_ok=1", option), 1)
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(option=option, w=w):
+                    expected = text.replace(cw.XCc_TOKEN, f"{cw.CC_LINE_PREFIX}w={w} l={cw.CC_L}", 1)
+                    self.assertEqual(cw.subst_cc_width(text, w), expected)
+                    self.assertTrue(cw.has_xcc_geometry(expected, w))
 
     def test_width_must_be_one_token(self):
         for w in ("", "85e-6 ", "85 e-6"):

@@ -122,6 +122,10 @@ def _check_card_options(lines, index, options, w):
         pending_join = line.endswith("\\\\")
 
     active = " ".join(re.split(r";|//|\$", part, maxsplit=1)[0] for part in parts)
+    # A geometry assignment can start immediately after a quoted or braced
+    # value. Mark those boundaries for the check, consuming quotes in pairs
+    # so an opening quote or a brace inside a string adds no boundary.
+    active = re.sub(r"""'[^']*'|"[^"]*"|}""", r"\g<0> ", active)
     if re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE):
         raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
 
