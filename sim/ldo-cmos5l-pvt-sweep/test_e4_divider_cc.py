@@ -398,6 +398,25 @@ class VerifyDeck(unittest.TestCase):
             self.assertEqual(e._count_line(out, e.DIVIDER_LEGS[inst].replace("l=25.43e-6", "l=12.715e-6")), 1)
         self.assertNotIn("l=25.43e-6", out)
 
+    def test_patch_deck_cli_refuses_an_extra_xcc_with_a_length_expression(self):
+        """A second XCc the width matcher cannot read, in the rendered deck or
+        in the included copy, is still an instance the simulator reads."""
+        stale = "XCc OUT MZ cap_cmomi w=170e-6 l=30e-6*1\n"
+        for where in ("deck", "copy"):
+            for w in (e.CC_NOMINAL_W, W065):
+                with self.subTest(where=where, w=w):
+                    copy, text = self._copy(w, L05)
+                    if where == "copy":
+                        with open(copy, "w", encoding="utf-8") as fh:
+                            fh.write(text + stale)
+                    deck = os.path.join(self.d, "stale.spice")
+                    _render("psrr", deck, copy, os.path.join(self.d, "x.csv"))
+                    if where == "deck":
+                        with open(deck, "a", encoding="utf-8") as fh:
+                            fh.write(stale)
+                    self.assertEqual(e.main(["patch-deck", deck, "--bench", "psrr",
+                                             "--design", copy, "--w", w, "--l", L05]), 4)
+
     def test_patch_deck_cli_refuses_a_drifted_deck(self):
         """A template edit that moved a flattened leg's text: the patch is
         refused (exit 4) and the deck is left as rendered."""

@@ -825,7 +825,7 @@ declare -A CC_WIDTHS=( ["0.5x"]="85e-6" ["1x"]="170e-6" ["2x"]="340e-6" )
 subst_cc_width() {  # <out-netlist> <width>
   local out="$1" w="$2"
   if ! python3 "${SIM_DIR}/tools/cc_width.py" subst "${DESIGN_NETLIST}" "${out}" --w "${w}"; then
-    echo "run_sweep.sh: FATAL -- Cc width substitution to ${w} did not reach ${out} (XCc line text may have drifted from what this script expects; CC_NOMINAL_W=${CC_NOMINAL_W})." >&2
+    echo "run_sweep.sh: FATAL -- Cc width substitution to ${w} did not change ${out} (XCc line text may have drifted from what this script expects; CC_NOMINAL_W=${CC_NOMINAL_W})." >&2
     exit 4
   fi
 }

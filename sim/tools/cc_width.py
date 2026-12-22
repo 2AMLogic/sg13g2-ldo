@@ -19,7 +19,8 @@ table, exception type, message prefix and exit code.
 
 The contract, pinned to the committed design:
   * the deck carries exactly one active instance named XCc, with the
-    committed nodes, model and literal length, and no second w= or l=;
+    committed nodes, model and literal length, no second w= or l=, and no
+    backslash continuation;
   * that line's width is the committed CC_NOMINAL_W, checked unconditionally
     so a drifted baseline cannot pass as a no-op at 1x;
   * only the w= token is rewritten: l=30e-6, the MoM-cap options and every
@@ -69,6 +70,32 @@ def xcc_widths(text):
     return [match.groups() for line in text.splitlines() if (match := CC_LINE_RE.fullmatch(line))]
 
 
+def xcc_instance_count(text):
+    """How many lines instantiate something named XCc, whatever follows the
+    name -- so an instance CC_LINE_RE does not match is still counted."""
+    return sum(1 for line in text.splitlines() if CC_INSTANCE_RE.match(line))
+
+
+def _backslash_continued(lines, index):
+    """Whether a backslash touches the card starting at lines[index]: on the
+    line before it, on the card itself or on one of its '+' lines. ngspice
+    can join the next physical line across a trailing backslash, which would
+    hide an assignment from _extra_geometry, so the syntax is refused."""
+    if index and lines[index - 1].rstrip().endswith("\\"):
+        return True
+    if "\\" in lines[index]:
+        return True
+    for line in lines[index + 1:]:
+        line = line.strip()
+        if not line or line.startswith(("*", "$", ";", "//")):
+            continue
+        if not line.startswith("+"):
+            break
+        if "\\" in line:
+            return True
+    return False
+
+
 def _extra_geometry(options, following_lines):
     """Check the rest of this SPICE card, including '+' continuation lines."""
     parts = [options]
@@ -104,6 +131,8 @@ def subst_cc_width(text, w):
     if match is None:
         raise CcSubstitutionError(f"{expected}, found 0")
     _, found_w, tail = match.groups()
+    if _backslash_continued(lines, index):
+        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line uses a backslash continuation")
     if _extra_geometry(tail.removeprefix(f" l={CC_L}"), lines[index + 1:]):
         raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
     if found_w != CC_NOMINAL_W:

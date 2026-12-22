@@ -77,6 +77,8 @@ def _variants(text):
         "repeated_width": text.replace(line, line + " w=160e-6", 1),
         "repeated_length": text.replace(line, line + " L = 60e-6", 1),
         "continued_width": text.replace(line, line + "\n* options\n+ W=160e-6", 1),
+        "backslash_width": text.replace(line, line + " \\\\\nw=160e-6", 1),
+        "backslash_length": text.replace(line, line + " \\\\\nl=60e-6", 1),
         "renamed_node": text.replace(line, line.replace("XCc OUT MZ", "XCc VOUT MZ", 1), 1),
     }
 

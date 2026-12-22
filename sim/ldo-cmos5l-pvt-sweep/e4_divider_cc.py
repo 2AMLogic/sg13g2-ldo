@@ -242,8 +242,13 @@ def verify_deck(deck_text, include_text, bench, w, l):
     if on_disk != include_text:
         raise OverrideError(f"{bench} deck: the .include target {targets[0]} is not the "
                             "overridden design-netlist copy")
-    if [cw for _, cw, _ in _cc_widths(include_text)] != [w]:
+    # every XCc instance counts, including one the width matcher cannot read
+    # (e.g. a length expression): the simulator would still see it
+    if (cc_width.xcc_instance_count(include_text) != 1
+            or [cw for _, cw, _ in _cc_widths(include_text)] != [w]):
         raise OverrideError(f"{bench} deck: the copy does not carry exactly one XCc line at w={w}")
+    if cc_width.xcc_instance_count(deck_text):
+        raise OverrideError(f"{bench} deck: an XCc instance outside the design-netlist copy")
     for inst in CORE_LEGS:
         want = DIVIDER_LEGS[inst].replace(f"l={RDIV_NOMINAL_L}", f"l={l}")
         if _count_line(include_text, want) != 1:
