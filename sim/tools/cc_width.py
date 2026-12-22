@@ -56,6 +56,7 @@ XCc_TOKEN = f"{CC_LINE_PREFIX}w={CC_NOMINAL_W} l={CC_L}"
 # carries the MoM-cap options after l=30e-6 (`... mmin=1 mmax=4 feed=double
 # subblock=0 m=1 mm_ok=1`); only the w= token is rewritten.
 CC_INSTANCE_RE = re.compile(r"^[ \t]*XCc(?=\s|$)", re.IGNORECASE)
+COMMENT_PREFIXES = ("*", "$", ";", "//", "#")
 CC_LINE_RE = re.compile(
     r"([ \t]*" + re.escape(CC_LINE_PREFIX) + r")w=(\S+)( l=" + re.escape(CC_L) + r"(?=\s|$).*)")
 
@@ -77,18 +78,35 @@ def xcc_instance_count(text):
     return sum(1 for line in text.splitlines() if CC_INSTANCE_RE.match(line))
 
 
+def _joined_from_previous(lines, index):
+    """ngspice keeps a pending double-backslash join across blank lines."""
+    for i in range(index - 1, -1, -1):
+        previous = lines[i].strip()
+        if not previous:
+            continue
+        if i == index - 1 and previous.endswith("\\"):
+            return True  # Retain the guard's stricter immediate-line check.
+        if not previous.endswith("\\\\"):
+            return False
+        # A '*' or '$' comment can carry a pending join, but cannot start one.
+        if not previous.startswith(("*", "$")):
+            return True
+    return False
+
+
 def _backslash_continued(lines, index):
-    """Whether a backslash touches the card starting at lines[index]: on the
-    line before it, on the card itself or on one of its '+' lines. ngspice
-    can join the next physical line across a trailing backslash, which would
-    hide an assignment from _extra_geometry, so the syntax is refused."""
-    if index and lines[index - 1].rstrip().endswith("\\"):
+    """Whether a backslash can join XCc to another physical line."""
+    if _joined_from_previous(lines, index):
         return True
     if "\\" in lines[index]:
         return True
     for line in lines[index + 1:]:
         line = line.strip()
-        if not line or line.startswith(("*", "$", ";", "//")):
+        # A trailing double backslash on a standalone '//' or '#' line makes
+        # the next line a '+' continuation before ngspice drops the comment.
+        if line.startswith(("//", "#")) and line.endswith("\\\\"):
+            return True
+        if not line or line.startswith(COMMENT_PREFIXES):
             continue
         if not line.startswith("+"):
             break
@@ -102,7 +120,7 @@ def _extra_geometry(options, following_lines):
     parts = [options]
     for line in following_lines:
         line = line.strip()
-        if not line or line.startswith(("*", "$", ";", "//")):
+        if not line or line.startswith(COMMENT_PREFIXES):
             continue
         if not line.startswith("+"):
             break

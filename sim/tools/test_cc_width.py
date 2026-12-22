@@ -79,6 +79,10 @@ def _variants(text):
         "continued_width": text.replace(line, line + "\n* options\n+ W=160e-6", 1),
         "backslash_width": text.replace(line, line + " \\\\\nw=160e-6", 1),
         "backslash_length": text.replace(line, line + " \\\\\nl=60e-6", 1),
+        "standalone_comment_joins_width": text.replace(line, line + "\n// note \\\\\nw=160e-6", 1),
+        "hash_comment_joins_length": text.replace(line, line + "\n  # note \\\\\nl=60e-6", 1),
+        "previous_card_joins_across_blank": text.replace("\n" + line, " \\\\\n\n" + line, 1),
+        "previous_join_through_comment": text.replace("\n" + line, " \\\\\n* note \\\\\n \t\n" + line, 1),
         "renamed_node": text.replace(line, line.replace("XCc OUT MZ", "XCc VOUT MZ", 1), 1),
     }
 
@@ -191,6 +195,17 @@ class NegativeControls(unittest.TestCase):
         for w in ("", "85e-6 ", "85 e-6"):
             with self.subTest(w=w), self.assertRaises(cw.CcSubstitutionError):
                 cw.subst_cc_width(self.text, w)
+
+    def test_unrelated_backslash_lines_do_not_change_geometry(self):
+        line = _xcc_line(self.text)
+        for before, after in (
+                ("* note \\\\\n\n", ""), ("$ note \\\\\n\n", ""),
+                ("", "\n* note \\\\"), ("", "\n$ note \\\\"), ("", "\n; note \\\\\nw=160e-6"),
+                ("", "\nRother a b 1k \\\\\ntemp=27")):
+            with self.subTest(before=before, after=after):
+                text = self.text.replace(line, before + line + after, 1)
+                want = text.replace(line, line.replace(cw.CC_NOMINAL_W, OFF_NOMINAL), 1)
+                self.assertEqual(cw.subst_cc_width(text, OFF_NOMINAL), want)
 
 
 class Cli(unittest.TestCase):
