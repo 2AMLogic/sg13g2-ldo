@@ -812,11 +812,13 @@ declare -A CC_WIDTHS=( ["0.5x"]="85e-6" ["1x"]="170e-6" ["2x"]="340e-6" )
 # drew 30e-6, #25 raised it to 100e-6, #35 raised it to 170e-6 -- and the
 # substitution FATALs below if the XCc line text has drifted from what this
 # expects, rather than silently simulating the nominal netlist three times.
+# One guard for every Cc experiment (#482): sim/tools/cc_width.py, the same
+# routine ccprobe.py (E3) and e4_divider_cc.py (E4) call. It exits 4 unless
+# the committed netlist carries exactly one XCc line at the committed width
+# -- checked at 1x too, and refusing a duplicated line -- and writes nothing.
 subst_cc_width() {  # <out-netlist> <width>
   local out="$1" w="$2"
-  sed "s/XCc OUT MZ cap_cmomi w=${CC_NOMINAL_W} l=30e-6/XCc OUT MZ cap_cmomi w=${w} l=30e-6/" \
-    "${DESIGN_NETLIST}" > "${out}"
-  if [[ "${w}" != "${CC_NOMINAL_W}" ]] && diff -q "${out}" "${DESIGN_NETLIST}" >/dev/null; then
+  if ! python3 "${SIM_DIR}/tools/cc_width.py" subst "${DESIGN_NETLIST}" "${out}" --w "${w}"; then
     echo "run_sweep.sh: FATAL -- Cc width substitution to ${w} did not change ${out} (XCc line text may have drifted from what this script expects; CC_NOMINAL_W=${CC_NOMINAL_W})." >&2
     exit 4
   fi

@@ -24,6 +24,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import cc_width  # noqa: E402 -- the shared XCc width-substitution guard (#482)
 import e4_divider_cc as e  # noqa: E402
 import render_deck  # noqa: E402
 
@@ -206,6 +207,27 @@ class OverrideContract(unittest.TestCase):
         with self.assertRaises(e.OverrideError):
             e.overridden_design_netlist(drifted, W065, e.RDIV_NOMINAL_L)
 
+    def test_subst_cc_is_the_shared_guard(self):
+        for w in e.CC_LEVELS.values():
+            with self.subTest(w=w):
+                self.assertEqual(e.subst_cc(self.src, w), cc_width.subst_cc_width(self.src, w))
+
+    def test_negative_control_cc_refused_at_1x_and_0p65x(self):
+        """A missing, duplicated or drifted XCc line refuses for the nominal
+        width too -- the shared guard's contract, re-raised as OverrideError."""
+        line = next(ln for ln in self.lines if ln.startswith("XCc OUT MZ cap_cmomi "))
+        variants = {
+            "missing": "\n".join(ln for ln in self.lines if ln != line) + "\n",
+            "duplicate": self.src + line + "\n",
+            "drifted": self.src.replace(line, line.replace("w=170e-6", "w=150e-6"), 1),
+        }
+        for name, bad in variants.items():
+            self.assertNotEqual(bad, self.src, f"fixture {name} did not change the deck")
+            for w in (e.CC_NOMINAL_W, W065):
+                with self.subTest(variant=name, w=w), self.assertRaisesRegex(
+                        e.OverrideError, f"Cc width -> {w}:"):
+                    e.subst_cc(bad, w)
+
     def test_negative_control_rdiv_one_leg_only_is_refused(self):
         """XRbot's line drifted: a substitution that would move XRtop alone
         -- and with it the divider ratio -- must not go through."""
@@ -257,6 +279,21 @@ class DesignCopyCli(unittest.TestCase):
     def test_writing_over_the_committed_netlist_is_refused(self):
         self.assertEqual(e.main(["design-copy", COMMITTED, COMMITTED, "--w", e.CC_NOMINAL_W,
                                   "--l", e.RDIV_NOMINAL_L]), 4)
+
+    def test_design_copy_preserves_line_endings_for_both_knobs(self):
+        with open(COMMITTED, "rb") as fh:
+            original = fh.read().replace(b"\n", b"\r\n").rstrip()
+        src, out = (os.path.join(self.tmp.name, name) for name in ("src.spice", "copy.spice"))
+        with open(src, "wb") as fh:
+            fh.write(original)
+        for rdiv, cc in e.POINTS:
+            l, w = e.RDIV_LEVELS[rdiv], e.CC_LEVELS[cc]
+            with self.subTest(rdiv=rdiv, cc=cc):
+                self.assertEqual(e.main(["design-copy", src, out, "--w", w, "--l", l]), 0)
+                expected = original.replace(b"w=170e-6", b"w=" + w.encode())
+                expected = expected.replace(b"l=25.43e-6", b"l=" + l.encode())
+                with open(out, "rb") as fh:
+                    self.assertEqual(fh.read(), expected)
 
 
 class VerifyDeck(unittest.TestCase):
@@ -360,6 +397,46 @@ class VerifyDeck(unittest.TestCase):
         for inst in e.BENCH_DECK_LEGS["e1op"]:
             self.assertEqual(e._count_line(out, e.DIVIDER_LEGS[inst].replace("l=25.43e-6", "l=12.715e-6")), 1)
         self.assertNotIn("l=25.43e-6", out)
+
+    def test_patch_deck_cli_refuses_an_extra_xcc_with_a_length_expression(self):
+        """A second XCc the width matcher cannot read, in the rendered deck or
+        in the included copy, is still an instance the simulator reads."""
+        stale = "XCc OUT MZ cap_cmomi w=170e-6 l=30e-6*1\n"
+        for where in ("deck", "copy"):
+            for w in (e.CC_NOMINAL_W, W065):
+                with self.subTest(where=where, w=w):
+                    copy, text = self._copy(w, L05)
+                    if where == "copy":
+                        with open(copy, "w", encoding="utf-8") as fh:
+                            fh.write(text + stale)
+                    deck = os.path.join(self.d, "stale.spice")
+                    _render("psrr", deck, copy, os.path.join(self.d, "x.csv"))
+                    if where == "deck":
+                        with open(deck, "a", encoding="utf-8") as fh:
+                            fh.write(stale)
+                    self.assertEqual(e.main(["patch-deck", deck, "--bench", "psrr",
+                                             "--design", copy, "--w", w, "--l", L05]), 4)
+
+    def test_patch_deck_checks_geometry_on_the_whole_included_xcc_card(self):
+        deck = os.path.join(self.d, "geometry.spice")
+        for w in e.CC_LEVELS.values():
+            copy, text = self._copy(w, L05)
+            card = next(line for line in text.splitlines() if line.startswith("XCc "))
+            for suffix in ("", " w=160e-6", "\n+ l=60e-6", " \\\n w=160e-6"):
+                with self.subTest(w=w, suffix=suffix):
+                    with open(copy, "w", encoding="utf-8") as fh:
+                        fh.write(text.replace(card, "  " + card + suffix))
+                    # The flattened divider would change on a successful patch.
+                    _render("loopgain", deck, copy, os.path.join(self.d, "x.csv"))
+                    before = _sha(deck)
+                    status = e.main(["patch-deck", deck, "--bench", "loopgain",
+                                     "--design", copy, "--w", w, "--l", L05])
+                    if suffix:
+                        self.assertEqual(status, 4)
+                        self.assertEqual(_sha(deck), before)
+                    else:
+                        self.assertEqual(status, 0)
+                        self.assertNotEqual(_sha(deck), before)
 
     def test_patch_deck_cli_refuses_a_drifted_deck(self):
         """A template edit that moved a flattened leg's text: the patch is

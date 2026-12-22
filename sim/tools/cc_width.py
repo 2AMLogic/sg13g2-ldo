@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""The one XCc width-substitution guard the SG13CMOS5L drivers share (issue #482).
+
+Cc, the Miller capacitor, is `XCc OUT MZ cap_cmomi w=<w> l=30e-6 ...` in
+design/sg13cmos5l/netlist/ldo_core_cmos5l.spice, and its width is the knob
+every Cc experiment turns (cap_cmomi has no corner or mismatch model, so a
+value sweep is the only real one): run_sweep.sh's Cc sensitivity sweep and
+Cc value-tolerance window, ccprobe.py (E3) and e4_divider_cc.py (E4) each
+substitute a literal width into a COPY of the committed netlist, which is
+never written.
+
+Until #482 that substitution was spelled three times -- a sed plus a diff
+check in run_sweep.sh's subst_cc_width, a prefix replace in ccprobe.py and a
+line regex in e4_divider_cc.py. They agreed on the committed netlist but not
+on their guards: the shell path accepted a drifted nominal width at 1x and a
+duplicated XCc line, which both Python paths refuse. This module is the
+strict one that all three call; each keeps a thin adapter for its own label
+table, exception type, message prefix and exit code.
+
+The contract, pinned to the committed design:
+  * the deck carries exactly one active instance named XCc, with the
+    committed nodes, model and literal length, no second w= or l=, and no
+    backslash continuation;
+  * that line's width is the committed CC_NOMINAL_W, checked unconditionally
+    so a drifted baseline cannot pass as a no-op at 1x;
+  * only the w= token is rewritten: l=30e-6, the MoM-cap options and every
+    other byte are preserved, and at the nominal width the text is returned
+    unchanged.
+
+Python API:
+    import cc_width
+    cc_width.subst_cc_width(text, w)   # the substituted text, or CcSubstitutionError
+    cc_width.has_xcc_geometry(text, w) # the staged text has one XCc at w and CC_L
+    cc_width.xcc_widths(text)          # [(head, w, tail)] of every XCc line at l=CC_L
+
+Shell API (run_sweep.sh's subst_cc_width):
+    python3 sim/tools/cc_width.py subst IN OUT --w 85e-6
+                                        # exit 0: OUT written; exit 4: the substitution
+                                        # did not reach the deck and nothing is written
+"""
+import argparse
+import re
+import sys
+
+# ---- the contract, pinned to design/sg13cmos5l/netlist/ldo_core_cmos5l.spice
+# Cc at the committed compensation (DR-0005: w=170um l=30um cap_cmomi; #20 drew
+# 30e-6, #25 raised w to 100e-6, #35 to 170e-6). Moving it means changing it
+# here, in the design and in run_sweep.sh's CC_NOMINAL_W together -- ccprobe.py
+# check-contract cross-checks the three.
+CC_NOMINAL_W = "170e-6"
+CC_L = "30e-6"
+CC_LINE_PREFIX = "XCc OUT MZ cap_cmomi "
+# The committed line's prefix, spelled once: what the design must draw.
+XCc_TOKEN = f"{CC_LINE_PREFIX}w={CC_NOMINAL_W} l={CC_L}"
+# Every XCc line at the committed l, whatever its width. The committed line
+# carries the MoM-cap options after l=30e-6 (`... mmin=1 mmax=4 feed=double
+# subblock=0 m=1 mm_ok=1`); only the w= token is rewritten.
+CC_INSTANCE_RE = re.compile(r"^[ \t]*XCc(?=\s|$)", re.IGNORECASE)
+CC_LINE_RE = re.compile(
+    r"([ \t]*" + re.escape(CC_LINE_PREFIX) + r")w=(\S+)( l=" + re.escape(CC_L) + r"(?=\s|$).*)")
+
+
+class CcSubstitutionError(RuntimeError):
+    """An XCc width substitution was refused: the deck does not carry exactly
+    one XCc line at the committed width, or the requested width is not one
+    token -- an override applied to it would not reach the deck."""
+
+
+def xcc_widths(text):
+    """(head, w, tail) for every `XCc OUT MZ cap_cmomi w=<w> l=<CC_L>...` line."""
+    return [match.groups() for line in text.splitlines() if (match := CC_LINE_RE.fullmatch(line))]
+
+
+def xcc_instance_count(text):
+    """How many lines instantiate something named XCc, whatever follows the
+    name -- so an instance CC_LINE_RE does not match is still counted."""
+    return sum(1 for line in text.splitlines() if CC_INSTANCE_RE.match(line))
+
+
+def _backslash_continued(lines, index):
+    """Whether a backslash touches the card starting at lines[index]: on the
+    line before it, on the card itself or on one of its '+' lines. ngspice
+    can join the next physical line across a trailing backslash, which would
+    hide an assignment from _extra_geometry, so the syntax is refused."""
+    if index and lines[index - 1].rstrip().endswith("\\"):
+        return True
+    if "\\" in lines[index]:
+        return True
+    for line in lines[index + 1:]:
+        line = line.strip()
+        if not line or line.startswith(("*", "$", ";", "//")):
+            continue
+        if not line.startswith("+"):
+            break
+        if "\\" in line:
+            return True
+    return False
+
+
+def _extra_geometry(options, following_lines):
+    """Check the rest of this SPICE card, including '+' continuation lines."""
+    parts = [options]
+    for line in following_lines:
+        line = line.strip()
+        if not line or line.startswith(("*", "$", ";", "//")):
+            continue
+        if not line.startswith("+"):
+            break
+        parts.append(line[1:])
+    active = " ".join(re.split(r";|//|\$", part, maxsplit=1)[0] for part in parts)
+    return re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE) is not None
+
+
+def _checked_xcc_card(lines, w):
+    """Locate the sole XCc instance and verify its literal length and unique geometry."""
+    instances = [i for i, line in enumerate(lines) if CC_INSTANCE_RE.match(line)]
+    expected = f"Cc width -> {w}: expected exactly one {CC_LINE_PREFIX.strip()} line at l={CC_L}"
+    if len(instances) != 1:
+        raise CcSubstitutionError(f"{expected}, found {len(instances)}")
+    index = instances[0]
+    match = CC_LINE_RE.fullmatch(lines[index].rstrip("\r\n"))
+    if match is None:
+        raise CcSubstitutionError(f"{expected}, found 0")
+    tail = match.group(3)
+    if _backslash_continued(lines, index):
+        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line uses a backslash continuation")
+    if _extra_geometry(tail.removeprefix(f" l={CC_L}"), lines[index + 1:]):
+        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
+    return index, match
+
+
+def has_xcc_geometry(text, w):
+    """Read back the whole staged card and check its width against the requested point."""
+    try:
+        _, match = _checked_xcc_card(text.splitlines(), w)
+    except CcSubstitutionError:
+        return False
+    return match.group(2) == w
+
+
+def subst_cc_width(text, w):
+    """Rewrite the w= token of the committed XCc instantiation to `w`, leaving
+    the rest of the line (l=30e-6 and the MoM-cap options) and every other
+    byte untouched.
+
+    Fails unless exactly one XCc line is found and its width is the committed
+    one -- at `w == CC_NOMINAL_W` as well, where the text comes back
+    unchanged -- so a missing, duplicated or drifted line raises
+    CcSubstitutionError instead of substituting nothing."""
+    if not w or w.split() != [w]:
+        raise CcSubstitutionError(f"Cc width -> {w!r}: the width must be one non-empty token")
+    lines = text.splitlines(keepends=True)
+    index, match = _checked_xcc_card(lines, w)
+    found_w = match.group(2)
+    if found_w != CC_NOMINAL_W:
+        raise CcSubstitutionError(
+            f"Cc width -> {w}: the XCc line's w= is {found_w}, not the committed {CC_NOMINAL_W}")
+    start, end = match.span(2)
+    lines[index] = lines[index][:start] + w + lines[index][end:]
+    return "".join(lines)
+
+
+def cmd_subst(a):
+    """Write the Cc-substituted copy of netlist IN to OUT (exit 4 = the
+    substitution did not reach the deck -- the FATAL, not a no-op)."""
+    try:
+        with open(a.infile, encoding="utf-8", newline="") as fh:
+            out = subst_cc_width(fh.read(), a.w)
+    except CcSubstitutionError as exc:
+        print(f"cc_width: subst: FATAL -- {exc}", file=sys.stderr)
+        return 4
+    with open(a.outfile, "w", encoding="utf-8", newline="") as fh:
+        fh.write(out)
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("subst", help="write the Cc-substituted copy of netlist IN to OUT")
+    s.add_argument("infile")
+    s.add_argument("outfile")
+    s.add_argument("--w", required=True)
+    a = ap.parse_args(argv)
+    return cmd_subst(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
