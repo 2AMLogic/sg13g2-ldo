@@ -21,7 +21,8 @@ The contract, pinned to the committed design:
   * the deck carries exactly one active instance named XCc, with the
     committed nodes, model and literal length, no second w= or l=, and no
     backslash continuation (a backslash inside an inline comment, with text
-    after it on the line, is not one);
+    after it on the line, is not one). An inline comment is what ngspice
+    strips from the line: a delimiter inside a quoted value starts none;
   * that line's width is the committed CC_NOMINAL_W, checked unconditionally
     so a drifted baseline cannot pass as a no-op at 1x;
   * only the w= token is rewritten: l=30e-6, the MoM-cap options and every
@@ -78,16 +79,46 @@ def xcc_instance_count(text):
     return sum(1 for line in text.splitlines() if CC_INSTANCE_RE.match(line))
 
 
-def _active(part):
-    """Keep text up to an unambiguous inline comment on a default-mode device card."""
-    # ngspice accepts '$' after a space, tab or comma. In an option name
-    # such as p$test it leaves the rest of the card active.
-    prefix = re.split(r";|//|(?<=[ \t,])\$", part, maxsplit=1)[0]
-    # A delimiter inside a quoted value can precede an active override.
-    # Keep the whole line under the geometry and backslash checks in that case.
-    if '"' in prefix or "'" in prefix:
-        return part
-    return prefix
+def _comment_start(line):
+    """Where the inline comment of one physical line starts, or len(line).
+
+    A port of the scan in ngspice's inp_stripcomments_line
+    (src/frontend/inpcom.c, the same in ngspice 46 and 47) for a device card
+    in the default mode: outside .control and the PSPICE compatibility modes.
+    The guard reads the card as ngspice does, so nothing the simulator keeps
+    is taken for a comment."""
+    i, end = 0, len(line)
+    while i < end:
+        c = line[i]
+        i += 1
+        if c in "\"'":
+            # A quoted value is skipped whole, so a delimiter inside it starts
+            # no comment. It closes at the next quote of its own kind that no
+            # backslash precedes, and runs to the end of the line without one.
+            while i < end and (line[i] != c or line[i - 1] == "\\"):
+                i += 1
+            i += 1
+            continue
+        # ';' is looked for one character ahead, so the scan never tests the
+        # one that directly follows a closing quote: ngspice keeps that ';'
+        # and the text after it.
+        if i < end and line[i] == ";":
+            return i
+        if c == "$":
+            # '$' counts after a space, tab or comma. In an option name such
+            # as p$test it leaves the rest of the card active.
+            if i >= 2 and line[i - 2] in " \t,":
+                return i - 1
+        elif c == "/" and i < end and line[i] == "/":
+            return i - 1
+    return end
+
+
+def _active(line):
+    """The text of one physical line that ngspice keeps: all of it up to the
+    inline comment. Quoted values stay in it, under the geometry and
+    backslash checks."""
+    return line[:_comment_start(line)]
 
 
 def _backslash_joins(line):
@@ -122,7 +153,8 @@ def _backslash_continued(lines, index):
 
 
 def _extra_geometry(options, following_lines):
-    """Check the rest of this SPICE card, including '+' continuation lines."""
+    """Check the rest of this SPICE card, including '+' continuation lines.
+    `options` is the active text of the card's own line after its l= token."""
     parts = [options]
     for line in following_lines:
         line = line.strip()
@@ -130,9 +162,8 @@ def _extra_geometry(options, following_lines):
             continue
         if not line.startswith("+"):
             break
-        parts.append(line[1:])
-    active = " ".join(_active(part) for part in parts)
-    return re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE) is not None
+        parts.append(_active(line)[1:])
+    return re.search(r"(?:^|[\s,])[wl]\s*=", " ".join(parts), re.IGNORECASE) is not None
 
 
 def _checked_xcc_card(lines, w):
@@ -142,13 +173,16 @@ def _checked_xcc_card(lines, w):
     if len(instances) != 1:
         raise CcSubstitutionError(f"{expected}, found {len(instances)}")
     index = instances[0]
-    match = CC_LINE_RE.fullmatch(lines[index].rstrip("\r\n"))
+    card = lines[index].rstrip("\r\n")
+    match = CC_LINE_RE.fullmatch(card)
     if match is None:
         raise CcSubstitutionError(f"{expected}, found 0")
-    tail = match.group(3)
     if _backslash_continued(lines, index):
         raise CcSubstitutionError(f"Cc width -> {w}: the XCc line uses a backslash continuation")
-    if _extra_geometry(tail.removeprefix(f" l={CC_L}"), lines[index + 1:]):
+    # The comment is found on the whole line, as ngspice finds it, and the
+    # tokens CC_LINE_RE already matched are then dropped from the front.
+    options = _active(card)[match.start(3) + len(f" l={CC_L}"):]
+    if _extra_geometry(options, lines[index + 1:]):
         raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
     return index, match
 
