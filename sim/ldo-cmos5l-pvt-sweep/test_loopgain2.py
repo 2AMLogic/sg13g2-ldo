@@ -492,9 +492,15 @@ class OperatingPoint(unittest.TestCase):
         self.assertEqual(lg2.op_display(op), "50 mA, 0.33 uF, 0 ohm")
 
     def test_nonzero_esr_wires_the_series_resistor(self):
-        self.assertEqual(lg2.esr_netlist_parts("0"),
-                         ("0", "* ESR=0: Cout wired directly to ground, no series resistor"))
-        self.assertEqual(lg2.esr_netlist_parts("500e-3"),
+        # #484: the wiring is the renderer's esr_netlist_parts, called with
+        # the campaign's own zero-ESR comment; this module carries no copy.
+        import render_deck
+        self.assertEqual(lg2.ZERO_ESR_COMMENT,
+                         "* ESR=0: Cout wired directly to ground, no series resistor")
+        self.assertFalse(hasattr(lg2, "esr_netlist_parts"))
+        self.assertEqual(render_deck.esr_netlist_parts("0", lg2.ZERO_ESR_COMMENT),
+                         ("0", lg2.ZERO_ESR_COMMENT))
+        self.assertEqual(render_deck.esr_netlist_parts("500e-3", lg2.ZERO_ESR_COMMENT),
                          ("COUT_ESR", "Resr COUT_ESR 0 500e-3"))
 
     def test_rejected_bad_values(self):
@@ -536,7 +542,7 @@ class OperatingPoint(unittest.TestCase):
         self.assertIn("* ESR=0: Cout wired directly to ground (campaign default)", default)
         p3 = render_deck.render(open(tmpl).read(), dict(
             base, LOAD_A="50000e-6", COUT_F="330n", COUT_BOTTOM="0",
-            ESR_LINE=lg2.esr_netlist_parts("0")[1]))
+            ESR_LINE=render_deck.esr_netlist_parts("0", lg2.ZERO_ESR_COMMENT)[1]))
         self.assertIn("Iload VOUT 0 dc 50000e-6", p3)
         self.assertIn("Cout VOUT 0 330n", p3)
         self.assertNotIn("dc 0.001", p3)
@@ -553,7 +559,7 @@ class OperatingPoint(unittest.TestCase):
                 "MOS_SECTION": "mos_ff", "RES_SECTION": "res_wcs", "CAP_SECTION": "cap_typ",
                 "TEMP": "-40", "LG_AC_MAX": "1e10", "CC_W": "170u (nominal)",
                 "DESIGN_NETLIST": "/design.spice", "AC_CSV": "/out.csv"}
-        esr_line = lg2.esr_netlist_parts("0")[1]
+        esr_line = render_deck.esr_netlist_parts("0", lg2.ZERO_ESR_COMMENT)[1]
         for bench in ("tb_loopgain2v_cmos5l", "tb_loopgain2i_cmos5l"):
             with self.subTest(bench=bench):
                 tmpl = os.path.join(HERE, "testbench", bench + ".spice.tmpl")
@@ -1107,6 +1113,26 @@ class CampaignAndProbeSubcommands(unittest.TestCase):
         doc = json.loads(out)
         self.assertEqual(doc["default_literals"], lg2.DEFAULT_DECK_LITERALS)
         self.assertTrue(doc["legacy"])
+
+    def test_op_forms_carry_the_shared_esr_wiring(self):
+        # #484: both forms of an override derive their Cout-ESR fields from
+        # render_deck.esr_netlist_parts with the campaign's zero comment --
+        # a zero ESR (explicitly, not by default) and a series one.
+        import render_deck
+        cases = {
+            "--esr-ohm=0": ("0", lg2.ZERO_ESR_COMMENT, "0"),
+            "--esr-ohm=0.5": ("COUT_ESR", "Resr COUT_ESR 0 500e-3", "500e-3"),
+        }
+        for flag, (bottom, line, esr_net) in cases.items():
+            with self.subTest(flag=flag):
+                self.assertEqual(render_deck.esr_netlist_parts(esr_net, lg2.ZERO_ESR_COMMENT),
+                                 (bottom, line))
+                rc, out, _e = _run_lg2("op", flag)
+                self.assertEqual(rc, 0)
+                self.assertEqual(out.splitlines()[5:8], [bottom, esr_net, line])
+                doc = json.loads(_run_lg2("op", flag, "--json")[1])
+                self.assertEqual(doc["esr"], {"cout_bottom": bottom, "esr_line": line})
+                self.assertEqual(doc["netlist"]["esr_ohm"], esr_net)
 
     def _probe_dir(self, vout_ctl="1.2"):
         # Real committed decks stand in for the three val_* exports.

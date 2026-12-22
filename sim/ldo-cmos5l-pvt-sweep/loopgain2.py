@@ -122,6 +122,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import ac_sweep  # noqa: E402
 import ac_metrics as am  # noqa: E402
 import dynamic_doe as dyn  # noqa: E402
+import render_deck  # noqa: E402
 from dc_metrics import read_wrdata  # noqa: E402
 from file_hash import sha256_file  # noqa: E402  (the one sha256-file helper, #362)
 
@@ -646,6 +647,12 @@ DEFAULT_DECK_LITERALS = {
     "ESR_LINE": "* ESR=0: Cout wired directly to ground (campaign default)",
 }
 
+# The ESR_LINE an OVERRIDE at ESR = 0 substitutes (issue #218). The wiring
+# itself is render_deck.esr_netlist_parts (issue #484), the rule the PVT
+# sweep's gen_netlist and startup_campaign.py share; only this comment is
+# the campaign's own, and it is the PVT sweep's byte for byte.
+ZERO_ESR_COMMENT = "* ESR=0: Cout wired directly to ground, no series resistor"
+
 
 def op_from_args(load_ma=None, cout_uf=None, esr_ohm=None):
     """CLI operating point (issue #218) -> dynamic_doe's integer op dict.
@@ -696,18 +703,6 @@ def metric_rel_delta(m1, m2, key):
     return None if d is None or not m2[key] else d / m2[key]
 
 
-def esr_netlist_parts(esr_ohm):
-    """run_sweep.sh's esr_netlist_parts convention (issue #64): ESR of
-    exactly 0 wires Cout to ground and emits a comment instead of a
-    zero-valued resistor. Returns (cout_bottom, esr_line). The resistor is
-    `Resr <COUT_ESR> <0> <value>`: its own name first, then its two nodes
-    (the leading "COUT_ESR" in run_sweep.sh's echoed pair is cout_bottom,
-    not part of the element line)."""
-    if esr_ohm == "0":
-        return "0", "* ESR=0: Cout wired directly to ground, no series resistor"
-    return "COUT_ESR", f"Resr COUT_ESR 0 {esr_ohm}"
-
-
 def cmd_op(a):
     """Print the canonical operating point for run_loopgain2.sh.
 
@@ -715,12 +710,13 @@ def cmd_op(a):
     resolved shell field per line, in the order legacy, token, display,
     LOAD_A, COUT_F, COUT_BOTTOM, ESR_OHM_NET, ESR_LINE -- the default deck
     literals iff no op flag was supplied, else dynamic_doe's canonical
-    netlist values and run_sweep.sh's ESR wiring convention.
+    netlist values and the shared Cout-ESR wiring rule
+    (render_deck.esr_netlist_parts, issue #484).
     """
     try:
         op = op_from_args(a.load_ma, a.cout_uf, a.esr_ohm)
         net = dyn.netlist_values(op)
-        cout_bottom, esr_line = esr_netlist_parts(net["esr_ohm"])
+        cout_bottom, esr_line = render_deck.esr_netlist_parts(net["esr_ohm"], ZERO_ESR_COMMENT)
         doc = {"op": op, "legacy": op == dict(dyn.LEGACY_POINT),
                "token": dyn.op_token(op), "display": op_display(op),
                "netlist": net, "esr": {"cout_bottom": cout_bottom,
