@@ -227,7 +227,7 @@ def verify_deck(deck_text, include_text, bench, w, l):
     .include names. Raises OverrideError when:
       - the deck names no, or more than one, .include target, or the file it
         names does not hold `include_text`;
-      - the copy's XCc line is not present exactly once at w, or its
+      - the copy lacks a single unambiguous XCc card at w and CC_L, or its
         XRtop/XRbot not exactly once each at l (they reach every bench
         through the include);
       - a leg the bench flattens or replicates (BENCH_DECK_LEGS) is not in
@@ -242,10 +242,7 @@ def verify_deck(deck_text, include_text, bench, w, l):
     if on_disk != include_text:
         raise OverrideError(f"{bench} deck: the .include target {targets[0]} is not the "
                             "overridden design-netlist copy")
-    # every XCc instance counts, including one the width matcher cannot read
-    # (e.g. a length expression): the simulator would still see it
-    if (cc_width.xcc_instance_count(include_text) != 1
-            or [cw for _, cw, _ in _cc_widths(include_text)] != [w]):
+    if not cc_width.has_xcc_geometry(on_disk, w):
         raise OverrideError(f"{bench} deck: the copy does not carry exactly one XCc line at w={w}")
     if cc_width.xcc_instance_count(deck_text):
         raise OverrideError(f"{bench} deck: an XCc instance outside the design-netlist copy")

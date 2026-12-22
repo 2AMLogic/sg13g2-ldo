@@ -30,6 +30,7 @@ The contract, pinned to the committed design:
 Python API:
     import cc_width
     cc_width.subst_cc_width(text, w)   # the substituted text, or CcSubstitutionError
+    cc_width.has_xcc_geometry(text, w) # the staged text has one XCc at w and CC_L
     cc_width.xcc_widths(text)          # [(head, w, tail)] of every XCc line at l=CC_L
 
 Shell API (run_sweep.sh's subst_cc_width):
@@ -110,6 +111,33 @@ def _extra_geometry(options, following_lines):
     return re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE) is not None
 
 
+def _checked_xcc_card(lines, w):
+    """Locate the sole XCc instance and verify its literal length and unique geometry."""
+    instances = [i for i, line in enumerate(lines) if CC_INSTANCE_RE.match(line)]
+    expected = f"Cc width -> {w}: expected exactly one {CC_LINE_PREFIX.strip()} line at l={CC_L}"
+    if len(instances) != 1:
+        raise CcSubstitutionError(f"{expected}, found {len(instances)}")
+    index = instances[0]
+    match = CC_LINE_RE.fullmatch(lines[index].rstrip("\r\n"))
+    if match is None:
+        raise CcSubstitutionError(f"{expected}, found 0")
+    tail = match.group(3)
+    if _backslash_continued(lines, index):
+        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line uses a backslash continuation")
+    if _extra_geometry(tail.removeprefix(f" l={CC_L}"), lines[index + 1:]):
+        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
+    return index, match
+
+
+def has_xcc_geometry(text, w):
+    """Read back the whole staged card and check its width against the requested point."""
+    try:
+        _, match = _checked_xcc_card(text.splitlines(), w)
+    except CcSubstitutionError:
+        return False
+    return match.group(2) == w
+
+
 def subst_cc_width(text, w):
     """Rewrite the w= token of the committed XCc instantiation to `w`, leaving
     the rest of the line (l=30e-6 and the MoM-cap options) and every other
@@ -122,19 +150,8 @@ def subst_cc_width(text, w):
     if not w or w.split() != [w]:
         raise CcSubstitutionError(f"Cc width -> {w!r}: the width must be one non-empty token")
     lines = text.splitlines(keepends=True)
-    instances = [i for i, line in enumerate(lines) if CC_INSTANCE_RE.match(line)]
-    expected = f"Cc width -> {w}: expected exactly one {CC_LINE_PREFIX.strip()} line at l={CC_L}"
-    if len(instances) != 1:
-        raise CcSubstitutionError(f"{expected}, found {len(instances)}")
-    index = instances[0]
-    match = CC_LINE_RE.fullmatch(lines[index].rstrip("\r\n"))
-    if match is None:
-        raise CcSubstitutionError(f"{expected}, found 0")
-    _, found_w, tail = match.groups()
-    if _backslash_continued(lines, index):
-        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line uses a backslash continuation")
-    if _extra_geometry(tail.removeprefix(f" l={CC_L}"), lines[index + 1:]):
-        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
+    index, match = _checked_xcc_card(lines, w)
+    found_w = match.group(2)
     if found_w != CC_NOMINAL_W:
         raise CcSubstitutionError(
             f"Cc width -> {w}: the XCc line's w= is {found_w}, not the committed {CC_NOMINAL_W}")

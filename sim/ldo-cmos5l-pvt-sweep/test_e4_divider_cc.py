@@ -417,6 +417,27 @@ class VerifyDeck(unittest.TestCase):
                     self.assertEqual(e.main(["patch-deck", deck, "--bench", "psrr",
                                              "--design", copy, "--w", w, "--l", L05]), 4)
 
+    def test_patch_deck_checks_geometry_on_the_whole_included_xcc_card(self):
+        deck = os.path.join(self.d, "geometry.spice")
+        for w in e.CC_LEVELS.values():
+            copy, text = self._copy(w, L05)
+            card = next(line for line in text.splitlines() if line.startswith("XCc "))
+            for suffix in ("", " w=160e-6", "\n+ l=60e-6", " \\\n w=160e-6"):
+                with self.subTest(w=w, suffix=suffix):
+                    with open(copy, "w", encoding="utf-8") as fh:
+                        fh.write(text.replace(card, "  " + card + suffix))
+                    # The flattened divider would change on a successful patch.
+                    _render("loopgain", deck, copy, os.path.join(self.d, "x.csv"))
+                    before = _sha(deck)
+                    status = e.main(["patch-deck", deck, "--bench", "loopgain",
+                                     "--design", copy, "--w", w, "--l", L05])
+                    if suffix:
+                        self.assertEqual(status, 4)
+                        self.assertEqual(_sha(deck), before)
+                    else:
+                        self.assertEqual(status, 0)
+                        self.assertNotEqual(_sha(deck), before)
+
     def test_patch_deck_cli_refuses_a_drifted_deck(self):
         """A template edit that moved a flattened leg's text: the patch is
         refused (exit 4) and the deck is left as rendered."""
