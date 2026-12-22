@@ -521,9 +521,9 @@ def load_record(record_dir, rid, problems):
     one copy of the evidence instead of re-reading the files.
 
     Fail-closed: a document that is missing, not JSON, or not a JSON object
-    is appended to `problems` and comes back None. The caller then skips the
-    gates that need it; nothing unreadable is ever treated as absent-and-fine,
-    and the check cannot pass over it."""
+    is appended to `problems` and comes back None. check_report_gates then
+    skips only the gates that need it; nothing unreadable is ever treated as
+    absent-and-fine, and the check cannot pass over it."""
     docs = []
     for name in ("report.json", "request.json", "provenance.json"):
         try:
@@ -680,6 +680,40 @@ def check_declared_gates(rid, problems, report, request, *, measurements_fn,
             problems.append(f"{rid}: ungraded measurement {m['name']} claims spec_row "
                             f"{m.get('spec_row')!r}; a row it does not grade must "
                             "not be claimed")
+
+
+def check_report_gates(record_dir, rid, problems, report, request, *, slug,
+                       measurements_fn, graded, row_id, echoed_options):
+    """Steps 3-4 and the echoed-option gate, for whichever of the record's
+    documents load_record could read. This is the ONE place that decides
+    which of those gates still run when a document is unreadable (#490): the
+    rule was a copy in each driver, and after #453 it had to be restored in
+    all three separately.
+
+      * No readable report: none of these gates has anything to judge.
+        load_record already recorded the unreadable document as a problem.
+      * A readable report: its hash pins are ALWAYS verified. They compare
+        the report with the record's committed tb.spice / corners.lib and
+        need no request, so a missing request never hides a changed hash.
+      * Report and request both readable: the echoed solver options first
+        (`echoed_options` -- True for a driver whose request asks for
+        `ngspice_options`, rows 5 and 7; row 4 asks for none), then the hash
+        pins, then the declared gates. That is the diagnostic order.
+
+    `report` / `request` are the parsed documents load_record returned (None:
+    unreadable); neither is read again here (#453). `echoed_options` has no
+    default on purpose: a new driver must say whether it asks for solver
+    options rather than skip that gate by omission."""
+    if report is None:
+        return
+    if echoed_options and request is not None:
+        check_echoed_options(rid, problems, report, request)
+    check_hash_pins(record_dir, rid, problems, report, slug=slug,
+                    tail=f"{slug}-envelope/{rid}/tb.spice")
+    if request is not None:
+        check_declared_gates(rid, problems, report, request,
+                             measurements_fn=measurements_fn, graded=graded,
+                             row_id=row_id, slug=slug)
 
 
 def stale_inputs(repo, root, rid, inputs):

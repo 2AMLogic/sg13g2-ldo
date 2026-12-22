@@ -339,15 +339,9 @@ def check_record(rid, problems):
         record_dir, rid, problems, report=report, prov=prov, slug="row5",
         request_files_fn=request_files, template_rel=TEMPLATE,
         summarise_report=summarise_report, summary_md=summary_md)
-    if report is not None:
-        if request is not None:
-            re_.check_echoed_options(rid, problems, report, request)
-        re_.check_hash_pins(record_dir, rid, problems, report, slug="row5",
-                            tail=f"row5-envelope/{rid}/tb.spice")
-        if request is not None:
-            re_.check_declared_gates(rid, problems, report, request,
-                                     measurements_fn=measurements, graded=GRADED,
-                                     row_id=ROW5_ID, slug="row5")
+    re_.check_report_gates(record_dir, rid, problems, report, request,
+                           slug="row5", measurements_fn=measurements,
+                           graded=GRADED, row_id=ROW5_ID, echoed_options=True)
     return summ
 
 

@@ -237,7 +237,9 @@ def verify_deck(deck_text, include_text, bench, w, l):
     targets = _INCLUDE_RE.findall(deck_text)
     if len(targets) != 1:
         raise OverrideError(f"{bench} deck: {len(targets)} .include lines, expected exactly 1")
-    with open(targets[0], encoding="utf-8") as fh:
+    # No newline translation: it would turn a carriage return on the XCc card
+    # into a line end, which ngspice does not read as one (#495).
+    with open(targets[0], encoding="utf-8", newline="") as fh:
         on_disk = fh.read()
     if on_disk != include_text:
         raise OverrideError(f"{bench} deck: the .include target {targets[0]} is not the "
@@ -281,7 +283,7 @@ def cmd_design_copy(a):
 def cmd_patch_deck(a):
     with open(a.deck, encoding="utf-8") as fh:
         deck = fh.read()
-    with open(a.design, encoding="utf-8") as fh:
+    with open(a.design, encoding="utf-8", newline="") as fh:
         include_text = fh.read()
     patched = subst_rdiv(deck, a.l, BENCH_DECK_LEGS[a.bench])
     verify_deck(patched, include_text, a.bench, a.w, a.l)
