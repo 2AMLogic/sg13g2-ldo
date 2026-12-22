@@ -3,7 +3,7 @@
 This snapshot records the repository's Loom labels. Project priorities and next steps are in the [roadmap](docs/ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T15:34:58Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T20:23:19Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -40,8 +40,6 @@ Issues currently being built (`loom:building`).
 
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316)
 - **#330**: sim: startup_campaign.py still emits the deck-side pre_osdi preamble retired from batch_backend.py in #313
-- **#487**: XCc width guard rejects a backslash inside an inline SPICE comment
-- **#492**: XCc width guard accepts a second width glued to a closing quote or brace
 
 ## PRs Awaiting Review
 
@@ -64,12 +62,10 @@ Issues carrying `loom:curated`.
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316) *(curated)*
 - **#330**: sim: startup_campaign.py still emits the deck-side pre_osdi preamble retired from batch_backend.py in #313 *(curated)*
 - **#476**: Run one nominal startup corner on the batch fleet for PR #475 *(curated)* *(held)*
-- **#487**: XCc width guard rejects a backslash inside an inline SPICE comment *(curated)*
-- **#492**: XCc width guard accepts a second width glued to a closing quote or brace *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#490**: Share the rule for which row-envelope checks run when a request is unreadable *(hermit)*
+_None._
 
 ## Epics
 
@@ -83,11 +79,11 @@ Issues carrying `loom:curated`.
 | Very important | 0 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 4 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 7 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 7 |
-| Architect / Hermit proposals | 1 |
+| Curated | 5 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 1 |
 <!-- guide:plan-body:end -->

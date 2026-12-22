@@ -11,11 +11,21 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ### 2026-12-22
 
+- **PR #494**: fix: reject XCc geometry overrides after quoted and braced values
+- **PR #496**: refactor: share the unreadable-request gate rule across row drivers
+- **PR #498**: fix: end the XCc card's lines where ngspice ends them
+- **PR #489**: fix: accept a backslash inside an inline comment on the XCc card
 - **PR #491**: fix: reject hidden ngspice continuations at the XCc card
 - **PR #483**: refactor: share the XCc width substitution guard across PVT, E3, E4
 - **PR #485**: refactor: consolidate the Cout-ESR wiring rule into esr_deck
 - **PR #486**: chore(loom): resync installed Loom to v0.20.165
 - **PR #480**: chore(loom): resync installed Loom to v0.20.164
+- **Issue #492** (closed): XCc width guard accepts a second width glued to a closing quote or brace
+- **Issue #499** (closed): Pin the form-feed-in-quoted-annotation XCc refusal that only the #494+#498 merge produces
+- **Issue #490** (closed): Share the rule for which row-envelope checks run when a request is unreadable
+- **Issue #495** (closed): XCc width guard accepts a second width behind a form feed, vertical tab or carriage return
+- **Issue #497** (closed): XCc width guard accepts a second width on a continuation line behind a control character
+- **Issue #487** (closed): XCc width guard rejects a backslash inside an inline SPICE comment
 - **Issue #488** (closed): XCc width guard accepts a width continued from a comment line ending in two backslashes
 - **Issue #482** (closed): sim: share the XCc width substitution guard across PVT, E3 and E4
 - **Issue #484** (closed): sim: share Cout ESR wiring across PVT, loop-gain and startup decks
