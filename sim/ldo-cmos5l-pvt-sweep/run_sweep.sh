@@ -545,13 +545,13 @@ gen_netlist() {
   # module --check-env and the other campaign drivers call. It fails loudly
   # on any unsubstituted @@TOKEN@@, where the old sed chain here could emit
   # a literal placeholder.
-  # The Cout-ESR wiring (@@COUT_BOTTOM@@ / @@ESR_LINE@@) is the renderer's
-  # own esr_netlist_parts (issue #484), the rule loopgain2.py's op command
-  # and startup_campaign.py call as well: ESR of exactly 0 wires Cout to
-  # ground and emits this comment instead of a zero-valued resistor, which
-  # ngspice versions treat differently; any other ESR is a series Resr from
-  # the private COUT_ESR node to ground. Expanded inside the renderer
-  # invocation, so no extra process runs per deck.
+  # The Cout-ESR wiring (@@COUT_BOTTOM@@ / @@ESR_LINE@@) is
+  # sim/tools/esr_deck.py's esr_netlist_parts (issue #484), the rule
+  # loopgain2.py's op command and startup_campaign.py call as well: ESR of
+  # exactly 0 wires Cout to ground and emits this comment instead of a
+  # zero-valued resistor, which ngspice versions treat differently; any other
+  # ESR is a series Resr from the private COUT_ESR node to ground. esr_deck.py
+  # calls the renderer in its own process, so no extra process runs per deck.
   local -a tokens=(
     "PDK_ROOT=${PDK_ROOT}" "PDK=${PDK}" "OSDI_DIR=${OSDI_DIR}"
     "MOS_SECTION=${mos_section}" "RES_SECTION=${res_section}" "CAP_SECTION=${cap_section}"
@@ -562,7 +562,7 @@ gen_netlist() {
     dcsweep)       tokens+=("DC_CSV=${CORNERS_OUT}/${point_id}_dc.csv") ;;
     loopgain|psrr) tokens+=("AC_CSV=${CORNERS_OUT}/${point_id}_ac.csv") ;;
   esac
-  python3 "${SIM_DIR}/tools/render_deck.py" "${template}" "${netlist}" "${tokens[@]}" \
+  python3 "${SIM_DIR}/tools/esr_deck.py" "${template}" "${netlist}" "${tokens[@]}" \
     --esr-ohm="${esr_ohm}" \
     --esr-zero-comment="* ESR=0: Cout wired directly to ground, no series resistor"
   echo "${netlist}"

@@ -18,7 +18,7 @@ SIM = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(SIM, "tools"))
 import dynamic_doe as d  # noqa: E402
-import render_deck as rd  # noqa: E402
+import esr_deck  # noqa: E402
 
 FREQS = [10 ** (i / 20) for i in range(161)]  # 1 Hz .. 100 MHz, 20/dec
 
@@ -78,7 +78,7 @@ def in_bash(script, *args, **shell_vars):
 def gen_netlist(p, out_dir):
     """One planned DoE point rendered by run_sweep.sh's own gen_netlist,
     called as --doe-generate calls it: the real token list handing the ESR to
-    sim/tools/render_deck.py (--esr-ohm, issue #484) on the real template.
+    sim/tools/esr_deck.py (--esr-ohm, issue #484) on the real template.
     The PDK and design-netlist tokens are dummies nothing opens. Returns the
     deck."""
     v = d.netlist_values(p["op"])
@@ -211,25 +211,26 @@ class Netlist(unittest.TestCase):
         rows = [p for p in d.plan() if p["op"] == o]
         return [next(p for p in rows if p["bench"] == b) for b in d.BENCHES]
 
-    def test_esr_wiring_is_the_renderers_not_a_shell_copy(self):
+    def test_esr_wiring_is_esr_decks_not_a_shell_copy(self):
         # ESR = 0 wires Cout to ground and emits a comment: no zero-valued
         # resistor is ever written. Any other ESR is a series resistor behind
         # the private COUT_ESR node. Since #484 that decision is made once,
-        # in render_deck.esr_netlist_parts, and gen_netlist hands the ESR to
-        # the renderer instead of spawning a private Bash copy per deck; the
+        # in esr_deck.esr_netlist_parts, and gen_netlist hands the ESR to
+        # esr_deck.py instead of spawning a private Bash copy per deck; the
         # decks the real path renders are asserted line by line in
-        # test_min_nominal_max_render, the rule itself in test_render_deck.
+        # test_min_nominal_max_render, the rule itself in test_esr_deck.
         src = open(os.path.join(HERE, "run_sweep.sh")).read()
         self.assertNotIn("\nesr_netlist_parts() {\n", src)
         gen = shell_function("gen_netlist")
+        self.assertIn('python3 "${SIM_DIR}/tools/esr_deck.py"', gen)
         self.assertIn('--esr-ohm="${esr_ohm}"', gen)
         self.assertNotIn("COUT_BOTTOM=", gen)
         self.assertNotIn("ESR_LINE=", gen)
         comment = ("* ESR=0: Cout wired directly to ground, no series resistor")
         self.assertIn(f'--esr-zero-comment="{comment}"', gen)
-        self.assertEqual(rd.esr_netlist_parts(
+        self.assertEqual(esr_deck.esr_netlist_parts(
             d.netlist_values(op(0, 330, 0))["esr_ohm"], comment), ("0", comment))
-        self.assertEqual(rd.esr_netlist_parts(
+        self.assertEqual(esr_deck.esr_netlist_parts(
             d.netlist_values(op(50000, 4700, 500))["esr_ohm"], comment),
             ("COUT_ESR", "Resr COUT_ESR 0 500e-3"))
 

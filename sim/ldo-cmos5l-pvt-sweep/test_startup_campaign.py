@@ -73,10 +73,10 @@ class Plan(unittest.TestCase):
         self.assertNotIn("Resr", b0)
 
     def test_render_body_esr_wiring_is_the_shared_rule_with_startups_comment(self):
-        # #484: the Cout / Resr / ESR = 0 lines come from the renderer's
-        # esr_netlist_parts, the same rule the PVT sweep and the loop-gain
-        # driver call; only the zero comment is startup's own.
-        import render_deck
+        # #484: the Cout / Resr / ESR = 0 lines come from
+        # esr_deck.esr_netlist_parts, the same rule the PVT sweep and the
+        # loop-gain driver call; only the zero comment is startup's own.
+        import esr_deck
         self.assertEqual(sc.ZERO_ESR_COMMENT, "* ESR = 0: Cout wired straight to ground")
         self.assertNotEqual(sc.ZERO_ESR_COMMENT,
                             "* ESR=0: Cout wired directly to ground, no series resistor")
@@ -85,7 +85,7 @@ class Plan(unittest.TestCase):
                 (500, "Cout VOUT COUT_ESR 1000n", "Resr COUT_ESR 0 500e-3")):
             with self.subTest(esr_mohm=esr_mohm):
                 esr_ohm = "0" if esr_mohm == 0 else f"{esr_mohm}e-3"
-                self.assertEqual(render_deck.esr_netlist_parts(esr_ohm, sc.ZERO_ESR_COMMENT),
+                self.assertEqual(esr_deck.esr_netlist_parts(esr_ohm, sc.ZERO_ESR_COMMENT),
                                  (cout.split()[2], line))
                 lines = sc.render_body(dict(sc.NOMINAL, esr_mohm=esr_mohm), "d.spice", "p.cir").splitlines()
                 i = lines.index(cout)

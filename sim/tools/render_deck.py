@@ -24,18 +24,9 @@ Python API:
     import render_deck
     text = render_deck.render(template_text, {"MOS_SECTION": "mos_tt", ...})
     render_deck.render_file(template_path, out_path, mapping)
-    cout_bottom, esr_line = render_deck.esr_netlist_parts("500e-3", zero_comment)
 
 Shell API (the .sh call sites):
-    python3 sim/tools/render_deck.py TEMPLATE OUT KEY=VALUE... \
-        [--esr-ohm=OHM --esr-zero-comment=TEXT]
-
-esr_netlist_parts is the one Cout-ESR wiring rule the SG13CMOS5L deck
-generators share (issue #484): the PVT sweep (through the --esr-* options,
-inside the renderer invocation each deck already needs), the two-injection
-loop-gain driver's `op` command and the startup planner all call it. Until
-#484 the same decision lived three times -- in a Bash function run_sweep.sh
-spawned per deck, in loopgain2.py and in startup_campaign.py.
+    python3 sim/tools/render_deck.py TEMPLATE OUT KEY=VALUE...
 """
 import argparse
 import re
@@ -81,27 +72,6 @@ def render_file(template, out, mapping):
     return rendered
 
 
-def esr_netlist_parts(esr_ohm, zero_comment):
-    """The Cout-ESR wiring rule (issue #484) -> (cout_bottom, esr_line), the
-    @@COUT_BOTTOM@@ / @@ESR_LINE@@ values for a series ESR given in ngspice
-    number syntax, AFTER the caller's own conversion and validation
-    (dynamic_doe.netlist_values, loopgain2.op_from_args, startup_campaign's
-    mohm -> ohm).
-
-    ESR of exactly "0" wires Cout straight to ground and emits the caller's
-    own ``zero_comment`` instead of a zero-valued resistor, which ngspice
-    versions treat differently; any other value puts Cout on the private
-    COUT_ESR node and adds ``Resr COUT_ESR 0 <esr>`` from it to ground. The
-    comment text stays the caller's (the PVT sweep and the loop-gain
-    driver's override share one, startup has its own; the loop-gain
-    campaign's no-argument default is a fixed literal that never gets
-    here); the wiring decision is this function's alone.
-    """
-    if esr_ohm == "0":
-        return "0", zero_comment
-    return "COUT_ESR", f"Resr COUT_ESR 0 {esr_ohm}"
-
-
 def _parse_kv(pairs):
     mapping = {}
     for pair in pairs:
@@ -121,27 +91,9 @@ def main(argv=None):
     ap.add_argument("out", help="rendered output path")
     ap.add_argument("pairs", nargs="+", metavar="KEY=VALUE",
                     help="one per template token (unused tokens are harmless; missing ones are fatal)")
-    ap.add_argument("--esr-ohm", metavar="OHM",
-                    help="series ESR in ngspice number syntax: derive @@COUT_BOTTOM@@ and "
-                         "@@ESR_LINE@@ from it (esr_netlist_parts) instead of passing them as "
-                         "KEY=VALUE; needs --esr-zero-comment")
-    ap.add_argument("--esr-zero-comment", metavar="TEXT",
-                    help="the @@ESR_LINE@@ emitted when --esr-ohm is exactly 0")
-    # parse_known_args, not parse_args: argparse cannot split one nargs="+"
-    # group around options placed mid-list, so the KEY=VALUE pairs on either
-    # side of --esr-* are collected here and _parse_kv still validates them.
-    a, rest = ap.parse_known_args(argv)
+    a = ap.parse_args(argv)
     try:
-        mapping = _parse_kv(a.pairs + rest)
-        esr = None if a.esr_ohm in (None, "") else a.esr_ohm
-        if (esr is None) != (a.esr_zero_comment is None):
-            raise RenderError("--esr-ohm and --esr-zero-comment come together")
-        if esr is not None:
-            clash = sorted(set(mapping) & {"COUT_BOTTOM", "ESR_LINE"})
-            if clash:
-                raise RenderError(f"{clash} are derived from --esr-ohm; do not also pass them as KEY=VALUE")
-            mapping["COUT_BOTTOM"], mapping["ESR_LINE"] = esr_netlist_parts(esr, a.esr_zero_comment)
-        render_file(a.template, a.out, mapping)
+        render_file(a.template, a.out, _parse_kv(a.pairs))
     except (RenderError, OSError) as exc:
         print(f"render_deck: {exc}", file=sys.stderr)
         return 1

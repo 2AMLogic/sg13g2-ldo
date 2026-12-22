@@ -1,6 +1,6 @@
 """Tests for sim/tools/render_deck.py, the single @@TOKEN@@ renderer (issue #236).
 
-Four layers, the first three matching the acceptance gate of #236:
+Three layers, matching the acceptance gate of #236:
 
 1.  Semantics: full substitution, the fail-loudly leftover guard, and the
     deliberate behavioural change vs the old `sed -e "s|...|...|g"` chains
@@ -13,9 +13,6 @@ Four layers, the first three matching the acceptance gate of #236:
     new renderer must produce byte-identical output. This is the "decks do
     not move" gate, re-proven on every CI run.
 3.  CLI: the shell-callable form used by the converted .sh sites.
-4.  Cout-ESR wiring (issue #484): esr_netlist_parts and its --esr-* CLI
-    options, the one copy of the rule the PVT sweep, the loop-gain driver
-    and the startup planner used to carry each.
 
 Offline and stdlib-only: no simulator, no PDK.
     python3 -m unittest discover -s sim/tools -p 'test_render_deck.py' -v
@@ -211,95 +208,6 @@ class SedByteIdentity(unittest.TestCase):
             for tmpl in templates:
                 text = tmpl.read_text(encoding="utf-8")
                 rd.render(text, dict(pairs))  # raises on any leftover
-
-
-class EsrWiring(unittest.TestCase):
-    """esr_netlist_parts (issue #484): the one Cout-ESR wiring rule the PVT
-    sweep, the two-injection loop-gain driver and the startup planner call,
-    where it used to live three times."""
-
-    PVT_ZERO = "* ESR=0: Cout wired directly to ground, no series resistor"
-    LOOPGAIN_DEFAULT_ZERO = "* ESR=0: Cout wired directly to ground (campaign default)"
-    STARTUP_ZERO = "* ESR = 0: Cout wired straight to ground"
-    # tb_loopgain rendered at the DoE's max point; every token but the ESR pair.
-    BASE = ["PDK_ROOT=/pdk", "PDK=p", "OSDI_DIR=/osdi", "MOS_SECTION=mos_ss",
-            "RES_SECTION=res_bcs", "CAP_SECTION=cap_typ", "TEMP=125",
-            "LG_AC_MAX=100meg", "CC_W=170u (nominal)", "DESIGN_NETLIST=/design.spice",
-            "LOAD_A=50000e-6", "COUT_F=4700n", "AC_CSV=/out.csv"]
-
-    def test_zero_grounds_cout_with_the_callers_comment(self):
-        for comment in (self.PVT_ZERO, self.LOOPGAIN_DEFAULT_ZERO, self.STARTUP_ZERO, ""):
-            with self.subTest(comment=comment):
-                self.assertEqual(rd.esr_netlist_parts("0", comment), ("0", comment))
-
-    def test_any_other_value_is_a_series_resistor_behind_cout_esr(self):
-        for esr in ("250e-3", "500e-3", "1", "1k"):
-            with self.subTest(esr=esr):
-                self.assertEqual(rd.esr_netlist_parts(esr, self.PVT_ZERO),
-                                 ("COUT_ESR", f"Resr COUT_ESR 0 {esr}"))
-
-    def test_only_the_canonical_zero_is_zero(self):
-        # Callers canonicalise first (dynamic_doe.netlist_values emits "0"
-        # for a zero ESR, startup_campaign converts its mohm the same way);
-        # any other spelling is formatted verbatim, as the three copies did.
-        self.assertEqual(rd.esr_netlist_parts("0e-3", self.PVT_ZERO),
-                         ("COUT_ESR", "Resr COUT_ESR 0 0e-3"))
-
-    def _render(self, tail):
-        """Run the CLI on tb_loopgain with `tail` as everything after OUT.
-        Returns (CompletedProcess, deck text or None when nothing was written)."""
-        with tempfile.TemporaryDirectory() as d:
-            out = os.path.join(d, "out.spice")
-            rc = subprocess.run(
-                [sys.executable, str(HERE / "render_deck.py"),
-                 str(PVT / "testbench" / "tb_loopgain_cmos5l.spice.tmpl"), out, *tail],
-                capture_output=True, text=True)
-            text = open(out, encoding="utf-8").read() if os.path.exists(out) else None
-            return rc, text
-
-    def test_cli_options_render_the_bytes_the_explicit_tokens_did(self):
-        # run_sweep.sh's gen_netlist used to pass COUT_BOTTOM=/ESR_LINE= from
-        # its own Bash esr_netlist_parts; the --esr-* options must render the
-        # very same deck for a zero ESR and for a series one, wherever the
-        # options sit among the KEY=VALUE pairs.
-        for esr, bottom, line in (("0", "0", self.PVT_ZERO),
-                                  ("500e-3", "COUT_ESR", "Resr COUT_ESR 0 500e-3")):
-            rc, explicit = self._render([*self.BASE, f"COUT_BOTTOM={bottom}", f"ESR_LINE={line}"])
-            self.assertEqual(rc.returncode, 0, rc.stderr)
-            for options in ([f"--esr-ohm={esr}", f"--esr-zero-comment={self.PVT_ZERO}"],
-                            [f"--esr-zero-comment={self.PVT_ZERO}", f"--esr-ohm={esr}"]):
-                for tail in ([*self.BASE, *options], [*options, *self.BASE],
-                             [*self.BASE[:5], *options, *self.BASE[5:]]):
-                    with self.subTest(esr=esr, first=tail[0], options=options[0][:12]):
-                        rc, derived = self._render(tail)
-                        self.assertEqual(rc.returncode, 0, rc.stderr)
-                        self.assertEqual(derived, explicit)
-                        self.assertIn(f"Cout VOUT {bottom} 4700n\n{line}\n", derived)
-
-    def test_cli_options_need_each_other_and_refuse_the_explicit_tokens(self):
-        options = ["--esr-ohm=0", "--esr-zero-comment=* zero"]
-        tails = [[*self.BASE, options[0]], [*self.BASE, options[1]],
-                 [*self.BASE, "--esr-ohm=", options[1]],
-                 [*self.BASE, *options, "COUT_BOTTOM=0"],
-                 [*self.BASE, "COUT_BOTTOM=0", *options],
-                 [*self.BASE, *options, "ESR_LINE=* zero"]]
-        for tail in tails:
-            with self.subTest(tail=tail[len(self.BASE):]):
-                rc, text = self._render(tail)
-                self.assertEqual(rc.returncode, 1, rc.stderr)
-                self.assertIn("render_deck:", rc.stderr)
-                self.assertIsNone(text)
-
-    def test_cli_still_refuses_what_is_not_a_pair(self):
-        # Negative control for the parse_known_args in main(): an argument the
-        # renderer does not know is not silently taken for a KEY=VALUE pair.
-        for junk in ("--unknown", "--unknown=1", "CC_W"):
-            with self.subTest(junk=junk):
-                rc, text = self._render([*self.BASE, junk])
-                self.assertEqual(rc.returncode, 1, rc.stderr)
-                self.assertIn("render_deck:", rc.stderr)
-                self.assertIn(junk.split("=")[0], rc.stderr)
-                self.assertIsNone(text)
 
 
 class Cli(unittest.TestCase):
