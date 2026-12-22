@@ -24,6 +24,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import cc_width  # noqa: E402 -- the shared XCc width-substitution guard (#482)
 import e4_divider_cc as e  # noqa: E402
 import render_deck  # noqa: E402
 
@@ -205,6 +206,27 @@ class OverrideContract(unittest.TestCase):
         drifted = self.src.replace("XCc OUT MZ cap_cmomi w=170e-6", "XCc OUT MZ cap_cmomi w=150e-6")
         with self.assertRaises(e.OverrideError):
             e.overridden_design_netlist(drifted, W065, e.RDIV_NOMINAL_L)
+
+    def test_subst_cc_is_the_shared_guard(self):
+        for w in e.CC_LEVELS.values():
+            with self.subTest(w=w):
+                self.assertEqual(e.subst_cc(self.src, w), cc_width.subst_cc_width(self.src, w))
+
+    def test_negative_control_cc_refused_at_1x_and_0p65x(self):
+        """A missing, duplicated or drifted XCc line refuses for the nominal
+        width too -- the shared guard's contract, re-raised as OverrideError."""
+        line = next(ln for ln in self.lines if ln.startswith("XCc OUT MZ cap_cmomi "))
+        variants = {
+            "missing": "\n".join(ln for ln in self.lines if ln != line) + "\n",
+            "duplicate": self.src + line + "\n",
+            "drifted": self.src.replace(line, line.replace("w=170e-6", "w=150e-6"), 1),
+        }
+        for name, bad in variants.items():
+            self.assertNotEqual(bad, self.src, f"fixture {name} did not change the deck")
+            for w in (e.CC_NOMINAL_W, W065):
+                with self.subTest(variant=name, w=w), self.assertRaisesRegex(
+                        e.OverrideError, f"Cc width -> {w}:"):
+                    e.subst_cc(bad, w)
 
     def test_negative_control_rdiv_one_leg_only_is_refused(self):
         """XRbot's line drifted: a substitution that would move XRtop alone

@@ -10,15 +10,18 @@ its committed width, made by a testbench-local override (a substituted COPY
 of the design netlist; the committed netlists stay byte-unchanged), run
 through the same batch-fleet path as the dynamic campaign (run_ccprobe.sh).
 
-This module defines the experiment's Cc contract and mirrors the width
-substitution in run_sweep.sh. Its unit tests live in test_ccprobe.py.
+This module defines the experiment's Cc contract and turns a label into the
+shared width substitution (sim/tools/cc_width.py, #482 -- the one routine
+run_sweep.sh's Cc sweeps and E4 call too). Its unit tests live in
+test_ccprobe.py.
 
   * the width table CC_WIDTHS / CC_NOMINAL_W -- the test cross-checks the
     table against run_sweep.sh's own `declare -A CC_WIDTHS` literal and
     against the committed design netlist's XCc line, so the three copies of
     the contract (this module, run_sweep.sh, the design) cannot drift;
-  * subst_cc_width() -- the XCc-line substitution contract. It replaces ONLY
-    the w= token on XCc's line (l is held fixed at CC_L) and RAISES
+  * subst_cc_width() -- a thin adapter over the shared guard: the label's
+    literal width in, the XCc-line substitution out. It replaces ONLY the
+    w= token on XCc's line (l is held fixed at CC_L) and RAISES
     CcSubstitutionError when the deck text has drifted (the Python
     equivalent of run_sweep.sh subst_cc_width's exit-4 FATAL), never
     returning a silently nominal netlist -- "an override that does not reach
@@ -77,6 +80,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 
 import ac_metrics as am  # noqa: E402
+import cc_width  # noqa: E402 -- the one XCc width-substitution guard (#482)
 from e1_oppoints import check_vout_op  # noqa: E402
 from file_hash import sha256_file  # noqa: E402 -- the one sha256-file helper (#362)
 
@@ -95,24 +99,23 @@ P3 = {"corner": "ff", "res": "wcs", "temp_c": -40,
 # mismatch model for cap_cmomi (sim/pdk-cmos5l.json
 # "mom_cap_no_corner_or_mismatch_model"), so a PVT corner sweep over Cc is a
 # no-op by construction and a VALUE (width) sweep is the only real one.
-CC_L = "30e-6"
-CC_NOMINAL_W = "170e-6"
+# The committed line (CC_NOMINAL_W, CC_L, XCc_TOKEN) and the substitution
+# guard live in sim/tools/cc_width.py (#482), shared with run_sweep.sh's Cc
+# sweeps and E4; only this experiment's label table is defined here.
+CC_L = cc_width.CC_L
+CC_NOMINAL_W = cc_width.CC_NOMINAL_W
 CC_WIDTHS = {"0.5x": "85e-6", "1x": "170e-6", "2x": "340e-6"}
 CC_LABELS = ("0.5x", "1x", "2x")
-# The exact XCc line prefix run_sweep.sh's sed and subst_cc_width() below
-# both expect in the design netlist (ldo_core_cmos5l.spice, inside the
-# ldo_erramp_cmos5l subckt; the erramp file holds its own copy but is not
-# the included file). Anything else -- a renamed node, a moved token, a
-# second occurrence -- must fail loudly, not substitute nothing.
-XCc_TOKEN = f"XCc OUT MZ cap_cmomi w={CC_NOMINAL_W} l={CC_L}"
+# The exact XCc line prefix the design netlist (ldo_core_cmos5l.spice, inside
+# the ldo_erramp_cmos5l subckt; the erramp file holds its own copy but is not
+# the included file) must carry exactly once. Anything else -- a renamed node,
+# a moved token, a second occurrence -- must fail loudly, not substitute
+# nothing.
+XCc_TOKEN = cc_width.XCc_TOKEN
+CcSubstitutionError = cc_width.CcSubstitutionError
 
 DESIGN_NETLIST = os.path.join(HERE, "..", "..", "design", "sg13cmos5l",
                               "netlist", "ldo_core_cmos5l.spice")
-
-
-class CcSubstitutionError(RuntimeError):
-    """The XCc line text drifted from what this contract expects: an
-    override applied to it would not reach the deck."""
 
 
 def width_table_matches_run_sweep():
@@ -138,17 +141,18 @@ def width_table_matches_run_sweep():
 
 def nominal_width_tracks_design_netlist():
     """CC_NOMINAL_W must still be what the committed design netlist draws:
-    exactly one XCc line, matching the token this contract substitutes (the
-    same invariant run_sweep.sh's subst_cc_width enforces with its exit-4
-    FATAL -- here it is asserted, not armed)."""
+    exactly one XCc line at the committed width -- the shared guard's own
+    contract, asserted at the nominal width rather than armed (the same
+    invariant run_sweep.sh's subst_cc_width enforces with its exit-4 FATAL)."""
     with open(DESIGN_NETLIST, encoding="utf-8") as fh:
         text = fh.read()
-    n = text.count(XCc_TOKEN)
-    if n != 1:
+    try:
+        cc_width.subst_cc_width(text, CC_NOMINAL_W)
+    except CcSubstitutionError as exc:
         raise ValueError(
-            f"design netlist {DESIGN_NETLIST} carries {n} occurrences of "
-            f"the expected XCc prefix ({XCc_TOKEN!r}); CC_NOMINAL_W/CC_L "
-            "have drifted from the design")
+            f"design netlist {DESIGN_NETLIST} does not carry the expected XCc "
+            f"line ({XCc_TOKEN!r}) exactly once: {exc}; CC_NOMINAL_W/CC_L "
+            "have drifted from the design") from exc
 
 
 def cc_w(label):
@@ -173,32 +177,14 @@ def cc_w_desc(label):
 
 
 def subst_cc_width(text, label):
-    """The Cc-substituted design netlist text for `label`.
-
-    Replaces ONLY the w= token of XCc's line (exactly one occurrence of
-    XCc_TOKEN expected), leaving every other device byte-identical. The 1x
-    label substitutes the nominal width, i.e. returns the input unchanged
-    (byte-identical copy -- same as run_sweep.sh's subst_cc_width). Any
-    drift (token moved, node renamed, line absent, more than one occurrence,
-    nominal width changed under us) raises CcSubstitutionError instead of
-    silently substituting nothing.
-    """
-    w = cc_w(label)
-    new_token = f"XCc OUT MZ cap_cmomi w={w} l={CC_L}"
-    n = text.count(XCc_TOKEN)
-    if n == 0:
-        raise CcSubstitutionError(
-            f"Cc width substitution to {w} did not find the expected XCc line "
-            f"prefix ({XCc_TOKEN!r}); the deck text has drifted and an "
-            "override applied to it would not reach the deck")
-    if n > 1:
-        raise CcSubstitutionError(
-            f"expected exactly one XCc compensation-cap line, found {n}")
-    out = text.replace(XCc_TOKEN, new_token)
-    if w != CC_NOMINAL_W and out == text:
-        raise CcSubstitutionError(
-            f"Cc width substitution to {w} did not change the netlist")
-    return out
+    """The Cc-substituted design netlist text for `label`: the label's literal
+    width through the shared guard (sim/tools/cc_width.py), which replaces
+    ONLY the w= token of XCc's line, requires exactly one XCc line at the
+    committed width and raises CcSubstitutionError on any drift (token moved,
+    node renamed, line absent, more than one occurrence, nominal width changed
+    under us) instead of silently substituting nothing. The 1x label
+    substitutes the nominal width, i.e. returns the input unchanged."""
+    return cc_width.subst_cc_width(text, cc_w(label))
 
 
 def point_id(label):

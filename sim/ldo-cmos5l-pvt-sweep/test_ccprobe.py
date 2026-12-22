@@ -9,11 +9,12 @@ is cheap and read-only):
   * the width table agrees with run_sweep.sh's own Cc block AND with the
     committed design netlist's XCc line -- the three copies of the contract
     (ccprobe.py, run_sweep.sh, the design) cannot drift;
-  * subst_cc_width() replaces only XCc's w= token, returns the input
-    unchanged for 1x, and RAISES -- never a silent no-op -- on a drifted
-    nominal width, a renamed node, an absent line, a second occurrence or an
-    unknown label (the Python equivalent of run_sweep.sh subst_cc_width's
-    exit-4 FATAL);
+  * subst_cc_width() -- a thin adapter over the shared guard
+    (sim/tools/cc_width.py, #482) at the label's width -- replaces only XCc's
+    w= token, returns the input unchanged for 1x, and RAISES -- never a
+    silent no-op -- on a drifted nominal width, a renamed node, an absent
+    line, a second occurrence or an unknown label, at 1x as well (the Python
+    equivalent of run_sweep.sh subst_cc_width's exit-4 FATAL);
   * the point ids cannot collide across the three Cc labels;
   * the f_ug-vs-Cc slope machinery reports the branch premise honestly
     (unequal crossing counts -> not single-branch -> the probe does not
@@ -35,6 +36,8 @@ from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import cc_width  # noqa: E402 -- the shared XCc width-substitution guard (#482)
 import ccprobe as c  # noqa: E402
 import ac_metrics as am  # noqa: E402
 
@@ -104,9 +107,16 @@ class WidthTableContract(unittest.TestCase):
         with mock.patch.dict(c.CC_WIDTHS, {"2x": "85e-6"}):
             with self.assertRaisesRegex(ValueError, "CC_WIDTHS drifted"):
                 c.width_table_matches_run_sweep()
-        with mock.patch.object(c, "XCc_TOKEN", "XCc renamed"):
-            with self.assertRaisesRegex(ValueError, "0 occurrences"):
-                c.nominal_width_tracks_design_netlist()
+        with open(c.DESIGN_NETLIST, encoding="utf-8") as fh:
+            drifted = fh.read().replace("XCc OUT MZ cap_cmomi w=170e-6",
+                                        "XCc OUT MZ cap_cmomi w=200e-6", 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "drifted.spice")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(drifted)
+            with mock.patch.object(c, "DESIGN_NETLIST", path):
+                with self.assertRaisesRegex(ValueError, "w= is 200e-6, not the committed 170e-6"):
+                    c.nominal_width_tracks_design_netlist()
 
     def test_check_vout_cli(self):
         cmd = [sys.executable, os.path.join(HERE, "ccprobe.py"), "check-vout"]
@@ -201,23 +211,51 @@ class SubstitutionContract(unittest.TestCase):
         with self.assertRaises(c.CcSubstitutionError):
             c.subst_cc_width(twice, "0.5x")
 
+    def test_negctl_second_xcc_line_at_another_width_raises(self):
+        """A second XCc line the old prefix replace did not see (it counted
+        only the committed token) must refuse: a deck carrying both widths is
+        not a Cc experiment."""
+        twice = self.nominal + self.nominal.replace("w=170e-6", "w=85e-6")
+        for lab in ("1x", "0.5x"):
+            with self.subTest(label=lab), self.assertRaises(c.CcSubstitutionError):
+                c.subst_cc_width(twice, lab)
+
+    def test_negctl_refuses_at_1x(self):
+        """1x is not exempt: the committed width must be found exactly once
+        for the nominal label too, so a stale baseline cannot pass as a no-op."""
+        drifted = self.nominal.replace("w=170e-6", "w=200e-6")
+        absent = "\n".join(ln for ln in self.nominal.splitlines()
+                           if not ln.startswith("XCc")) + "\n"
+        for name, bad in (("drifted", drifted), ("absent", absent),
+                          ("duplicate", self.nominal + self.nominal)):
+            with self.subTest(variant=name), self.assertRaises(c.CcSubstitutionError):
+                c.subst_cc_width(bad, "1x")
+
+    def test_adapter_is_the_shared_guard_at_the_label_width(self):
+        for lab in c.CC_LABELS:
+            with self.subTest(label=lab):
+                self.assertEqual(c.subst_cc_width(self.nominal, lab),
+                                 cc_width.subst_cc_width(self.nominal, c.cc_w(lab)))
+
     def test_unknown_label_raises(self):
         with self.assertRaises(c.CcSubstitutionError):
             c.subst_cc_width(self.nominal, "3x")
 
     def test_subst_subcommand_fails_with_exit_4(self):
-        """The CLI mirror of run_sweep.sh's exit-4 FATAL."""
+        """The CLI mirror of run_sweep.sh's exit-4 FATAL, at 1x too."""
         import subprocess
         with tempfile.TemporaryDirectory() as tmp:
             drifted = os.path.join(tmp, "drifted.spice")
             with open(drifted, "w") as fh:
                 fh.write(self.nominal.replace("w=170e-6", "w=200e-6"))
-            rc = subprocess.call(
-                [sys.executable, os.path.join(HERE, "ccprobe.py"), "subst",
-                 drifted, os.path.join(tmp, "out.spice"), "2x"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            self.assertEqual(rc, 4, "drifted deck must exit 4, not 0")
-            self.assertFalse(os.path.exists(os.path.join(tmp, "out.spice")))
+            for label in ("2x", "1x"):
+                out = os.path.join(tmp, f"out-{label}.spice")
+                rc = subprocess.call(
+                    [sys.executable, os.path.join(HERE, "ccprobe.py"), "subst",
+                     drifted, out, label],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(rc, 4, f"drifted deck at {label} must exit 4, not 0")
+                self.assertFalse(os.path.exists(out))
 
 
 class PointIdContract(unittest.TestCase):

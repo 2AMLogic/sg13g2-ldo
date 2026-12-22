@@ -75,6 +75,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import ac_sweep  # noqa: E402
 import ac_metrics as am  # noqa: E402
+import cc_width  # noqa: E402 -- the one XCc width-substitution guard (#482)
 import e1_oppoints as e1  # noqa: E402
 from dc_metrics import read_wrdata  # noqa: E402
 from file_hash import sha256_file  # noqa: E402 -- the one sha256-file helper (#362)
@@ -108,13 +109,12 @@ BASELINE_STEM = "dyn_ss_125c_rwcs_i0ua_c3450nf_e0mohm"
 # The committed instantiation lines this contract owns, as
 # design/sg13cmos5l/netlist/ldo_core_cmos5l.spice spells them. A drift in any
 # of them fails the substitution loudly instead of simulating nominal.
-CC_NOMINAL_W = "170e-6"
+# The Cc half -- the committed XCc line (it carries the MoM-cap options after
+# l=30e-6; only the w= token is rewritten) and its guard -- is the one in
+# sim/tools/cc_width.py (#482), shared with run_sweep.sh's Cc sweeps and E3;
+# only the R_div half is defined here.
+CC_NOMINAL_W = cc_width.CC_NOMINAL_W
 RDIV_NOMINAL_L = "25.43e-6"
-# The committed XCc line carries the MoM-cap options after l=30e-6
-# (`XCc OUT MZ cap_cmomi w=170e-6 l=30e-6 mmin=1 mmax=4 feed=double
-# subblock=0 m=1 mm_ok=1`); only the w= token is rewritten, as
-# run_sweep.sh's subst_cc_width() sed does.
-_CC_LINE_RE = re.compile(r"^(XCc OUT MZ cap_cmomi )w=(\S+)( l=30e-6\b.*)$", re.MULTILINE)
 _CC_PREFIX = "XCc OUT MZ cap_cmomi "
 DIVIDER_LEGS = {
     "XRtop": f"XRtop VOUT FB VSS rhigh w=1e-6 l={RDIV_NOMINAL_L} m=1 b=7",
@@ -174,25 +174,21 @@ def _replace_line(text, old, new, what):
 
 def _cc_widths(text):
     """The w= token of every `XCc OUT MZ cap_cmomi w=... l=30e-6` line."""
-    return _CC_LINE_RE.findall(text)
+    return cc_width.xcc_widths(text)
 
 
 def subst_cc(text, w):
     """Rewrite the w= token of the committed XCc instantiation to `w`,
     leaving the rest of the line (l=30e-6 and the MoM-cap options) and every
-    other line untouched. Fails unless exactly one XCc line is found and its
-    width is the committed one -- the fail-if-no-op rule of run_sweep.sh's
-    subst_cc_width(), made unconditional so a drifted line is caught at 1x
-    as well."""
-    found = _cc_widths(text)
-    if len(found) != 1:
-        raise OverrideError(f"Cc width -> {w}: expected exactly one XCc OUT MZ cap_cmomi "
-                            f"line at l=30e-6, found {len(found)}")
-    head, found_w, tail = found[0]
-    if found_w != CC_NOMINAL_W:
-        raise OverrideError(f"Cc width -> {w}: the XCc line's w= is {found_w}, "
-                            f"not the committed {CC_NOMINAL_W}")
-    return _CC_LINE_RE.sub(lambda _m: f"{head}w={w}{tail}", text)
+    other line untouched: the shared guard (sim/tools/cc_width.py, #482),
+    which fails unless exactly one XCc line is found and its width is the
+    committed one -- unconditionally, so a drifted line is caught at 1x as
+    well -- re-raised here as OverrideError so this module's CLI keeps its
+    exit-4 refusal."""
+    try:
+        return cc_width.subst_cc_width(text, w)
+    except cc_width.CcSubstitutionError as exc:
+        raise OverrideError(str(exc)) from exc
 
 
 def subst_rdiv(text, l, expect):
