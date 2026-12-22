@@ -47,6 +47,42 @@ COMMITTED = os.path.join(HERE, "..", "..", "design", "sg13cmos5l", "netlist",
 RUN_SWEEP = os.path.join(HERE, "..", "ldo-cmos5l-pvt-sweep", "run_sweep.sh")
 OFF_NOMINAL = "85e-6"  # run_sweep.sh's and ccprobe.py's 0.5x
 
+# Options on which ngspice reads past a comment character, so an assignment
+# after it is live: a //, $ or ; inside a quoted value is text, a '$' glued to
+# the token before it starts no comment, and neither does a ';' directly after
+# a closing quote. Each entry is the text that replaces `mm_ok=1` and the
+# duplicate geometry ngspice 47 then reads back in place of the card's own.
+LIVE_AFTER_COMMENT_CHARACTER = {
+    "width_after_quoted_slashes": ("tag=\"a//b\" mm_ok='1'", "w=160e-6"),
+    "width_after_quoted_dollar": ("tag=\"a$b\" mm_ok='1'", "w=160e-6"),
+    "width_after_quoted_slashes_and_brace": ('tag="a//b" mm_ok={1}', "w=160e-6"),
+    "length_after_quoted_slashes": ("tag=\"a//b\" mm_ok='1'", "l=60e-6"),
+    "length_after_quoted_dollar_and_brace": ('tag="a$b" mm_ok={1}', "L=60e-6"),
+    "width_after_quoted_semicolon": ("tag=\"a;b\" mm_ok='1'", "w=160e-6"),
+    "width_after_single_quoted_slashes": ("tag='a//b' mm_ok='1'", "w=160e-6"),
+    "width_after_glued_dollar": ("mm_ok=1 tag=a$b", " w=160e-6"),
+    "width_after_quote_and_semicolon": ("mm_ok='1';", " w=160e-6"),
+    "width_in_unterminated_quote": ('mm_ok=1 tag="abc ;', " w=160e-6"),
+    "continued_width_after_glued_dollar": ("mm_ok=1\n+$", " w=160e-6"),
+    "continued_length_after_quoted_dollar": ('mm_ok=1\n+ tag="a$b" mm_ok={1}', "l=60e-6"),
+}
+# The same quoted text with the geometry behind a real end-of-line comment.
+COMMENTED_AFTER_QUOTED_TEXT = (
+    "tag=\"a//b\" mm_ok='1' $ w=160e-6",
+    "tag=\"a;b\" mm_ok='1' ; w=160e-6",
+    "tag=\"a//b\" mm_ok='1' // l=60e-6",
+    "mm_ok=1\n+; w=160e-6",
+)
+
+
+def _quoted_annotations(geometry):
+    """An expression immediately followed by geometry inside a quoted option."""
+    return {
+        f"{placement}_{spelling}": f'{prefix}tag="see mm_ok={value}{geometry} here"'
+        for placement, prefix in (("inline", ""), ("continued", "mm_ok=1\n+ "))
+        for spelling, value in (("braced", "{1}"), ("quoted", "'1'"))
+    }
+
 
 def _committed_text():
     with open(COMMITTED, encoding="utf-8") as fh:
@@ -87,6 +123,16 @@ def _variants(text):
         "length_expression": text.replace(line, line.replace(cw.CC_L, cw.CC_L + "*2"), 1),
         "repeated_width": text.replace(line, line + " w=160e-6", 1),
         "repeated_length": text.replace(line, line + " L = 60e-6", 1),
+        "width_after_quote": text.replace(line, line.replace("mm_ok=1", "mm_ok='1'w=160e-6"), 1),
+        "width_after_brace": text.replace(line, line.replace("mm_ok=1", "mm_ok={1}w=160e-6"), 1),
+        "length_after_quote": text.replace(line, line.replace("mm_ok=1", "mm_ok='1'l=60e-6"), 1),
+        "length_after_brace": text.replace(line, line.replace("mm_ok=1", "mm_ok={1}L=60e-6"), 1),
+        **{name: text.replace(line, line.replace("mm_ok=1", option + geometry), 1)
+           for name, (option, geometry) in LIVE_AFTER_COMMENT_CHARACTER.items()},
+        **{f"{name}_{geometry}": text.replace(line, line.replace("mm_ok=1", option), 1)
+           for geometry in ("w=160e-6", "l=60e-6")
+           for name, option in _quoted_annotations(geometry).items()},
+        "nested_braced_width": text.replace(line, line + ' tag="see t={1+{0}}w=160e-6 here"', 1),
         "continued_width": text.replace(line, line + "\n* options\n+ W=160e-6", 1),
         "backslash_width": text.replace(line, line + " \\\\\nw=160e-6", 1),
         "backslash_length": text.replace(line, line + " \\\\\nl=60e-6", 1),
@@ -260,6 +306,8 @@ class NegativeControls(unittest.TestCase):
                     with self.assertRaises(cw.CcSubstitutionError) as cm:
                         cw.subst_cc_width(bad, w)
                     self.assertIn(f"Cc width -> {w}:", str(cm.exception))
+                    staged = bad.replace(cw.XCc_TOKEN, f"{cw.CC_LINE_PREFIX}w={w} l={cw.CC_L}", 1)
+                    self.assertFalse(cw.has_xcc_geometry(staged, w))
 
     def test_refusal_names_what_was_found(self):
         for name, n in (("missing", 0), ("drifted_length", 0), ("renamed_node", 0),
@@ -356,6 +404,17 @@ class NegativeControls(unittest.TestCase):
         text = self.text.replace(line, "* " + line + "\n" + annotated + "\nXCc2 other pins model")
         self.assertEqual(cw.subst_cc_width(text, OFF_NOMINAL), text.replace(
             annotated, annotated.replace("w=170e-6", "w=85e-6")))
+
+    def test_geometry_text_in_comments_and_quoted_values_is_preserved(self):
+        line = _xcc_line(self.text)
+        for option in ("mm_ok='1';w=160e-6", 'mm_ok=1 tag="w=160e-6"',
+                       "mm_ok=1 tag='w=160e-6'", 'mm_ok=1 tag="}w=160e-6"'):
+            text = self.text.replace(line, line.replace("mm_ok=1", option), 1)
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(option=option, w=w):
+                    expected = text.replace(cw.XCc_TOKEN, f"{cw.CC_LINE_PREFIX}w={w} l={cw.CC_L}", 1)
+                    self.assertEqual(cw.subst_cc_width(text, w), expected)
+                    self.assertTrue(cw.has_xcc_geometry(expected, w))
 
     def test_width_must_be_one_token(self):
         for w in ("", "85e-6 ", "85 e-6"):
@@ -573,6 +632,44 @@ class Cli(unittest.TestCase):
                             self.assertEqual(result.returncode, 4, result.stderr)
                             self.assertIn(message, result.stderr)
                             self.assertFalse(os.path.exists(out))
+
+    def test_annotated_cards_without_a_duplicate_keep_the_requested_width(self):
+        """The negative controls' annotations with no live duplicate -- alone,
+        or with the geometry text behind a real comment -- change only the w=
+        token, through every entry point."""
+        text = _committed_text()
+        line = _xcc_line(text)
+        options = dict.fromkeys([option for option, _ in LIVE_AFTER_COMMENT_CHARACTER.values()]
+                                + list(COMMENTED_AFTER_QUOTED_TEXT)
+                                + list(_quoted_annotations("").values())
+                                + ['tag="see {1}w=160e-6 here"', 'tag="mm_ok={1}w=160e-6 here"'])
+        with tempfile.TemporaryDirectory() as tmp:
+            for n, option in enumerate(options):
+                card = text.replace(line, line.replace("mm_ok=1", option), 1)
+                self.assertNotEqual(card, text)
+                src = os.path.join(tmp, f"{n}.spice")
+                with open(src, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(card)
+                for label, e4_label in (("1x", "1x"), ("0.5x", "0.65x")):
+                    w = ccprobe.cc_w(label)
+                    e4_w = e4_divider_cc.CC_LEVELS[e4_label]
+                    commands = (
+                        ([CLI, "subst", src], ["--w", w], w),
+                        ([ccprobe.__file__, "subst", src], [label], w),
+                        ([e4_divider_cc.__file__, "design-copy", src],
+                         ["--w", e4_w, "--l", e4_divider_cc.RDIV_NOMINAL_L], e4_w),
+                    )
+                    for k, (command, point, want_w) in enumerate(commands):
+                        with self.subTest(option=option, w=want_w, cli=command[0]):
+                            out = os.path.join(tmp, f"{n}-{label}-{k}.out")
+                            result = subprocess.run([sys.executable, *command, out, *point],
+                                                    capture_output=True, text=True, check=False)
+                            self.assertEqual(result.returncode, 0, result.stderr)
+                            want = card.replace(
+                                cw.XCc_TOKEN, f"{cw.CC_LINE_PREFIX}w={want_w} l={cw.CC_L}", 1)
+                            with open(out, "rb") as fh:
+                                self.assertEqual(fh.read(), want.encode("utf-8"))
+                            self.assertTrue(cw.has_xcc_geometry(want, want_w))
 
     def test_1x_copy_is_the_committed_bytes_and_the_source_is_untouched(self):
         with open(COMMITTED, "rb") as fh:

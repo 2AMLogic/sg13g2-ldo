@@ -47,6 +47,7 @@ Shell API (run_sweep.sh's subst_cc_width):
 import argparse
 import re
 import sys
+from itertools import cycle
 
 # ---- the contract, pinned to design/sg13cmos5l/netlist/ldo_core_cmos5l.spice
 # Cc at the committed compensation (DR-0005: w=170um l=30um cap_cmomi; #20 drew
@@ -68,6 +69,11 @@ XCc_TOKEN = f"{CC_LINE_PREFIX}w={CC_NOMINAL_W} l={CC_L}"
 CC_INSTANCE_RE = re.compile(r"^[ \t\f\v]*XCc(?=\s|$)", re.IGNORECASE)
 CC_LINE_RE = re.compile(
     r"([ \t]*" + re.escape(CC_LINE_PREFIX) + r")w=(\S+)( l=" + re.escape(CC_L) + r"(?=\s|$).*)")
+
+
+# Assignment, excluding comparison operators, followed by any blanks before its value.
+_OPTION_VALUE = re.compile(r"(?<![=!<>])=(?!=)\s*")
+_GEOMETRY_ASSIGNMENT = re.compile(r"[wl]\s*=", re.IGNORECASE)
 
 
 class CcSubstitutionError(RuntimeError):
@@ -180,6 +186,40 @@ def _joined_from_previous(lines, index):
     return False
 
 
+def _repeats_geometry(options):
+    # Keep the guard's explicit separators and its check after a closing
+    # quote or brace. A literal tag="}w=..." has no such boundary.
+    separated = re.sub(r"""'[^']*'|"[^"]*"|}""", r"\g<0> ", options)
+    if re.search(r"(?:^|[\s,])[wl]\s*=", separated, re.IGNORECASE):
+        return True
+
+    # ngspice's inp_change_quotes turns single quotes into alternating braces.
+    # inp_get_params consumes an ordinary value up to whitespace, even if it
+    # starts with a double quote. Thus the next word in a quoted annotation
+    # can itself assign an expression, with another parameter at its end.
+    braces = cycle("{}")
+    options = re.sub("'", lambda _: next(braces), options)
+    cursor = 0
+    while assignment := _OPTION_VALUE.search(options, cursor):
+        cursor = assignment.end()
+        if not options.startswith("{", cursor):
+            while cursor < len(options) and not options[cursor].isspace():
+                cursor += 1
+            continue
+        depth = 1
+        cursor += 1
+        while cursor < len(options) and depth:
+            char = options[cursor]
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+            cursor += 1
+        if _GEOMETRY_ASSIGNMENT.match(options, cursor):
+            return True
+    return False
+
+
 def _check_card_options(raw, lines, index, options, w):
     """Check carriage returns, backslash joins and repeated geometry on the
     same logical XCc card. `raw` holds the deck's physical lines and `lines`
@@ -218,8 +258,7 @@ def _check_card_options(raw, lines, index, options, w):
             break
         pending_join = line.endswith("\\\\")
 
-    active = " ".join(parts)
-    if re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE):
+    if _repeats_geometry(" ".join(parts)):
         raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
 
 
