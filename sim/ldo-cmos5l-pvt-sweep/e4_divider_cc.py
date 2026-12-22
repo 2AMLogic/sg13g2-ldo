@@ -162,14 +162,17 @@ def design_copy_name(key):
 
 
 def _count_line(text, line):
-    return len(re.findall(r"^" + re.escape(line) + r"$", text, re.MULTILINE))
+    return text.splitlines().count(line)
 
 
 def _replace_line(text, old, new, what):
-    n = _count_line(text, old)
-    if n != 1:
-        raise OverrideError(f"{what}: expected exactly one line '{old}', found {n}")
-    return re.sub(r"^" + re.escape(old) + r"$", lambda _m: new, text, flags=re.MULTILINE)
+    lines = text.splitlines(keepends=True)
+    matches = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == old]
+    if len(matches) != 1:
+        raise OverrideError(f"{what}: expected exactly one line '{old}', found {len(matches)}")
+    i = matches[0]
+    lines[i] = new + lines[i][len(old):]
+    return "".join(lines)
 
 
 def _cc_widths(text):
@@ -261,14 +264,14 @@ def verify_deck(deck_text, include_text, bench, w, l):
 
 
 def cmd_design_copy(a):
-    with open(a.src, encoding="utf-8") as fh:
+    with open(a.src, encoding="utf-8", newline="") as fh:
         src = fh.read()
     out = overridden_design_netlist(src, a.w, a.l)
     if a.w == CC_NOMINAL_W and a.l == RDIV_NOMINAL_L and out != src:
         raise OverrideError("the 1x/1x copy is not byte-identical to the committed netlist")
     if os.path.abspath(a.out) == os.path.abspath(a.src):
         raise OverrideError("refusing to write the override over the committed netlist")
-    with open(a.out, "w", encoding="utf-8") as fh:
+    with open(a.out, "w", encoding="utf-8", newline="") as fh:
         fh.write(out)
     return 0
 
@@ -394,7 +397,7 @@ def deck_provenance(record, corners_dir):
     if not os.path.isfile(pts):
         return out
     with open(os.path.join(HERE, "..", "..", "design", "sg13cmos5l", "netlist",
-                           "ldo_core_cmos5l.spice"), encoding="utf-8") as fh:
+                           "ldo_core_cmos5l.spice"), encoding="utf-8", newline="") as fh:
         committed = fh.read()
     want = {}
     for rdiv, cc in POINTS:

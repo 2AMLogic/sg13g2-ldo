@@ -18,9 +18,8 @@ strict one that all three call; each keeps a thin adapter for its own label
 table, exception type, message prefix and exit code.
 
 The contract, pinned to the committed design:
-  * the deck carries EXACTLY ONE `XCc OUT MZ cap_cmomi w=... l=30e-6 ...` line
-    at any width -- zero (line missing, node or model renamed, l drifted) or
-    more than one (duplicate) refuses;
+  * the deck carries exactly one active instance named XCc, with the
+    committed nodes, model and literal length, and no second w= or l=;
   * that line's width is the committed CC_NOMINAL_W, checked unconditionally
     so a drifted baseline cannot pass as a no-op at 1x;
   * only the w= token is rewritten: l=30e-6, the MoM-cap options and every
@@ -54,9 +53,9 @@ XCc_TOKEN = f"{CC_LINE_PREFIX}w={CC_NOMINAL_W} l={CC_L}"
 # Every XCc line at the committed l, whatever its width. The committed line
 # carries the MoM-cap options after l=30e-6 (`... mmin=1 mmax=4 feed=double
 # subblock=0 m=1 mm_ok=1`); only the w= token is rewritten.
+CC_INSTANCE_RE = re.compile(r"^[ \t]*XCc(?=\s|$)", re.IGNORECASE)
 CC_LINE_RE = re.compile(
-    r"^(" + re.escape(CC_LINE_PREFIX) + r")w=(\S+)( l=" + re.escape(CC_L) + r"\b.*)$",
-    re.MULTILINE)
+    r"([ \t]*" + re.escape(CC_LINE_PREFIX) + r")w=(\S+)( l=" + re.escape(CC_L) + r"(?=\s|$).*)")
 
 
 class CcSubstitutionError(RuntimeError):
@@ -67,7 +66,21 @@ class CcSubstitutionError(RuntimeError):
 
 def xcc_widths(text):
     """(head, w, tail) for every `XCc OUT MZ cap_cmomi w=<w> l=<CC_L>...` line."""
-    return CC_LINE_RE.findall(text)
+    return [match.groups() for line in text.splitlines() if (match := CC_LINE_RE.fullmatch(line))]
+
+
+def _extra_geometry(options, following_lines):
+    """Check the rest of this SPICE card, including '+' continuation lines."""
+    parts = [options]
+    for line in following_lines:
+        line = line.strip()
+        if not line or line.startswith(("*", "$", ";", "//")):
+            continue
+        if not line.startswith("+"):
+            break
+        parts.append(line[1:])
+    active = " ".join(re.split(r";|//|\$", part, maxsplit=1)[0] for part in parts)
+    return re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE) is not None
 
 
 def subst_cc_width(text, w):
@@ -81,16 +94,24 @@ def subst_cc_width(text, w):
     CcSubstitutionError instead of substituting nothing."""
     if not w or w.split() != [w]:
         raise CcSubstitutionError(f"Cc width -> {w!r}: the width must be one non-empty token")
-    found = xcc_widths(text)
-    if len(found) != 1:
-        raise CcSubstitutionError(
-            f"Cc width -> {w}: expected exactly one {CC_LINE_PREFIX.strip()} line at "
-            f"l={CC_L}, found {len(found)}")
-    head, found_w, tail = found[0]
+    lines = text.splitlines(keepends=True)
+    instances = [i for i, line in enumerate(lines) if CC_INSTANCE_RE.match(line)]
+    expected = f"Cc width -> {w}: expected exactly one {CC_LINE_PREFIX.strip()} line at l={CC_L}"
+    if len(instances) != 1:
+        raise CcSubstitutionError(f"{expected}, found {len(instances)}")
+    index = instances[0]
+    match = CC_LINE_RE.fullmatch(lines[index].rstrip("\r\n"))
+    if match is None:
+        raise CcSubstitutionError(f"{expected}, found 0")
+    _, found_w, tail = match.groups()
+    if _extra_geometry(tail.removeprefix(f" l={CC_L}"), lines[index + 1:]):
+        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
     if found_w != CC_NOMINAL_W:
         raise CcSubstitutionError(
             f"Cc width -> {w}: the XCc line's w= is {found_w}, not the committed {CC_NOMINAL_W}")
-    return CC_LINE_RE.sub(lambda _m: f"{head}w={w}{tail}", text)
+    start, end = match.span(2)
+    lines[index] = lines[index][:start] + w + lines[index][end:]
+    return "".join(lines)
 
 
 def cmd_subst(a):

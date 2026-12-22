@@ -280,6 +280,21 @@ class DesignCopyCli(unittest.TestCase):
         self.assertEqual(e.main(["design-copy", COMMITTED, COMMITTED, "--w", e.CC_NOMINAL_W,
                                   "--l", e.RDIV_NOMINAL_L]), 4)
 
+    def test_design_copy_preserves_line_endings_for_both_knobs(self):
+        with open(COMMITTED, "rb") as fh:
+            original = fh.read().replace(b"\n", b"\r\n").rstrip()
+        src, out = (os.path.join(self.tmp.name, name) for name in ("src.spice", "copy.spice"))
+        with open(src, "wb") as fh:
+            fh.write(original)
+        for rdiv, cc in e.POINTS:
+            l, w = e.RDIV_LEVELS[rdiv], e.CC_LEVELS[cc]
+            with self.subTest(rdiv=rdiv, cc=cc):
+                self.assertEqual(e.main(["design-copy", src, out, "--w", w, "--l", l]), 0)
+                expected = original.replace(b"w=170e-6", b"w=" + w.encode())
+                expected = expected.replace(b"l=25.43e-6", b"l=" + l.encode())
+                with open(out, "rb") as fh:
+                    self.assertEqual(fh.read(), expected)
+
 
 class VerifyDeck(unittest.TestCase):
     def setUp(self):

@@ -115,7 +115,7 @@ class WidthTableContract(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(drifted)
             with mock.patch.object(c, "DESIGN_NETLIST", path):
-                with self.assertRaisesRegex(ValueError, "w= is 200e-6, not the committed 170e-6"):
+                with self.assertRaisesRegex(ValueError, "carries 0 occurrences of the expected XCc prefix"):
                     c.nominal_width_tracks_design_netlist()
 
     def test_check_vout_cli(self):
@@ -203,13 +203,18 @@ class SubstitutionContract(unittest.TestCase):
     def test_negctl_absent_line_raises(self):
         absent = "\n".join(ln for ln in self.nominal.splitlines()
                            if not ln.startswith("XCc")) + "\n"
-        with self.assertRaises(c.CcSubstitutionError):
+        with self.assertRaises(c.CcSubstitutionError) as cm:
             c.subst_cc_width(absent, "0.5x")
+        self.assertEqual(str(cm.exception),
+                         f"Cc width substitution to 85e-6 did not find the expected XCc line "
+                         f"prefix ({c.XCc_TOKEN!r}); the deck text has drifted and an "
+                         "override applied to it would not reach the deck")
 
     def test_negctl_second_occurrence_raises(self):
         twice = self.nominal + self.nominal
-        with self.assertRaises(c.CcSubstitutionError):
+        with self.assertRaises(c.CcSubstitutionError) as cm:
             c.subst_cc_width(twice, "0.5x")
+        self.assertEqual(str(cm.exception), "expected exactly one XCc compensation-cap line, found 2")
 
     def test_negctl_second_xcc_line_at_another_width_raises(self):
         """A second XCc line the old prefix replace did not see (it counted
@@ -256,6 +261,19 @@ class SubstitutionContract(unittest.TestCase):
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 self.assertEqual(rc, 4, f"drifted deck at {label} must exit 4, not 0")
                 self.assertFalse(os.path.exists(out))
+
+    def test_subst_subcommand_preserves_line_endings(self):
+        src_bytes = self.nominal.replace("\n", "\r\n").rstrip().encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = os.path.join(tmp, "src.spice"), os.path.join(tmp, "out.spice")
+            with open(src, "wb") as fh:
+                fh.write(src_bytes)
+            for label, w in (("1x", b"170e-6"), ("0.5x", b"85e-6")):
+                with self.subTest(label=label):
+                    subprocess.run([sys.executable, os.path.join(HERE, "ccprobe.py"),
+                                    "subst", src, out, label], check=True)
+                    with open(out, "rb") as fh:
+                        self.assertEqual(fh.read(), src_bytes.replace(b"w=170e-6", b"w=" + w))
 
 
 class PointIdContract(unittest.TestCase):

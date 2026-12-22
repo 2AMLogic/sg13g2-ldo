@@ -149,6 +149,12 @@ def nominal_width_tracks_design_netlist():
     try:
         cc_width.subst_cc_width(text, CC_NOMINAL_W)
     except CcSubstitutionError as exc:
+        n = text.count(XCc_TOKEN)
+        if n != 1:
+            raise ValueError(
+                f"design netlist {DESIGN_NETLIST} carries {n} occurrences of "
+                f"the expected XCc prefix ({XCc_TOKEN!r}); CC_NOMINAL_W/CC_L "
+                "have drifted from the design") from exc
         raise ValueError(
             f"design netlist {DESIGN_NETLIST} does not carry the expected XCc "
             f"line ({XCc_TOKEN!r}) exactly once: {exc}; CC_NOMINAL_W/CC_L "
@@ -184,7 +190,22 @@ def subst_cc_width(text, label):
     node renamed, line absent, more than one occurrence, nominal width changed
     under us) instead of silently substituting nothing. The 1x label
     substitutes the nominal width, i.e. returns the input unchanged."""
-    return cc_width.subst_cc_width(text, cc_w(label))
+    w = cc_w(label)
+    try:
+        return cc_width.subst_cc_width(text, w)
+    except CcSubstitutionError as exc:
+        # Keep E3's original diagnostics for a missing or repeated prefix.
+        # Only the shared guard decides whether the deck may be written.
+        n = text.count(XCc_TOKEN)
+        if n == 0:
+            raise CcSubstitutionError(
+                f"Cc width substitution to {w} did not find the expected XCc line "
+                f"prefix ({XCc_TOKEN!r}); the deck text has drifted and an "
+                "override applied to it would not reach the deck") from exc
+        if n > 1:
+            raise CcSubstitutionError(
+                f"expected exactly one XCc compensation-cap line, found {n}") from exc
+        raise
 
 
 def point_id(label):
@@ -872,13 +893,13 @@ def cmd_subst(a):
     """Write the Cc-substituted copy of netlist IN to OUT (exit 4 = the
     substitution did not reach the deck -- the FATAL, not a no-op)."""
     try:
-        with open(a.infile, encoding="utf-8") as fh:
+        with open(a.infile, encoding="utf-8", newline="") as fh:
             text = fh.read()
         out = subst_cc_width(text, a.label)
     except CcSubstitutionError as e:
         print(f"ccprobe: subst: FATAL -- {e}", file=sys.stderr)
         return 4
-    with open(a.outfile, "w", encoding="utf-8") as fh:
+    with open(a.outfile, "w", encoding="utf-8", newline="") as fh:
         fh.write(out)
     return 0
 

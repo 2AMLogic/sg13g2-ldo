@@ -35,7 +35,6 @@ COMMITTED = os.path.join(HERE, "..", "..", "design", "sg13cmos5l", "netlist",
                          "ldo_core_cmos5l.spice")
 RUN_SWEEP = os.path.join(HERE, "..", "ldo-cmos5l-pvt-sweep", "run_sweep.sh")
 OFF_NOMINAL = "85e-6"  # run_sweep.sh's and ccprobe.py's 0.5x
-FOUND_ZERO = ("missing", "drifted_length", "renamed_node")
 
 
 def _committed_text():
@@ -63,17 +62,21 @@ def _campaign_widths():
 
 
 def _variants(text):
-    """The negative-control decks: the XCc line missing, duplicated (identically
-    and at another width), at a drifted width, at a drifted length, and with a
-    renamed node."""
+    """Mutate the committed deck's XCc instance count, nodes or effective geometry."""
     line = _xcc_line(text)
     head, _, tail = cw.xcc_widths(text)[0]
     return {
         "missing": text.replace(line + "\n", "", 1),
         "duplicate": text + line + "\n",
+        "indented_duplicate": text.replace(line, line + "\n  " + line, 1),
+        "malformed_duplicate": text.replace(line, line + "\n\txCC OTHER MZ wrong_model", 1),
         "second_at_another_width": text + f"{head}w={OFF_NOMINAL}{tail}\n",
         "drifted_width": text.replace(line, f"{head}w=160e-6{tail}", 1),
         "drifted_length": text.replace(line, line.replace(f" l={cw.CC_L}", " l=30e-7", 1), 1),
+        "length_expression": text.replace(line, line.replace(cw.CC_L, cw.CC_L + "*2"), 1),
+        "repeated_width": text.replace(line, line + " w=160e-6", 1),
+        "repeated_length": text.replace(line, line + " L = 60e-6", 1),
+        "continued_width": text.replace(line, line + "\n* options\n+ W=160e-6", 1),
         "renamed_node": text.replace(line, line.replace("XCc OUT MZ", "XCc VOUT MZ", 1), 1),
     }
 
@@ -165,17 +168,22 @@ class NegativeControls(unittest.TestCase):
                     self.assertIn(f"Cc width -> {w}:", str(cm.exception))
 
     def test_refusal_names_what_was_found(self):
-        for name, bad in self.variants.items():
-            if name == "drifted_width":
-                continue  # the width check, below
-            n = 0 if name in FOUND_ZERO else 2
+        for name, n in (("missing", 0), ("drifted_length", 0), ("renamed_node", 0),
+                        ("duplicate", 2), ("second_at_another_width", 2)):
             with self.subTest(variant=name), self.assertRaisesRegex(
                     cw.CcSubstitutionError,
                     f"expected exactly one XCc OUT MZ cap_cmomi line at l={cw.CC_L}, found {n}"):
-                cw.subst_cc_width(bad, OFF_NOMINAL)
+                cw.subst_cc_width(self.variants[name], OFF_NOMINAL)
         with self.assertRaisesRegex(
                 cw.CcSubstitutionError, "the XCc line's w= is 160e-6, not the committed 170e-6"):
             cw.subst_cc_width(self.variants["drifted_width"], cw.CC_NOMINAL_W)
+
+    def test_comments_and_other_instance_names_do_not_change_geometry(self):
+        line = _xcc_line(self.text)
+        annotated = line + " $ w=160e-6\n+ dtemp=0 ; l=60e-6"
+        text = self.text.replace(line, "* " + line + "\n" + annotated + "\nXCc2 other pins model")
+        self.assertEqual(cw.subst_cc_width(text, OFF_NOMINAL), text.replace(
+            annotated, annotated.replace("w=170e-6", "w=85e-6")))
 
     def test_width_must_be_one_token(self):
         for w in ("", "85e-6 ", "85 e-6"):
@@ -194,13 +202,23 @@ class Cli(unittest.TestCase):
                 src = os.path.join(tmp, f"{name}.spice")
                 with open(src, "w", encoding="utf-8", newline="") as fh:
                     fh.write(bad)
-                for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
-                    with self.subTest(variant=name, w=w):
-                        out = os.path.join(tmp, "out.spice")
-                        result = self._cli("subst", src, out, "--w", w)
-                        self.assertEqual(result.returncode, 4, result.stderr)
-                        self.assertIn("cc_width: subst: FATAL -- Cc width -> ", result.stderr)
-                        self.assertFalse(os.path.exists(out))
+                for label, e4_label in (("1x", "1x"), ("0.5x", "0.65x")):
+                    w = ccprobe.cc_w(label)
+                    e4_w = e4_divider_cc.CC_LEVELS[e4_label]
+                    out = os.path.join(tmp, f"{name}-{label}.out")
+                    commands = (
+                        ([CLI, "subst", src, out, "--w", w], "cc_width: subst: FATAL -- Cc width ->"),
+                        ([ccprobe.__file__, "subst", src, out, label], "ccprobe: subst: FATAL --"),
+                        ([e4_divider_cc.__file__, "design-copy", src, out, "--w", e4_w,
+                          "--l", e4_divider_cc.RDIV_NOMINAL_L], "e4_divider_cc: OVERRIDE REFUSED:"),
+                    )
+                    for command, message in commands:
+                        with self.subTest(variant=name, w=w, cli=command[0]):
+                            result = subprocess.run([sys.executable, *command], capture_output=True,
+                                                    text=True, check=False)
+                            self.assertEqual(result.returncode, 4, result.stderr)
+                            self.assertIn(message, result.stderr)
+                            self.assertFalse(os.path.exists(out))
 
     def test_1x_copy_is_the_committed_bytes_and_the_source_is_untouched(self):
         with open(COMMITTED, "rb") as fh:
