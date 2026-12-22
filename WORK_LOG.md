@@ -9,6 +9,17 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #491**: fix: reject hidden ngspice continuations at the XCc card
+- **PR #483**: refactor: share the XCc width substitution guard across PVT, E3, E4
+- **PR #485**: refactor: consolidate the Cout-ESR wiring rule into esr_deck
+- **PR #486**: chore(loom): resync installed Loom to v0.20.165
+- **PR #480**: chore(loom): resync installed Loom to v0.20.164
+- **Issue #488** (closed): XCc width guard accepts a width continued from a comment line ending in two backslashes
+- **Issue #482** (closed): sim: share the XCc width substitution guard across PVT, E3 and E4
+- **Issue #484** (closed): sim: share Cout ESR wiring across PVT, loop-gain and startup decks
+
 ### 2026-12-21
 
 - **PR #478**: docs: refresh the roadmap to 2026-12-21
