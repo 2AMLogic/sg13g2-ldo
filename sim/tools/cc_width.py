@@ -20,7 +20,8 @@ table, exception type, message prefix and exit code.
 The contract, pinned to the committed design:
   * the deck carries exactly one active instance named XCc, with the
     committed nodes, model and literal length, no second w= or l=, and no
-    backslash continuation;
+    backslash continuation (a backslash inside an inline comment, with text
+    after it on the line, is not one);
   * that line's width is the committed CC_NOMINAL_W, checked unconditionally
     so a drifted baseline cannot pass as a no-op at 1x;
   * only the w= token is rewritten: l=30e-6, the MoM-cap options and every
@@ -77,14 +78,30 @@ def xcc_instance_count(text):
     return sum(1 for line in text.splitlines() if CC_INSTANCE_RE.match(line))
 
 
+def _active(part):
+    """The text of one physical line ahead of its inline comment."""
+    return re.split(r";|//|\$", part, maxsplit=1)[0]
+
+
+def _backslash_joins(line):
+    """Whether a backslash on this physical line of the card can change what
+    ngspice reads. It looks for its `\\\\` join at the end of the line before
+    it strips inline comments, so a backslash that ends the line is refused
+    even inside a comment; one with text after it is refused in the active
+    text and is otherwise discarded with the comment (#487)."""
+    line = line.rstrip()
+    return line.endswith("\\") or "\\" in _active(line)
+
+
 def _backslash_continued(lines, index):
-    """Whether a backslash touches the card starting at lines[index]: on the
-    line before it, on the card itself or on one of its '+' lines. ngspice
+    """Whether a backslash can continue the card starting at lines[index]: at
+    the end of the line before it, or on the card itself or one of its '+'
+    lines anywhere but inside an inline comment with text after it. ngspice
     can join the next physical line across a trailing backslash, which would
     hide an assignment from _extra_geometry, so the syntax is refused."""
     if index and lines[index - 1].rstrip().endswith("\\"):
         return True
-    if "\\" in lines[index]:
+    if _backslash_joins(lines[index]):
         return True
     for line in lines[index + 1:]:
         line = line.strip()
@@ -92,7 +109,7 @@ def _backslash_continued(lines, index):
             continue
         if not line.startswith("+"):
             break
-        if "\\" in line:
+        if _backslash_joins(line):
             return True
     return False
 
@@ -107,7 +124,7 @@ def _extra_geometry(options, following_lines):
         if not line.startswith("+"):
             break
         parts.append(line[1:])
-    active = " ".join(re.split(r";|//|\$", part, maxsplit=1)[0] for part in parts)
+    active = " ".join(_active(part) for part in parts)
     return re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE) is not None
 
 

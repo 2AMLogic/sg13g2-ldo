@@ -14,7 +14,11 @@ only: no PDK, no simulator.
     routine's text;
   * the guard fails closed at 1x as well as off-nominal on a missing,
     duplicated or drifted XCc line, and the CLI turns each refusal into exit
-    4 with nothing written.
+    4 with nothing written;
+  * a backslash inside an inline comment, with text after it on the line,
+    is not a continuation (#487): the annotated card is substituted like the
+    committed one, while a backslash that ends the line or sits in the
+    card's active text is still refused.
 """
 import os
 import re
@@ -79,6 +83,17 @@ def _variants(text):
         "continued_width": text.replace(line, line + "\n* options\n+ W=160e-6", 1),
         "backslash_width": text.replace(line, line + " \\\\\nw=160e-6", 1),
         "backslash_length": text.replace(line, line + " \\\\\nl=60e-6", 1),
+        # ngspice looks for its `\\` join at the end of the physical line before
+        # it strips end-of-line comments (and after it drops a CR and trailing
+        # blanks), so a comment that ends in one still continues the card.
+        "comment_backslash_width": text.replace(line, line + " ; note \\\\\nw=160e-6", 1),
+        "comment_backslash_length": text.replace(line, line + " ; note \\\\ \t\r\nl=60e-6", 1),
+        "comment_backslash_on_a_plus_line": text.replace(
+            line, line + "\n+ dtemp=0 ; note \\\\\nw=160e-6", 1),
+        # Short of that join, #487 admits a backslash only inside the comment
+        # and only with text after it on the line.
+        "comment_ends_in_one_backslash": text.replace(line, line + " ; note \\", 1),
+        "active_backslash": text.replace(line, line + " a\\b ; note", 1),
         "renamed_node": text.replace(line, line.replace("XCc OUT MZ", "XCc VOUT MZ", 1), 1),
     }
 
@@ -180,6 +195,15 @@ class NegativeControls(unittest.TestCase):
                 cw.CcSubstitutionError, "the XCc line's w= is 160e-6, not the committed 170e-6"):
             cw.subst_cc_width(self.variants["drifted_width"], cw.CC_NOMINAL_W)
 
+    def test_backslash_refusals_name_the_continuation(self):
+        for name in ("backslash_width", "backslash_length", "comment_backslash_width",
+                     "comment_backslash_length", "comment_backslash_on_a_plus_line",
+                     "comment_ends_in_one_backslash", "active_backslash"):
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(variant=name, w=w), self.assertRaisesRegex(
+                        cw.CcSubstitutionError, "the XCc line uses a backslash continuation"):
+                    cw.subst_cc_width(self.variants[name], w)
+
     def test_comments_and_other_instance_names_do_not_change_geometry(self):
         line = _xcc_line(self.text)
         annotated = line + " $ w=160e-6\n+ dtemp=0 ; l=60e-6"
@@ -191,6 +215,64 @@ class NegativeControls(unittest.TestCase):
         for w in ("", "85e-6 ", "85 e-6"):
             with self.subTest(w=w), self.assertRaises(cw.CcSubstitutionError):
                 cw.subst_cc_width(self.text, w)
+
+
+class InlineCommentBackslash(unittest.TestCase):
+    """#487: a backslash inside an inline comment, with text after it on the
+    same line, joins no line -- ngspice strips it with the comment. The card
+    is substituted like the committed one, comment bytes included."""
+
+    NOTES = {
+        "semicolon": " ; routing A\\B note",
+        "dollar": " $ routing A\\B note",
+        "slashes": " // routing A\\B note",
+        "plus_line": "\n+ dtemp=0 ; routing A\\B note",
+        "assignment_in_comment": " ; was w=160e-6 \\ l=60e-6",
+    }
+
+    def setUp(self):
+        self.text = _committed_text()
+        self.line = _xcc_line(self.text)
+
+    def _annotated(self, note):
+        return self.text.replace(self.line, self.line + note, 1)
+
+    def _want(self, annotated, w):
+        """`annotated` with only the XCc w= token moved to `w`."""
+        return annotated.replace(
+            self.line, self.line.replace(f"w={cw.CC_NOMINAL_W}", f"w={w}", 1), 1)
+
+    def test_cli_writes_the_annotated_card_with_only_the_width_changed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, note in self.NOTES.items():
+                annotated = self._annotated(note)
+                src = os.path.join(tmp, f"{name}.spice")
+                with open(src, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(annotated)
+                for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                    with self.subTest(note=name, w=w):
+                        out = os.path.join(tmp, f"{name}-{w}.spice")
+                        result = subprocess.run([sys.executable, CLI, "subst", src, out, "--w", w],
+                                                capture_output=True, text=True, check=False)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        with open(out, "rb") as fh:
+                            got = fh.read()
+                        self.assertEqual(got, self._want(annotated, w).encode("utf-8"))
+                        # at 1x every byte is the input's
+                        self.assertEqual(got == annotated.encode("utf-8"), w == cw.CC_NOMINAL_W)
+
+    def test_e3_and_e4_adapters_accept_the_annotated_card(self):
+        annotated = self._annotated(self.NOTES["semicolon"])
+        for label in ccprobe.CC_LABELS:
+            with self.subTest(caller="ccprobe", label=label):
+                self.assertEqual(ccprobe.subst_cc_width(annotated, label),
+                                 self._want(annotated, ccprobe.CC_WIDTHS[label]))
+        for w in e4_divider_cc.CC_LEVELS.values():
+            with self.subTest(caller="e4_divider_cc", w=w):
+                out = e4_divider_cc.subst_cc(annotated, w)
+                self.assertEqual(out, self._want(annotated, w))
+                # E4 reads the staged card back before it patches a deck
+                self.assertTrue(cw.has_xcc_geometry(out, w))
 
 
 class Cli(unittest.TestCase):
