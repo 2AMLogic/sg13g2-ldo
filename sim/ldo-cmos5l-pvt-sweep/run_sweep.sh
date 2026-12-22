@@ -532,18 +532,6 @@ total=0
 passed=0
 failed_points=()
 
-# ESR as a series element with Cout. Prints "<cout-bottom-node> <esr-line>".
-# ESR of exactly 0 wires Cout to ground and emits a comment instead of a
-# zero-valued resistor, which ngspice versions treat differently.
-esr_netlist_parts() {
-  local esr="$1"
-  if [[ "${esr}" == "0" ]]; then
-    echo "0 * ESR=0: Cout wired directly to ground, no series resistor"
-  else
-    echo "COUT_ESR Resr COUT_ESR 0 ${esr}"
-  fi
-}
-
 gen_netlist() {
   local bench="$1" point_id="$2" mos_section="$3" res_section="$4" cap_section="$5" temp="$6" design_netlist="$7" cc_w_desc="$8"
   # Optional operating point (issue #64); defaults are the legacy 1mA / 1uF /
@@ -551,26 +539,32 @@ gen_netlist() {
   # $9 load [A], $10 effective Cout [F], $11 ESR [ohm], all in ngspice number
   # syntax. Validation/canonicalisation lives in dynamic_doe.py.
   local load_a="${9:-0.001}" cout_f="${10:-1u}" esr_ohm="${11:-0}"
-  local cout_bottom esr_line
-  read -r cout_bottom esr_line < <(esr_netlist_parts "${esr_ohm}")
   local template="${EXPERIMENT_DIR}/testbench/tb_${bench}_cmos5l.spice.tmpl"
   local netlist="${SNAPSHOTS_OUT}/${point_id}.spice"
   # One renderer for every deck (#236): sim/tools/render_deck.py, the same
   # module --check-env and the other campaign drivers call. It fails loudly
   # on any unsubstituted @@TOKEN@@, where the old sed chain here could emit
   # a literal placeholder.
+  # The Cout-ESR wiring (@@COUT_BOTTOM@@ / @@ESR_LINE@@) is
+  # sim/tools/esr_deck.py's esr_netlist_parts (issue #484), the rule
+  # loopgain2.py's op command and startup_campaign.py call as well: ESR of
+  # exactly 0 wires Cout to ground and emits this comment instead of a
+  # zero-valued resistor, which ngspice versions treat differently; any other
+  # ESR is a series Resr from the private COUT_ESR node to ground. esr_deck.py
+  # calls the renderer in its own process, so no extra process runs per deck.
   local -a tokens=(
     "PDK_ROOT=${PDK_ROOT}" "PDK=${PDK}" "OSDI_DIR=${OSDI_DIR}"
     "MOS_SECTION=${mos_section}" "RES_SECTION=${res_section}" "CAP_SECTION=${cap_section}"
     "TEMP=${temp}" "LG_AC_MAX=${LG_AC_MAX}" "CC_W=${cc_w_desc}"
     "DESIGN_NETLIST=${design_netlist}" "LOAD_A=${load_a}" "COUT_F=${cout_f}"
-    "COUT_BOTTOM=${cout_bottom}" "ESR_LINE=${esr_line}"
   )
   case "${bench}" in
     dcsweep)       tokens+=("DC_CSV=${CORNERS_OUT}/${point_id}_dc.csv") ;;
     loopgain|psrr) tokens+=("AC_CSV=${CORNERS_OUT}/${point_id}_ac.csv") ;;
   esac
-  python3 "${SIM_DIR}/tools/render_deck.py" "${template}" "${netlist}" "${tokens[@]}"
+  python3 "${SIM_DIR}/tools/esr_deck.py" "${template}" "${netlist}" "${tokens[@]}" \
+    --esr-ohm="${esr_ohm}" \
+    --esr-zero-comment="* ESR=0: Cout wired directly to ground, no series resistor"
   echo "${netlist}"
 }
 

@@ -45,6 +45,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import batch_backend as bb  # noqa: E402
+import esr_deck  # noqa: E402
 import render_deck  # noqa: E402
 import startup_eval as se  # noqa: E402
 from file_hash import sha256_file  # noqa: E402 -- the one sha256-file helper (#362)
@@ -64,6 +65,9 @@ NOMINAL = dict(mos="tt", temp=27, res="typ", vin=3.30, load_ma="1", cout_nf=1000
 EXT_LOAD_MA = ("0", "50")
 EXT_COUT_NF = (330, 4700)
 EXT_ESR_MOHM = (0, 500)
+# The deck's own ESR = 0 comment. The wiring is esr_deck.esr_netlist_parts
+# (issue #484), shared with the PVT sweep and the loop-gain driver.
+ZERO_ESR_COMMENT = "* ESR = 0: Cout wired straight to ground"
 
 
 class CampaignError(Exception):
@@ -114,10 +118,8 @@ def halfstep_points(binding):
 def render_body(p, design_rel, preamble_rel):
     r = load_resistor(p["load_ma"])
     rload = f"Rload VOUT 0 {r}" if r else "* Rload omitted: load = 0 (output open)"
-    if p["esr_mohm"] == 0:
-        bottom, esr_line = "0", "* ESR = 0: Cout wired straight to ground"
-    else:
-        bottom, esr_line = "COUT_ESR", f"Resr COUT_ESR 0 {p['esr_mohm']}e-3"
+    esr_ohm = "0" if p["esr_mohm"] == 0 else f"{p['esr_mohm']}e-3"
+    bottom, esr_line = esr_deck.esr_netlist_parts(esr_ohm, ZERO_ESR_COMMENT)
     vin = f"{p['vin']:.2f}"
     # One renderer for every deck (#236): sim/tools/render_deck.py, the same
     # module the .sh drivers call. Its universal leftover-@@ guard replaces
