@@ -20,7 +20,9 @@ table, exception type, message prefix and exit code.
 The contract, pinned to the committed design:
   * the deck carries exactly one active instance named XCc, with the
     committed nodes, model and literal length, no second w= or l=, and no
-    backslash continuation;
+    backslash continuation (a backslash inside an inline comment, with text
+    after it on the line, is not one). An inline comment is what ngspice
+    strips from the line: a delimiter inside a quoted value starts none;
   * that line's width is the committed CC_NOMINAL_W, checked unconditionally
     so a drifted baseline cannot pass as a no-op at 1x;
   * only the w= token is rewritten: l=30e-6, the MoM-cap options and every
@@ -41,6 +43,7 @@ Shell API (run_sweep.sh's subst_cc_width):
 import argparse
 import re
 import sys
+from itertools import cycle
 
 # ---- the contract, pinned to design/sg13cmos5l/netlist/ldo_core_cmos5l.spice
 # Cc at the committed compensation (DR-0005: w=170um l=30um cap_cmomi; #20 drew
@@ -60,6 +63,11 @@ CC_LINE_RE = re.compile(
     r"([ \t]*" + re.escape(CC_LINE_PREFIX) + r")w=(\S+)( l=" + re.escape(CC_L) + r"(?=\s|$).*)")
 
 
+# Assignment, excluding comparison operators, followed by any blanks before its value.
+_OPTION_VALUE = re.compile(r"(?<![=!<>])=(?!=)\s*")
+_GEOMETRY_ASSIGNMENT = re.compile(r"[wl]\s*=", re.IGNORECASE)
+
+
 class CcSubstitutionError(RuntimeError):
     """An XCc width substitution was refused: the deck does not carry exactly
     one XCc line at the committed width, or the requested width is not one
@@ -75,6 +83,58 @@ def xcc_instance_count(text):
     """How many lines instantiate something named XCc, whatever follows the
     name -- so an instance CC_LINE_RE does not match is still counted."""
     return sum(1 for line in text.splitlines() if CC_INSTANCE_RE.match(line))
+
+
+def _comment_start(line):
+    """Where the inline comment of one physical line starts, or len(line).
+
+    A port of the scan in ngspice's inp_stripcomments_line
+    (src/frontend/inpcom.c, the same in ngspice 46 and 47) for a device card
+    in the default mode: outside .control and the PSPICE compatibility modes.
+    The guard reads the card as ngspice does, so nothing the simulator keeps
+    is taken for a comment."""
+    i, end = 0, len(line)
+    while i < end:
+        c = line[i]
+        i += 1
+        if c in "\"'":
+            # A quoted value is skipped whole, so a delimiter inside it starts
+            # no comment. It closes at the next quote of its own kind that no
+            # backslash precedes, and runs to the end of the line without one.
+            while i < end and (line[i] != c or line[i - 1] == "\\"):
+                i += 1
+            i += 1
+            continue
+        # ';' is looked for one character ahead, so the scan never tests the
+        # one that directly follows a closing quote: ngspice keeps that ';'
+        # and the text after it.
+        if i < end and line[i] == ";":
+            return i
+        if c == "$":
+            # '$' counts after a space, tab or comma. In an option name such
+            # as p$test it leaves the rest of the card active.
+            if i >= 2 and line[i - 2] in " \t,":
+                return i - 1
+        elif c == "/" and i < end and line[i] == "/":
+            return i - 1
+    return end
+
+
+def _active(line):
+    """The text of one physical line that ngspice keeps: all of it up to the
+    inline comment. Quoted values stay in it, under the geometry and
+    backslash checks."""
+    return line[:_comment_start(line)]
+
+
+def _backslash_joins(line):
+    """Whether a backslash on this physical line of the card can change what
+    ngspice reads. It looks for its `\\\\` join at the end of the line before
+    it strips inline comments, so a backslash that ends the line is refused
+    even inside a comment; one with text after it is refused in the active
+    text and is otherwise discarded with the comment (#487)."""
+    line = line.rstrip()
+    return line.endswith("\\") or "\\" in _active(line)
 
 
 def _joined_from_previous(lines, index):
@@ -93,41 +153,47 @@ def _joined_from_previous(lines, index):
     return False
 
 
-def _comment_start(line):
-    """Where the end-of-line comment starts on one physical line of a card,
-    or len(line): ngspice's rule (inp_stripcomments_line, the same source in
-    ngspice 46 and 47), not a search for the first comment character. A
-    quoted string is skipped whole, to the end of the line when it is never
-    closed. Outside one, ';' starts a comment unless it is the first
-    character or directly follows a closing quote, '$' only after a blank or
-    a comma, and '//' always."""
-    start = len(line) - len(line.lstrip(" \t"))  # ngspice drops leading blanks
-    i = start
-    while i < len(line):
-        c = line[i]
-        i += 1
-        if c in "'\"":
-            while i < len(line) and (line[i] != c or line[i - 1] == "\\"):
-                i += 1
-            i += 1
-        elif line[i:i + 1] == ";":
-            return i
-        elif c == "$":
-            if i - 2 >= start and line[i - 2] in " ,\t":
-                return i - 1
-        elif c == "/" and line[i:i + 1] == "/":
-            return i - 1
-    return len(line)
+def _repeats_geometry(options):
+    # Keep the guard's explicit separators and its check after a closing
+    # quote or brace. A literal tag="}w=..." has no such boundary.
+    separated = re.sub(r"""'[^']*'|"[^"]*"|}""", r"\g<0> ", options)
+    if re.search(r"(?:^|[\s,])[wl]\s*=", separated, re.IGNORECASE):
+        return True
+
+    # ngspice's inp_change_quotes turns single quotes into alternating braces.
+    # inp_get_params consumes an ordinary value up to whitespace, even if it
+    # starts with a double quote. Thus the next word in a quoted annotation
+    # can itself assign an expression, with another parameter at its end.
+    braces = cycle("{}")
+    options = re.sub("'", lambda _: next(braces), options)
+    cursor = 0
+    while assignment := _OPTION_VALUE.search(options, cursor):
+        cursor = assignment.end()
+        if not options.startswith("{", cursor):
+            while cursor < len(options) and not options[cursor].isspace():
+                cursor += 1
+            continue
+        depth = 1
+        cursor += 1
+        while cursor < len(options) and depth:
+            char = options[cursor]
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+            cursor += 1
+        if _GEOMETRY_ASSIGNMENT.match(options, cursor):
+            return True
+    return False
 
 
-def _check_card_options(lines, index, match, w):
+def _check_card_options(lines, index, options, w):
     """Check backslash joins and repeated geometry on the same logical XCc card."""
     backslash_error = f"Cc width -> {w}: the XCc line uses a backslash continuation"
-    if _joined_from_previous(lines, index) or "\\" in lines[index]:
+    if _joined_from_previous(lines, index) or _backslash_joins(lines[index]):
         raise CcSubstitutionError(backslash_error)
 
-    card = match.string
-    parts = [card[match.start(3) + len(f" l={CC_L}"):_comment_start(card)]]
+    parts = [options]
     pending_join = False
     for line in lines[index + 1:]:
         line = line.strip()
@@ -141,20 +207,15 @@ def _check_card_options(lines, index, match, w):
         elif line.startswith(("*", "$")):
             continue
         elif line.startswith("+"):
-            if "\\" in line:
+            if _backslash_joins(line):
                 raise CcSubstitutionError(backslash_error)
-            parts.append(line[1:_comment_start(line)])
+            parts.append(_active(line)[1:])
         elif not line.startswith(("//", "#")) and line != r"\\":
             # A standalone ';' starts a separate card for continuation purposes.
             break
         pending_join = line.endswith("\\\\")
 
-    active = " ".join(parts)
-    # A geometry assignment can start immediately after a quoted or braced
-    # value. Mark those boundaries for the check, consuming quotes in pairs
-    # so an opening quote or a brace inside a string adds no boundary.
-    active = re.sub(r"""'[^']*'|"[^"]*"|}""", r"\g<0> ", active)
-    if re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE):
+    if _repeats_geometry(" ".join(parts)):
         raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
 
 
@@ -165,10 +226,14 @@ def _checked_xcc_card(lines, w):
     if len(instances) != 1:
         raise CcSubstitutionError(f"{expected}, found {len(instances)}")
     index = instances[0]
-    match = CC_LINE_RE.fullmatch(lines[index].rstrip("\r\n"))
+    card = lines[index].rstrip("\r\n")
+    match = CC_LINE_RE.fullmatch(card)
     if match is None:
         raise CcSubstitutionError(f"{expected}, found 0")
-    _check_card_options(lines, index, match, w)
+    # The comment is found on the whole line, as ngspice finds it, and the
+    # tokens CC_LINE_RE already matched are then dropped from the front.
+    options = _active(card)[match.start(3) + len(f" l={CC_L}"):]
+    _check_card_options(lines, index, options, w)
     return index, match
 
 

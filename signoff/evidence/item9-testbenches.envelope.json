@@ -962,7 +962,7 @@
         "role": "testbench",
         "path": "sim/tools/cc_width.py",
         "passed": true,
-        "content_hash": "sha256:69cd7f0ea0b07db4879326745a82fc36d12cd1f659fedb844e815f4bac29f089"
+        "content_hash": "sha256:f7442d4aaadd50580a1c0c43d46f5df1128832541f7f165c32f2c8b5affd5d0f"
       },
       {
         "check": "present",
@@ -997,7 +997,7 @@
         "role": "testbench",
         "path": "sim/tools/test_cc_width.py",
         "passed": true,
-        "content_hash": "sha256:323d1e038cb6f911ae4d838513a9d663610d7ad0ab458383f037c00ac0f316d0"
+        "content_hash": "sha256:5b18f6dabb99ef9057fa39d2a962f6236ca334139f2fb21921c2f14f5eafecad"
       },
       {
         "check": "present",

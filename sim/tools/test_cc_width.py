@@ -14,7 +14,14 @@ only: no PDK, no simulator.
     routine's text;
   * the guard fails closed at 1x as well as off-nominal on a missing,
     duplicated or drifted XCc line, and the CLI turns each refusal into exit
-    4 with nothing written.
+    4 with nothing written;
+  * a backslash inside an inline comment, with text after it on the line,
+    is not a continuation (#487): the annotated card is substituted like the
+    committed one, while a backslash that ends the line or sits in the
+    card's active text is still refused;
+  * the comment starts where ngspice starts it: after a closed quoted value
+    a delimiter starts one, inside a quoted value it does not, and neither
+    does a ';' or '$' directly after the closing quote.
 """
 import os
 import re
@@ -64,6 +71,15 @@ COMMENTED_AFTER_QUOTED_TEXT = (
 )
 
 
+def _quoted_annotations(geometry):
+    """An expression immediately followed by geometry inside a quoted option."""
+    return {
+        f"{placement}_{spelling}": f'{prefix}tag="see mm_ok={value}{geometry} here"'
+        for placement, prefix in (("inline", ""), ("continued", "mm_ok=1\n+ "))
+        for spelling, value in (("braced", "{1}"), ("quoted", "'1'"))
+    }
+
+
 def _committed_text():
     with open(COMMITTED, encoding="utf-8") as fh:
         return fh.read()
@@ -109,9 +125,44 @@ def _variants(text):
         "length_after_brace": text.replace(line, line.replace("mm_ok=1", "mm_ok={1}L=60e-6"), 1),
         **{name: text.replace(line, line.replace("mm_ok=1", option + geometry), 1)
            for name, (option, geometry) in LIVE_AFTER_COMMENT_CHARACTER.items()},
+        **{f"{name}_{geometry}": text.replace(line, line.replace("mm_ok=1", option), 1)
+           for geometry in ("w=160e-6", "l=60e-6")
+           for name, option in _quoted_annotations(geometry).items()},
+        "nested_braced_width": text.replace(line, line + ' tag="see t={1+{0}}w=160e-6 here"', 1),
         "continued_width": text.replace(line, line + "\n* options\n+ W=160e-6", 1),
         "backslash_width": text.replace(line, line + " \\\\\nw=160e-6", 1),
         "backslash_length": text.replace(line, line + " \\\\\nl=60e-6", 1),
+        # ngspice looks for its `\\` join at the end of the physical line before
+        # it strips end-of-line comments (and after it drops a CR and trailing
+        # blanks), so a comment that ends in one still continues the card.
+        "comment_backslash_width": text.replace(line, line + " ; note \\\\\nw=160e-6", 1),
+        "comment_backslash_length": text.replace(line, line + " ; note \\\\ \t\r\nl=60e-6", 1),
+        "comment_backslash_on_a_plus_line": text.replace(
+            line, line + "\n+ dtemp=0 ; note \\\\\nw=160e-6", 1),
+        # Short of that join, #487 admits a backslash only inside the comment
+        # and only with text after it on the line.
+        "comment_ends_in_one_backslash": text.replace(line, line + " ; note \\", 1),
+        "active_backslash": text.replace(line, line + " a\\b ; note", 1),
+        "embedded_dollar_width": text.replace(
+            line, line + r" p$test=1 w=160e-6 ; routing A\B note", 1),
+        "embedded_dollar_continued_width": text.replace(
+            line, line + "\n" + r"+ p$test=1 w=160e-6 ; routing A\B note", 1),
+        "embedded_dollar_active_backslash": text.replace(line, line + r" p$test\q=1", 1),
+        # ngspice skips a quoted value whole when it looks for a comment, so a
+        # delimiter inside one hides nothing: the text after the value is active.
+        "quoted_delimiter_length": text.replace(line, line + ' tag="a; b" l=60e-6', 1),
+        "quoted_delimiter_continued_width": text.replace(
+            line, line + "\n+ tag='a // b' w=160e-6", 1),
+        "quoted_dollar_width": text.replace(line, line + ' tag="a $ b" w=160e-6', 1),
+        "other_quote_inside_length": text.replace(line, line + " tag=\"it's ; \" l=60e-6", 1),
+        "unterminated_quote_width": text.replace(line, line + ' tag="a ; w=160e-6', 1),
+        # Directly after a closing quote, neither ';' nor '$' starts a comment.
+        "semicolon_after_a_closing_quote_width": text.replace(
+            line, line.replace("mm_ok=1", "mm_ok='1'", 1) + "; w=160e-6", 1),
+        "semicolon_after_a_closing_quote_continued_length": text.replace(
+            line, line.replace(" mm_ok=1", "", 1) + "\n+ mm_ok='1'; l=60e-6", 1),
+        "dollar_after_a_closing_quote_width": text.replace(
+            line, line.replace("mm_ok=1", "mm_ok='1'", 1) + "$ w=160e-6", 1),
         "standalone_comment_joins_width": text.replace(line, line + "\n// note \\\\\nw=160e-6", 1),
         "hash_comment_joins_length": text.replace(line, line + "\n  # note \\\\\nl=60e-6", 1),
         "comment_join_across_blank": text.replace(line, line + "\n// note \\\\\n\nw=160e-6", 1),
@@ -212,6 +263,8 @@ class NegativeControls(unittest.TestCase):
                     with self.assertRaises(cw.CcSubstitutionError) as cm:
                         cw.subst_cc_width(bad, w)
                     self.assertIn(f"Cc width -> {w}:", str(cm.exception))
+                    staged = bad.replace(cw.XCc_TOKEN, f"{cw.CC_LINE_PREFIX}w={w} l={cw.CC_L}", 1)
+                    self.assertFalse(cw.has_xcc_geometry(staged, w))
 
     def test_refusal_names_what_was_found(self):
         for name, n in (("missing", 0), ("drifted_length", 0), ("renamed_node", 0),
@@ -223,6 +276,15 @@ class NegativeControls(unittest.TestCase):
         with self.assertRaisesRegex(
                 cw.CcSubstitutionError, "the XCc line's w= is 160e-6, not the committed 170e-6"):
             cw.subst_cc_width(self.variants["drifted_width"], cw.CC_NOMINAL_W)
+
+    def test_backslash_refusals_name_the_continuation(self):
+        for name in ("backslash_width", "backslash_length", "comment_backslash_width",
+                     "comment_backslash_length", "comment_backslash_on_a_plus_line",
+                     "comment_ends_in_one_backslash", "active_backslash"):
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(variant=name, w=w), self.assertRaisesRegex(
+                        cw.CcSubstitutionError, "the XCc line uses a backslash continuation"):
+                    cw.subst_cc_width(self.variants[name], w)
 
     def test_comments_and_other_instance_names_do_not_change_geometry(self):
         line = _xcc_line(self.text)
@@ -272,6 +334,164 @@ class NegativeControls(unittest.TestCase):
                     self.assertTrue(cw.has_xcc_geometry(expected, w))
 
 
+class InlineCommentBackslash(unittest.TestCase):
+    """#487: a backslash inside an inline comment, with text after it on the
+    same line, joins no line -- ngspice strips it with the comment. The card
+    is substituted like the committed one, comment bytes included."""
+
+    NOTES = {
+        "semicolon": " ; routing A\\B note",
+        "dollar": " $ routing A\\B note",
+        "tab_dollar": "\t$ was l=60e-6 ; routing A\\B note",
+        "embedded_dollar_before_comment": r" p$test=1 ; routing A\B note",
+        "slashes": " // routing A\\B note",
+        "plus_line": "\n+ dtemp=0 ; routing A\\B note",
+        "assignment_in_comment": " ; was w=160e-6 \\ l=60e-6",
+    }
+
+    def setUp(self):
+        self.text = _committed_text()
+        self.line = _xcc_line(self.text)
+
+    def _annotated(self, note):
+        return self.text.replace(self.line, self.line + note, 1)
+
+    def _want(self, annotated, w):
+        """`annotated` with only the XCc w= token moved to `w`."""
+        return annotated.replace(
+            self.line, self.line.replace(f"w={cw.CC_NOMINAL_W}", f"w={w}", 1), 1)
+
+    def test_cli_writes_the_annotated_card_with_only_the_width_changed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, note in self.NOTES.items():
+                annotated = self._annotated(note)
+                src = os.path.join(tmp, f"{name}.spice")
+                with open(src, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(annotated)
+                for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                    with self.subTest(note=name, w=w):
+                        out = os.path.join(tmp, f"{name}-{w}.spice")
+                        result = subprocess.run([sys.executable, CLI, "subst", src, out, "--w", w],
+                                                capture_output=True, text=True, check=False)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        with open(out, "rb") as fh:
+                            got = fh.read()
+                        self.assertEqual(got, self._want(annotated, w).encode("utf-8"))
+                        # at 1x every byte is the input's
+                        self.assertEqual(got == annotated.encode("utf-8"), w == cw.CC_NOMINAL_W)
+
+    def test_e3_and_e4_adapters_accept_the_annotated_card(self):
+        annotated = self._annotated(self.NOTES["semicolon"])
+        for label in ccprobe.CC_LABELS:
+            with self.subTest(caller="ccprobe", label=label):
+                self.assertEqual(ccprobe.subst_cc_width(annotated, label),
+                                 self._want(annotated, ccprobe.CC_WIDTHS[label]))
+        for w in e4_divider_cc.CC_LEVELS.values():
+            with self.subTest(caller="e4_divider_cc", w=w):
+                out = e4_divider_cc.subst_cc(annotated, w)
+                self.assertEqual(out, self._want(annotated, w))
+                # E4 reads the staged card back before it patches a deck
+                self.assertTrue(cw.has_xcc_geometry(out, w))
+
+
+class QuotedValueBeforeComment(unittest.TestCase):
+    """A comment delimiter after a closed quoted value starts a comment, as it
+    does in ngspice, so a width, a length or a backslash mentioned in that
+    comment changes nothing. The card is substituted like the committed one."""
+
+    # name -> (committed text to replace on the XCc line, its replacement,
+    #          text appended to the line)
+    CARDS = {
+        "card": ("mmin=1", "mmin='1'", " ; previous w=160e-6"),
+        "plus_line": (" mm_ok=1", "", "\n+ mm_ok='1' ; previous l=60e-6"),
+        "backslash_note": ("mmin=1", "mmin='1'", " ; routing A\\B note"),
+        "plus_line_backslash_note": (" mm_ok=1", "", "\n+ mm_ok='1' ; routing A\\B note"),
+        "double_quote_then_dollar": (
+            "mm_ok=1", 'mm_ok=1 tag="a b"', " $ previous w=160e-6 A\\B"),
+        "slashes_at_the_closing_quote": ("mm_ok=1", "mm_ok='1'", "// previous l=60e-6"),
+        "delimiter_inside_then_comment": (
+            "mm_ok=1", 'mm_ok=1 tag="a; b"', " ; previous w=160e-6"),
+    }
+
+    def setUp(self):
+        self.text = _committed_text()
+        self.line = _xcc_line(self.text)
+
+    def _deck(self, name, w):
+        """The committed deck with the named card in place of the XCc line,
+        its w= token at `w`."""
+        old, new, note = self.CARDS[name]
+        self.assertIn(old, self.line)
+        card = self.line.replace(old, new, 1) + note
+        return self.text.replace(
+            self.line, card.replace(f"w={cw.CC_NOMINAL_W}", f"w={w}", 1), 1)
+
+    def test_cli_writes_the_quoted_card_with_only_the_width_changed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in self.CARDS:
+                annotated = self._deck(name, cw.CC_NOMINAL_W)
+                src = os.path.join(tmp, f"{name}.spice")
+                with open(src, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(annotated)
+                for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                    with self.subTest(card=name, w=w):
+                        out = os.path.join(tmp, f"{name}-{w}.spice")
+                        result = subprocess.run([sys.executable, CLI, "subst", src, out, "--w", w],
+                                                capture_output=True, text=True, check=False)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        with open(out, "rb") as fh:
+                            got = fh.read()
+                        self.assertEqual(got, self._deck(name, w).encode("utf-8"))
+                        # at 1x every byte is the input's
+                        self.assertEqual(got == annotated.encode("utf-8"), w == cw.CC_NOMINAL_W)
+
+    def test_staged_quoted_card_reads_back_at_the_requested_width(self):
+        """E4 reads the staged card back before it patches a deck."""
+        for name in self.CARDS:
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(card=name, w=w):
+                    out = cw.subst_cc_width(self._deck(name, cw.CC_NOMINAL_W), w)
+                    self.assertEqual(out, self._deck(name, w))
+                    self.assertTrue(cw.has_xcc_geometry(out, w))
+
+
+class CommentBoundary(unittest.TestCase):
+    """The text of one physical line the guard keeps under its checks is the
+    text ngspice keeps: inp_stripcomments_line's scan in the default mode."""
+
+    def test_active_text_ends_where_ngspice_starts_the_comment(self):
+        for line, active in (
+                ("XCc a b c m=1 ; note", "XCc a b c m=1 "),
+                ("XCc a b c m=1 $ note", "XCc a b c m=1 "),
+                ("XCc a b c m=1,$ note", "XCc a b c m=1,"),
+                ("XCc a b c m=1\t$ note", "XCc a b c m=1\t"),
+                ("XCc a b c m=1 // note", "XCc a b c m=1 "),
+                ("XCc a b c p$t=1 ; note", "XCc a b c p$t=1 "),
+                ("XCc a b c p$t=1", "XCc a b c p$t=1"),
+                # a closed quoted value, then each delimiter
+                ("XCc a b c m='1' ; note", "XCc a b c m='1' "),
+                ('XCc a b c m="1" $ note', 'XCc a b c m="1" '),
+                ("XCc a b c m='1'// note", "XCc a b c m='1'"),
+                # a delimiter inside a quoted value starts no comment
+                ('XCc a b c t="a; b" x=1', 'XCc a b c t="a; b" x=1'),
+                ("XCc a b c t='a $ b // c' x=1 ; note", "XCc a b c t='a $ b // c' x=1 "),
+                # the other kind of quote does not close the value
+                ("XCc a b c t=\"it's ; \" x=1", "XCc a b c t=\"it's ; \" x=1"),
+                # nor does a quote that a backslash precedes
+                ('XCc a b c t="a\\" ; b" x=1', 'XCc a b c t="a\\" ; b" x=1'),
+                # an unclosed value runs to the end of the line
+                ('XCc a b c t="a ; note', 'XCc a b c t="a ; note'),
+                # ';' and '$' directly after a closing quote start no comment
+                ("XCc a b c m='1'; x=1", "XCc a b c m='1'; x=1"),
+                ("XCc a b c m='1'$ x=1", "XCc a b c m='1'$ x=1"),
+                ("XCc a b c m='1';; note", "XCc a b c m='1';"),
+                ("+ m='1' ; note", "+ m='1' "),
+                ("+; note", "+"),
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(cw._active(line), active)
+
+
 class Cli(unittest.TestCase):
     def _cli(self, *args):
         return subprocess.run([sys.executable, CLI, *args],
@@ -308,7 +528,9 @@ class Cli(unittest.TestCase):
         text = _committed_text()
         line = _xcc_line(text)
         options = dict.fromkeys([option for option, _ in LIVE_AFTER_COMMENT_CHARACTER.values()]
-                                + list(COMMENTED_AFTER_QUOTED_TEXT))
+                                + list(COMMENTED_AFTER_QUOTED_TEXT)
+                                + list(_quoted_annotations("").values())
+                                + ['tag="see {1}w=160e-6 here"', 'tag="mm_ok={1}w=160e-6 here"'])
         with tempfile.TemporaryDirectory() as tmp:
             for n, option in enumerate(options):
                 card = text.replace(line, line.replace("mm_ok=1", option), 1)
