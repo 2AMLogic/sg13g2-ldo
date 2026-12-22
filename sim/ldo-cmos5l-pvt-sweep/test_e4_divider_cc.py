@@ -438,6 +438,37 @@ class VerifyDeck(unittest.TestCase):
                         self.assertEqual(status, 0)
                         self.assertNotEqual(_sha(deck), before)
 
+    def test_patch_deck_reads_the_included_xcc_card_to_the_newline(self):
+        """#495: ngspice ends a line at a newline only, so geometry behind a
+        form feed, a vertical tab or a carriage return is on the staged card.
+        The copy is read back without newline translation, which would turn
+        the carriage return into a line end. A CRLF copy still verifies."""
+        deck = os.path.join(self.d, "line_end.spice")
+        for w in e.CC_LEVELS.values():
+            copy, text = self._copy(w, L05)
+            card = next(line for line in text.split("\n") if line.startswith("XCc "))
+            quoted = card.replace("mm_ok=1", "mm_ok='1'", 1)
+            self.assertNotEqual(quoted, card)
+            for name, staged in (
+                    ("form_feed", text.replace(card, card + "\fw=160e-6")),
+                    ("vertical_tab", text.replace(card, card + "\vw=160e-6")),
+                    ("carriage_return", text.replace(card, quoted + "\rw=160e-6")),
+                    ("crlf", text.replace("\n", "\r\n"))):
+                with self.subTest(w=w, card=name):
+                    with open(copy, "w", encoding="utf-8", newline="") as fh:
+                        fh.write(staged)
+                    # The flattened divider would change on a successful patch.
+                    _render("loopgain", deck, copy, os.path.join(self.d, "x.csv"))
+                    before = _sha(deck)
+                    status = e.main(["patch-deck", deck, "--bench", "loopgain",
+                                     "--design", copy, "--w", w, "--l", L05])
+                    if name == "crlf":
+                        self.assertEqual(status, 0)
+                        self.assertNotEqual(_sha(deck), before)
+                    else:
+                        self.assertEqual(status, 4)
+                        self.assertEqual(_sha(deck), before)
+
     def test_patch_deck_cli_refuses_a_drifted_deck(self):
         """A template edit that moved a flattened leg's text: the patch is
         refused (exit 4) and the deck is left as rendered."""

@@ -21,7 +21,11 @@ only: no PDK, no simulator.
     card's active text is still refused;
   * the comment starts where ngspice starts it: after a closed quoted value
     a delimiter starts one, inside a quoted value it does not, and neither
-    does a ';' or '$' directly after the closing quote.
+    does a ';' or '$' directly after the closing quote;
+  * a line ends where ngspice ends it, at a newline and nowhere else (#495):
+    text behind a form feed, a vertical tab or a carriage return is still
+    on the card, so a second w= or l= there is refused, and the staged card
+    is not read back at the requested width.
 """
 import os
 import re
@@ -129,6 +133,45 @@ def _variants(text):
         "previous_card_joins_across_blank": text.replace("\n" + line, " \\\\\n\n" + line, 1),
         "previous_join_through_comment": text.replace("\n" + line, " \\\\\n* note \\\\\n \t\n" + line, 1),
         "renamed_node": text.replace(line, line.replace("XCc OUT MZ", "XCc VOUT MZ", 1), 1),
+        **_line_end_variants(text),
+    }
+
+
+def _line_end_variants(text):
+    """Cards that differ between Python's str.splitlines() and ngspice's line
+    reader (#495). ngspice ends a line at a newline only. It keeps a form feed
+    and a vertical tab on the card as white space and drops every carriage
+    return, so the text behind each of them is still XCc's."""
+    line = _xcc_line(text)
+    head, _, tail = cw.xcc_widths(text)[0]
+    quoted = line.replace("mm_ok=1", "mm_ok='1'", 1)
+    return {
+        # the three cards of #495: ngspice 47 simulates w=160e-6 for each
+        "form_feed_width": text.replace(line, line + "\fw=160e-6", 1),
+        "vertical_tab_width": text.replace(line, line + "\vw=160e-6", 1),
+        "carriage_return_after_quote_width": text.replace(line, quoted + "\rw=160e-6", 1),
+        # and the same three with a length: ngspice 47 simulates l=60e-6
+        "form_feed_length": text.replace(line, line + "\fl=60e-6", 1),
+        "vertical_tab_length": text.replace(line, line + "\vl=60e-6", 1),
+        "carriage_return_after_quote_length": text.replace(line, quoted + "\rl=60e-6", 1),
+        # The dropped carriage return puts the ';' directly after the closing
+        # quote, where it starts no comment.
+        "carriage_return_before_semicolon_width": text.replace(
+            line, quoted + "\r; w=160e-6", 1),
+        "carriage_return_on_a_plus_line_width": text.replace(
+            line, line.replace(" mm_ok=1", "", 1) + "\n+ mm_ok='1'\rw=160e-6", 1),
+        # A carriage return inside the instance name is dropped as well: the
+        # line is a second XCc.
+        "carriage_return_in_a_second_name": text + f"X\r{head[1:]}w={OFF_NOMINAL}{tail}\n",
+        # ngspice comments out a line that starts with a form feed, so the
+        # deck it simulates would carry no Cc at all.
+        "form_feed_before_the_card": text.replace(line, "\f" + line, 1),
+        # These four were refused before #495 as well, and still are.
+        "form_feed_before_a_second_card": text + f"\f{head}w={OFF_NOMINAL}{tail}\n",
+        "vertical_tab_before_a_second_card": text + f"\v{head}w={OFF_NOMINAL}{tail}\n",
+        "form_feed_before_a_plus_line_width": text.replace(line, line + "\n\f+ w=160e-6", 1),
+        "carriage_return_before_a_plus_line_width": text.replace(
+            line, line + "\n\r+ w=160e-6", 1),
     }
 
 
@@ -237,6 +280,75 @@ class NegativeControls(unittest.TestCase):
                 with self.subTest(variant=name, w=w), self.assertRaisesRegex(
                         cw.CcSubstitutionError, "the XCc line uses a backslash continuation"):
                     cw.subst_cc_width(self.variants[name], w)
+
+    def test_text_behind_a_form_feed_or_vertical_tab_is_on_the_card(self):
+        for name in ("form_feed_width", "vertical_tab_width", "form_feed_length",
+                     "vertical_tab_length", "form_feed_before_a_plus_line_width"):
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(variant=name, w=w), self.assertRaisesRegex(
+                        cw.CcSubstitutionError, "the XCc line repeats a w= or l= assignment"):
+                    cw.subst_cc_width(self.variants[name], w)
+
+    def test_carriage_return_inside_the_card_is_refused(self):
+        for name in ("carriage_return_after_quote_width", "carriage_return_after_quote_length",
+                     "carriage_return_before_semicolon_width",
+                     "carriage_return_on_a_plus_line_width",
+                     "carriage_return_before_a_plus_line_width"):
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(variant=name, w=w), self.assertRaisesRegex(
+                        cw.CcSubstitutionError,
+                        "the XCc line carries a carriage return inside the card"):
+                    cw.subst_cc_width(self.variants[name], w)
+
+    def test_line_end_refusals_count_the_lines_ngspice_reads(self):
+        for name, n in (("carriage_return_in_a_second_name", 2), ("form_feed_before_the_card", 0),
+                        ("form_feed_before_a_second_card", 2),
+                        ("vertical_tab_before_a_second_card", 2)):
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(variant=name, w=w), self.assertRaisesRegex(
+                        cw.CcSubstitutionError,
+                        f"expected exactly one XCc OUT MZ cap_cmomi line at l={cw.CC_L}, found {n}"):
+                    cw.subst_cc_width(self.variants[name], w)
+        for name in ("carriage_return_in_a_second_name", "form_feed_before_a_second_card",
+                     "vertical_tab_before_a_second_card"):
+            with self.subTest(variant=name):
+                self.assertEqual(cw.xcc_instance_count(self.variants[name]), 2)
+        self.assertEqual(cw.xcc_widths(self.variants["form_feed_before_the_card"]), [])
+
+    def test_staged_line_end_card_is_not_read_back_at_the_requested_width(self):
+        """E4 reads the staged card back before it patches a deck: a card that
+        carries its w= at the requested width and other geometry behind one
+        of these characters is not the requested point."""
+        token = f"{cw.CC_LINE_PREFIX}w={cw.CC_NOMINAL_W} l={cw.CC_L}"
+        for name, bad in _line_end_variants(self.text).items():
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(variant=name, w=w):
+                    self.assertEqual(bad.count(token), 1)
+                    staged = bad.replace(token, f"{cw.CC_LINE_PREFIX}w={w} l={cw.CC_L}", 1)
+                    self.assertFalse(cw.has_xcc_geometry(staged, w))
+
+    def test_a_line_ends_at_a_newline_and_nowhere_else(self):
+        """Text that is one comment or one other card to ngspice is no XCc
+        card and no continuation of one, whatever str.splitlines() makes of
+        it. Each deck is substituted like the committed one."""
+        line = _xcc_line(self.text)
+        for before, after in (
+                # one comment line: ngspice 47 keeps the staged width
+                ("", "\n* note\r+ w=160e-6"), ("", "\n* note\f+ w=160e-6"),
+                ("", "\n* note\v+ l=60e-6"),
+                ("* note\f" + line.replace(cw.CC_NOMINAL_W, "160e-6") + "\n", ""),
+                ("* note\r" + line.replace(cw.CC_NOMINAL_W, "160e-6") + "\n", ""),
+                # the next card, with its own geometry behind the character
+                ("", "\nRother a b 1k\fw=160e-6"), ("", "\nRother a b 1k\rl=60e-6")):
+            text = self.text.replace(line, before + line + after, 1)
+            self.assertNotEqual(text, self.text)
+            for w in (cw.CC_NOMINAL_W, OFF_NOMINAL):
+                with self.subTest(before=before, after=after, w=w):
+                    want = text.replace(line, line.replace(cw.CC_NOMINAL_W, w, 1), 1)
+                    self.assertEqual(cw.subst_cc_width(text, w), want)
+                    self.assertTrue(cw.has_xcc_geometry(want, w))
+                    self.assertEqual(cw.xcc_instance_count(want), 1)
+                    self.assertEqual([x for _, x, _ in cw.xcc_widths(want)], [w])
 
     def test_comments_and_other_instance_names_do_not_change_geometry(self):
         line = _xcc_line(self.text)
@@ -473,6 +585,42 @@ class Cli(unittest.TestCase):
                 self.assertEqual(fh.read(), before)
         with open(COMMITTED, "rb") as fh:
             self.assertEqual(fh.read(), before)
+
+    def test_lf_and_crlf_decks_pass_every_entry_point_with_only_the_width_changed(self):
+        """The positive baseline of #495: the committed LF deck and a CRLF copy
+        without a final newline, through the shared CLI, E3 and E4 at both
+        test widths. Only the w= token moves, and at 1x no byte does. A
+        doubled carriage return before the newline is a line ending too."""
+        lf = _committed_text()
+        line = _xcc_line(lf)
+        decks = {"lf": lf, "crlf": lf.replace("\n", "\r\n").rstrip("\r\n"),
+                 "crcrlf": lf.replace("\n", "\r\r\n")}
+        with tempfile.TemporaryDirectory() as tmp:
+            for kind, text in decks.items():
+                src = os.path.join(tmp, f"{kind}.spice")
+                with open(src, "wb") as fh:
+                    fh.write(text.encode("utf-8"))
+                for label, e4_label in (("1x", "1x"), ("0.5x", "0.65x")):
+                    w, e4_w = ccprobe.cc_w(label), e4_divider_cc.CC_LEVELS[e4_label]
+                    out = os.path.join(tmp, f"{kind}-{label}.out")
+                    for command, width in (
+                            ([CLI, "subst", src, out, "--w", w], w),
+                            ([ccprobe.__file__, "subst", src, out, label], w),
+                            ([e4_divider_cc.__file__, "design-copy", src, out, "--w", e4_w,
+                              "--l", e4_divider_cc.RDIV_NOMINAL_L], e4_w)):
+                        with self.subTest(deck=kind, w=width, cli=command[0]):
+                            if os.path.exists(out):
+                                os.remove(out)
+                            result = subprocess.run([sys.executable, *command], capture_output=True,
+                                                    text=True, check=False)
+                            self.assertEqual(result.returncode, 0, result.stderr)
+                            want = text.replace(line, line.replace(
+                                f"w={cw.CC_NOMINAL_W}", f"w={width}", 1), 1)
+                            with open(out, "rb") as fh:
+                                got = fh.read()
+                            self.assertEqual(got, want.encode("utf-8"))
+                            self.assertEqual(got == text.encode("utf-8"), width == cw.CC_NOMINAL_W)
+                            self.assertTrue(cw.has_xcc_geometry(got.decode("utf-8"), width))
 
     def test_every_other_byte_survives_including_line_endings(self):
         """CRLF line endings and a missing final newline round-trip: only the
