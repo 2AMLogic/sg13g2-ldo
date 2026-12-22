@@ -229,6 +229,109 @@ class GateChecks(unittest.TestCase):
         self.assertIn("ngspice_options", problems[0])
 
 
+class ReportGates(unittest.TestCase):
+    """The one rule for which report gates run when load_record could not
+    read a document (#490). It used to be a copy in each driver, and #453's
+    fix had to be restored in all three separately."""
+
+    def gates_run(self, report, request, echoed_options):
+        """The gates check_report_gates calls, in call order, with the
+        keyword arguments each one received."""
+        calls = []
+
+        def spy(name):
+            return lambda *a, **kw: calls.append((name, a, kw))
+        with mock.patch.object(re_, "check_echoed_options", spy("echoed")), \
+                mock.patch.object(re_, "check_hash_pins", spy("hashes")), \
+                mock.patch.object(re_, "check_declared_gates", spy("declared")):
+            problems = []
+            re_.check_report_gates("/record", "rid", problems, report, request,
+                                   slug="row9", measurements_fn=list,
+                                   graded=["g"], row_id="dr0007-row9-test",
+                                   echoed_options=echoed_options)
+        self.assertEqual(problems, [])
+        return calls
+
+    def test_no_readable_report_runs_no_gate(self):
+        for request in (None, {"measurements": []}):
+            for echoed in (False, True):
+                with self.subTest(request=request, echoed_options=echoed):
+                    self.assertEqual(self.gates_run(None, request, echoed), [])
+
+    def test_a_readable_report_always_has_its_hashes_checked(self):
+        report = {"environment": {}}
+        for echoed in (False, True):
+            with self.subTest(echoed_options=echoed):
+                calls = self.gates_run(report, None, echoed)
+                self.assertEqual([c[0] for c in calls], ["hashes"])
+                name, args, kw = calls[0]
+                self.assertEqual(args[:3], ("/record", "rid", []))
+                self.assertIs(args[3], report)
+                self.assertEqual(kw, {"slug": "row9",
+                                      "tail": "row9-envelope/rid/tb.spice"})
+
+    def test_both_readable_runs_every_gate_in_diagnostic_order(self):
+        report, request = {"environment": {}}, {"measurements": []}
+        for echoed, want in ((True, ["echoed", "hashes", "declared"]),
+                             (False, ["hashes", "declared"])):
+            with self.subTest(echoed_options=echoed):
+                calls = self.gates_run(report, request, echoed)
+                self.assertEqual([c[0] for c in calls], want)
+                for name, args, kw in calls:
+                    # the parsed documents are handed on, never re-read
+                    self.assertTrue(any(a is report for a in args), name)
+                    if name != "hashes":
+                        self.assertTrue(any(a is request for a in args), name)
+                self.assertEqual(calls[-1][2],
+                                 {"measurements_fn": list, "graded": ["g"],
+                                  "row_id": "dr0007-row9-test", "slug": "row9"})
+
+    def test_a_driver_must_say_whether_it_asks_for_solver_options(self):
+        # No default: a new row driver cannot skip the echoed-option gate by
+        # forgetting the argument.
+        with self.assertRaises(TypeError):
+            re_.check_report_gates("/record", "rid", [], None, None, slug="row9",
+                                   measurements_fn=list, graded=[],
+                                   row_id="dr0007-row9-test")
+
+    def test_each_driver_reports_every_tampered_gate_in_order(self):
+        # Driver-level: both documents readable, each gate's subject tampered
+        # in a scratch copy of a committed record. Rows 5 and 7 lead with the
+        # echoed solver options; row 4 asks for none and has no such gate.
+        echoed = "environment.ngspice_options"
+        hashed = "envelope provenance.input.content_hash"
+        limits = "request limits"
+        for driver, want in ((r4, [hashed, limits]),
+                             (r5, [echoed, hashed, limits]),
+                             (r7, [echoed, hashed, limits])):
+            with self.subTest(driver=driver.__name__), \
+                    tempfile.TemporaryDirectory() as root:
+                rid = driver.records()[0]
+                record = os.path.join(root, rid)
+                shutil.copytree(os.path.join(driver.ROOT, rid), record)
+                path = os.path.join(record, "report.json")
+                report = re_.read_json(path)
+                report["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
+                report["environment"]["ngspice_options"] = {"reltol": 0.5}
+                with open(path, "w") as f:
+                    json.dump(report, f)
+                path = os.path.join(record, "request.json")
+                request = re_.read_json(path)
+                for m in request["measurements"]:
+                    if m.get("limits"):
+                        m["limits"] = {"max": 9.0}
+                with open(path, "w") as f:
+                    json.dump(request, f)
+
+                problems = []
+                with mock.patch.object(driver, "ROOT", root):
+                    driver.check_record(rid, problems)
+                got = [next(k for k in (echoed, hashed, limits) if k in p)
+                       for p in problems
+                       if any(k in p for k in (echoed, hashed, limits))]
+                self.assertEqual(got, want, problems)
+
+
 class LoadRecord(unittest.TestCase):
     """One parse per record (#453): the loader hands back the documents the
     gates used to re-open, and a document it cannot read is a PROBLEM."""
