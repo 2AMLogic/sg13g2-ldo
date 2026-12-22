@@ -56,7 +56,6 @@ XCc_TOKEN = f"{CC_LINE_PREFIX}w={CC_NOMINAL_W} l={CC_L}"
 # carries the MoM-cap options after l=30e-6 (`... mmin=1 mmax=4 feed=double
 # subblock=0 m=1 mm_ok=1`); only the w= token is rewritten.
 CC_INSTANCE_RE = re.compile(r"^[ \t]*XCc(?=\s|$)", re.IGNORECASE)
-COMMENT_PREFIXES = ("*", "$", ";", "//", "#")
 CC_LINE_RE = re.compile(
     r"([ \t]*" + re.escape(CC_LINE_PREFIX) + r")w=(\S+)( l=" + re.escape(CC_L) + r"(?=\s|$).*)")
 
@@ -94,39 +93,37 @@ def _joined_from_previous(lines, index):
     return False
 
 
-def _backslash_continued(lines, index):
-    """Whether a backslash can join XCc to another physical line."""
-    if _joined_from_previous(lines, index):
-        return True
-    if "\\" in lines[index]:
-        return True
+def _check_card_options(lines, index, options, w):
+    """Check backslash joins and repeated geometry on the same logical XCc card."""
+    backslash_error = f"Cc width -> {w}: the XCc line uses a backslash continuation"
+    if _joined_from_previous(lines, index) or "\\" in lines[index]:
+        raise CcSubstitutionError(backslash_error)
+
+    parts = [options]
+    pending_join = False
     for line in lines[index + 1:]:
         line = line.strip()
-        # A trailing double backslash on a standalone '//' or '#' line makes
-        # the next line a '+' continuation before ngspice drops the comment.
-        if line.startswith(("//", "#")) and line.endswith("\\\\"):
-            return True
-        if not line or line.startswith(COMMENT_PREFIXES):
+        if not line:
             continue
-        if not line.startswith("+"):
-            break
-        if "\\" in line:
-            return True
-    return False
-
-
-def _extra_geometry(options, following_lines):
-    """Check the rest of this SPICE card, including '+' continuation lines."""
-    parts = [options]
-    for line in following_lines:
-        line = line.strip()
-        if not line or line.startswith(COMMENT_PREFIXES):
+        if pending_join:
+            # ngspice prepends '+' before stripping comments. Only '//' and
+            # ';' still start comments immediately after that generated '+'.
+            if not line.startswith(("//", ";")):
+                raise CcSubstitutionError(backslash_error)
+        elif line.startswith(("*", "$")):
             continue
-        if not line.startswith("+"):
+        elif line.startswith("+"):
+            if "\\" in line:
+                raise CcSubstitutionError(backslash_error)
+            parts.append(line[1:])
+        elif not line.startswith(("//", "#")) and line != r"\\":
+            # A standalone ';' starts a separate card for continuation purposes.
             break
-        parts.append(line[1:])
+        pending_join = line.endswith("\\\\")
+
     active = " ".join(re.split(r";|//|\$", part, maxsplit=1)[0] for part in parts)
-    return re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE) is not None
+    if re.search(r"(?:^|[\s,])[wl]\s*=", active, re.IGNORECASE):
+        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
 
 
 def _checked_xcc_card(lines, w):
@@ -140,10 +137,7 @@ def _checked_xcc_card(lines, w):
     if match is None:
         raise CcSubstitutionError(f"{expected}, found 0")
     tail = match.group(3)
-    if _backslash_continued(lines, index):
-        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line uses a backslash continuation")
-    if _extra_geometry(tail.removeprefix(f" l={CC_L}"), lines[index + 1:]):
-        raise CcSubstitutionError(f"Cc width -> {w}: the XCc line repeats a w= or l= assignment")
+    _check_card_options(lines, index, tail.removeprefix(f" l={CC_L}"), w)
     return index, match
 
 
