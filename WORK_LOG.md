@@ -9,6 +9,10 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-23
+
+- **PR #481**: Bump Repo Skills 0.29.20 -> 0.29.29
+
 ### 2026-12-22
 
 - **PR #494**: fix: reject XCc geometry overrides after quoted and braced values
