@@ -75,6 +75,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import ac_sweep  # noqa: E402
 import ac_metrics as am  # noqa: E402
+import cc_width  # noqa: E402 -- the one XCc width-substitution guard (#482)
 import e1_oppoints as e1  # noqa: E402
 from dc_metrics import read_wrdata  # noqa: E402
 from file_hash import sha256_file  # noqa: E402 -- the one sha256-file helper (#362)
@@ -108,13 +109,12 @@ BASELINE_STEM = "dyn_ss_125c_rwcs_i0ua_c3450nf_e0mohm"
 # The committed instantiation lines this contract owns, as
 # design/sg13cmos5l/netlist/ldo_core_cmos5l.spice spells them. A drift in any
 # of them fails the substitution loudly instead of simulating nominal.
-CC_NOMINAL_W = "170e-6"
+# The Cc half -- the committed XCc line (it carries the MoM-cap options after
+# l=30e-6; only the w= token is rewritten) and its guard -- is the one in
+# sim/tools/cc_width.py (#482), shared with run_sweep.sh's Cc sweeps and E3;
+# only the R_div half is defined here.
+CC_NOMINAL_W = cc_width.CC_NOMINAL_W
 RDIV_NOMINAL_L = "25.43e-6"
-# The committed XCc line carries the MoM-cap options after l=30e-6
-# (`XCc OUT MZ cap_cmomi w=170e-6 l=30e-6 mmin=1 mmax=4 feed=double
-# subblock=0 m=1 mm_ok=1`); only the w= token is rewritten, as
-# run_sweep.sh's subst_cc_width() sed does.
-_CC_LINE_RE = re.compile(r"^(XCc OUT MZ cap_cmomi )w=(\S+)( l=30e-6\b.*)$", re.MULTILINE)
 _CC_PREFIX = "XCc OUT MZ cap_cmomi "
 DIVIDER_LEGS = {
     "XRtop": f"XRtop VOUT FB VSS rhigh w=1e-6 l={RDIV_NOMINAL_L} m=1 b=7",
@@ -162,37 +162,36 @@ def design_copy_name(key):
 
 
 def _count_line(text, line):
-    return len(re.findall(r"^" + re.escape(line) + r"$", text, re.MULTILINE))
+    return text.splitlines().count(line)
 
 
 def _replace_line(text, old, new, what):
-    n = _count_line(text, old)
-    if n != 1:
-        raise OverrideError(f"{what}: expected exactly one line '{old}', found {n}")
-    return re.sub(r"^" + re.escape(old) + r"$", lambda _m: new, text, flags=re.MULTILINE)
+    lines = text.splitlines(keepends=True)
+    matches = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == old]
+    if len(matches) != 1:
+        raise OverrideError(f"{what}: expected exactly one line '{old}', found {len(matches)}")
+    i = matches[0]
+    lines[i] = new + lines[i][len(old):]
+    return "".join(lines)
 
 
 def _cc_widths(text):
     """The w= token of every `XCc OUT MZ cap_cmomi w=... l=30e-6` line."""
-    return _CC_LINE_RE.findall(text)
+    return cc_width.xcc_widths(text)
 
 
 def subst_cc(text, w):
     """Rewrite the w= token of the committed XCc instantiation to `w`,
     leaving the rest of the line (l=30e-6 and the MoM-cap options) and every
-    other line untouched. Fails unless exactly one XCc line is found and its
-    width is the committed one -- the fail-if-no-op rule of run_sweep.sh's
-    subst_cc_width(), made unconditional so a drifted line is caught at 1x
-    as well."""
-    found = _cc_widths(text)
-    if len(found) != 1:
-        raise OverrideError(f"Cc width -> {w}: expected exactly one XCc OUT MZ cap_cmomi "
-                            f"line at l=30e-6, found {len(found)}")
-    head, found_w, tail = found[0]
-    if found_w != CC_NOMINAL_W:
-        raise OverrideError(f"Cc width -> {w}: the XCc line's w= is {found_w}, "
-                            f"not the committed {CC_NOMINAL_W}")
-    return _CC_LINE_RE.sub(lambda _m: f"{head}w={w}{tail}", text)
+    other line untouched: the shared guard (sim/tools/cc_width.py, #482),
+    which fails unless exactly one XCc line is found and its width is the
+    committed one -- unconditionally, so a drifted line is caught at 1x as
+    well -- re-raised here as OverrideError so this module's CLI keeps its
+    exit-4 refusal."""
+    try:
+        return cc_width.subst_cc_width(text, w)
+    except cc_width.CcSubstitutionError as exc:
+        raise OverrideError(str(exc)) from exc
 
 
 def subst_rdiv(text, l, expect):
@@ -228,7 +227,7 @@ def verify_deck(deck_text, include_text, bench, w, l):
     .include names. Raises OverrideError when:
       - the deck names no, or more than one, .include target, or the file it
         names does not hold `include_text`;
-      - the copy's XCc line is not present exactly once at w, or its
+      - the copy lacks a single unambiguous XCc card at w and CC_L, or its
         XRtop/XRbot not exactly once each at l (they reach every bench
         through the include);
       - a leg the bench flattens or replicates (BENCH_DECK_LEGS) is not in
@@ -238,13 +237,17 @@ def verify_deck(deck_text, include_text, bench, w, l):
     targets = _INCLUDE_RE.findall(deck_text)
     if len(targets) != 1:
         raise OverrideError(f"{bench} deck: {len(targets)} .include lines, expected exactly 1")
-    with open(targets[0], encoding="utf-8") as fh:
+    # No newline translation: it would turn a carriage return on the XCc card
+    # into a line end, which ngspice does not read as one (#495).
+    with open(targets[0], encoding="utf-8", newline="") as fh:
         on_disk = fh.read()
     if on_disk != include_text:
         raise OverrideError(f"{bench} deck: the .include target {targets[0]} is not the "
                             "overridden design-netlist copy")
-    if [cw for _, cw, _ in _cc_widths(include_text)] != [w]:
+    if not cc_width.has_xcc_geometry(on_disk, w):
         raise OverrideError(f"{bench} deck: the copy does not carry exactly one XCc line at w={w}")
+    if cc_width.xcc_instance_count(deck_text):
+        raise OverrideError(f"{bench} deck: an XCc instance outside the design-netlist copy")
     for inst in CORE_LEGS:
         want = DIVIDER_LEGS[inst].replace(f"l={RDIV_NOMINAL_L}", f"l={l}")
         if _count_line(include_text, want) != 1:
@@ -265,14 +268,14 @@ def verify_deck(deck_text, include_text, bench, w, l):
 
 
 def cmd_design_copy(a):
-    with open(a.src, encoding="utf-8") as fh:
+    with open(a.src, encoding="utf-8", newline="") as fh:
         src = fh.read()
     out = overridden_design_netlist(src, a.w, a.l)
     if a.w == CC_NOMINAL_W and a.l == RDIV_NOMINAL_L and out != src:
         raise OverrideError("the 1x/1x copy is not byte-identical to the committed netlist")
     if os.path.abspath(a.out) == os.path.abspath(a.src):
         raise OverrideError("refusing to write the override over the committed netlist")
-    with open(a.out, "w", encoding="utf-8") as fh:
+    with open(a.out, "w", encoding="utf-8", newline="") as fh:
         fh.write(out)
     return 0
 
@@ -280,7 +283,7 @@ def cmd_design_copy(a):
 def cmd_patch_deck(a):
     with open(a.deck, encoding="utf-8") as fh:
         deck = fh.read()
-    with open(a.design, encoding="utf-8") as fh:
+    with open(a.design, encoding="utf-8", newline="") as fh:
         include_text = fh.read()
     patched = subst_rdiv(deck, a.l, BENCH_DECK_LEGS[a.bench])
     verify_deck(patched, include_text, a.bench, a.w, a.l)
@@ -398,7 +401,7 @@ def deck_provenance(record, corners_dir):
     if not os.path.isfile(pts):
         return out
     with open(os.path.join(HERE, "..", "..", "design", "sg13cmos5l", "netlist",
-                           "ldo_core_cmos5l.spice"), encoding="utf-8") as fh:
+                           "ldo_core_cmos5l.spice"), encoding="utf-8", newline="") as fh:
         committed = fh.read()
     want = {}
     for rdiv, cc in POINTS:

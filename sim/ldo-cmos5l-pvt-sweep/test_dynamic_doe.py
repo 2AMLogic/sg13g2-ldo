@@ -16,7 +16,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(SIM, "tools"))
 import dynamic_doe as d  # noqa: E402
+import esr_deck  # noqa: E402
 
 FREQS = [10 ** (i / 20) for i in range(161)]  # 1 Hz .. 100 MHz, 20/dec
 
@@ -73,21 +75,15 @@ def in_bash(script, *args, **shell_vars):
     return r.stdout
 
 
-def esr_netlist_parts(esr):
-    """run_sweep.sh's own esr_netlist_parts: (cout_bottom, esr_line)."""
-    out = in_bash(shell_function("esr_netlist_parts")
-                  + '\nesr_netlist_parts "$1"\n', esr)
-    return tuple(out.rstrip("\n").split(" ", 1))
-
-
 def gen_netlist(p, out_dir):
     """One planned DoE point rendered by run_sweep.sh's own gen_netlist,
-    called as --doe-generate calls it: the real esr_netlist_parts, token
-    list and sim/tools/render_deck.py on the real template. The PDK and
-    design-netlist tokens are dummies nothing opens. Returns the deck."""
+    called as --doe-generate calls it: the real token list handing the ESR to
+    sim/tools/esr_deck.py (--esr-ohm, issue #484) on the real template.
+    The PDK and design-netlist tokens are dummies nothing opens. Returns the
+    deck."""
     v = d.netlist_values(p["op"])
     path = in_bash(
-        shell_function("esr_netlist_parts") + shell_function("gen_netlist")
+        shell_function("gen_netlist")
         + 'gen_netlist "$1" "$2" "$3" "$4" cap_typ "$5" fixture.sch '
           '"170u (nominal)" "$6" "$7" "$8"\n',
         p["bench"], p["point_id"], f"mos_{p['corner']}", f"res_{p['res']}",
@@ -215,15 +211,27 @@ class Netlist(unittest.TestCase):
         rows = [p for p in d.plan() if p["op"] == o]
         return [next(p for p in rows if p["bench"] == b) for b in d.BENCHES]
 
-    def test_esr_netlist_parts_zero_and_series(self):
+    def test_esr_wiring_is_esr_decks_not_a_shell_copy(self):
         # ESR = 0 wires Cout to ground and emits a comment: no zero-valued
         # resistor is ever written. Any other ESR is a series resistor behind
-        # the private COUT_ESR node.
-        self.assertEqual(
-            esr_netlist_parts(d.netlist_values(op(0, 330, 0))["esr_ohm"]),
-            ("0", "* ESR=0: Cout wired directly to ground, no series resistor"))
-        self.assertEqual(
-            esr_netlist_parts(d.netlist_values(op(50000, 4700, 500))["esr_ohm"]),
+        # the private COUT_ESR node. Since #484 that decision is made once,
+        # in esr_deck.esr_netlist_parts, and gen_netlist hands the ESR to
+        # esr_deck.py instead of spawning a private Bash copy per deck; the
+        # decks the real path renders are asserted line by line in
+        # test_min_nominal_max_render, the rule itself in test_esr_deck.
+        src = open(os.path.join(HERE, "run_sweep.sh")).read()
+        self.assertNotIn("\nesr_netlist_parts() {\n", src)
+        gen = shell_function("gen_netlist")
+        self.assertIn('python3 "${SIM_DIR}/tools/esr_deck.py"', gen)
+        self.assertIn('--esr-ohm="${esr_ohm}"', gen)
+        self.assertNotIn("COUT_BOTTOM=", gen)
+        self.assertNotIn("ESR_LINE=", gen)
+        comment = ("* ESR=0: Cout wired directly to ground, no series resistor")
+        self.assertIn(f'--esr-zero-comment="{comment}"', gen)
+        self.assertEqual(esr_deck.esr_netlist_parts(
+            d.netlist_values(op(0, 330, 0))["esr_ohm"], comment), ("0", comment))
+        self.assertEqual(esr_deck.esr_netlist_parts(
+            d.netlist_values(op(50000, 4700, 500))["esr_ohm"], comment),
             ("COUT_ESR", "Resr COUT_ESR 0 500e-3"))
 
     def test_min_nominal_max_render(self):

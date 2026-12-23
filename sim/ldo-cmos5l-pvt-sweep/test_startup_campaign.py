@@ -139,6 +139,29 @@ class Plan(unittest.TestCase):
         self.assertNotIn("\nRload", b0)
         self.assertNotIn("Resr", b0)
 
+    def test_render_body_esr_wiring_is_the_shared_rule_with_startups_comment(self):
+        # #484: the Cout / Resr / ESR = 0 lines come from
+        # esr_deck.esr_netlist_parts, the same rule the PVT sweep and the
+        # loop-gain driver call; only the zero comment is startup's own.
+        import esr_deck
+        self.assertEqual(sc.ZERO_ESR_COMMENT, "* ESR = 0: Cout wired straight to ground")
+        self.assertNotEqual(sc.ZERO_ESR_COMMENT,
+                            "* ESR=0: Cout wired directly to ground, no series resistor")
+        for esr_mohm, cout, line in (
+                (0, "Cout VOUT 0 1000n", "* ESR = 0: Cout wired straight to ground"),
+                (500, "Cout VOUT COUT_ESR 1000n", "Resr COUT_ESR 0 500e-3")):
+            with self.subTest(esr_mohm=esr_mohm):
+                esr_ohm = "0" if esr_mohm == 0 else f"{esr_mohm}e-3"
+                self.assertEqual(esr_deck.esr_netlist_parts(esr_ohm, sc.ZERO_ESR_COMMENT),
+                                 (cout.split()[2], line))
+                lines = sc.render_body(dict(sc.NOMINAL, esr_mohm=esr_mohm), "d.spice", "p.cir").splitlines()
+                i = lines.index(cout)
+                self.assertEqual(lines[i:i + 2], [cout, line])
+                self.assertNotIn("@@", "\n".join(lines))
+        zero = sc.render_body(dict(sc.NOMINAL), "d.spice", "p.cir")
+        self.assertNotIn("COUT_ESR", zero)
+        self.assertNotIn("Resr", zero)
+
     def test_binding_selection_dedupes_and_flags_nonpass(self):
         def row(mos, v, over, st, exc, off, verdict="pass"):
             return {"mos": mos, "temp": "27", "res": "typ", "vin": v, "verdict": verdict,

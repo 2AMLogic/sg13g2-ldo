@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 144/144 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 148/148 attestation checks passed (klt signoff --attest)",
   "source": "signoff/evidence/item9-testbenches.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 144,
-    "passed_count": 144,
+    "check_count": 148,
+    "passed_count": 148,
     "checks": [
       {
         "check": "present",
@@ -437,7 +437,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/ccprobe.py",
         "passed": true,
-        "content_hash": "sha256:1efd88aacd8181cf49d25ca3d7714c9747c23c0e9873dd20b78c70df44fffc13"
+        "content_hash": "sha256:d21623520645fb0bce79192c443616bdfa51a17dd391b69279b1cb0070b46126"
       },
       {
         "check": "present",
@@ -465,7 +465,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/e4_divider_cc.py",
         "passed": true,
-        "content_hash": "sha256:926eb3e0d5903915de3a26562ea2e1def27124b7dbb55a216d0faafdcbf0a0aa"
+        "content_hash": "sha256:08ee659fbd669a19440ca84bccd3b97a93e184f15d33542816d300129f225f9f"
       },
       {
         "check": "present",
@@ -479,7 +479,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/loopgain2.py",
         "passed": true,
-        "content_hash": "sha256:ca244684a0beecf25f5c5ff7ffe3d2d4cdb250068b61de9ae1d8226c49656edf"
+        "content_hash": "sha256:444b980861052610ed60d1c7e670df4ba353c9e64ad78b1bdc4a140cab720a24"
       },
       {
         "check": "present",
@@ -493,28 +493,28 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/row4_envelope.py",
         "passed": true,
-        "content_hash": "sha256:1b3969d0285c97cd7c42025885e2828addf74d25ea05905fc75e3024b87721c0"
+        "content_hash": "sha256:f75daca5c8bc0ce4e4b213106d931a43b37884707f0b71250b4dc149050a5401"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/row5_envelope.py",
         "passed": true,
-        "content_hash": "sha256:4e3cbd5fc67fee97f66ed59cafdacc4c48c4304713a569ef1612b151a9ed673b"
+        "content_hash": "sha256:408048e933a6fa72c0bd199e8729e49da3d1a52be4b83a8cdf76341a9936976b"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/row7_envelope.py",
         "passed": true,
-        "content_hash": "sha256:37cbf6bb9d43139f456c3a45d987f784cc76ddaa2d2704a85230b6d80fd1beed"
+        "content_hash": "sha256:90a3e9401f0ed83e03214b5ec16f6db1a5d07e0ef8bcbb2160948d8f4ce9385f"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/row_envelope.py",
         "passed": true,
-        "content_hash": "sha256:c849ebca5b095a221c504e1661e0eefe37630dcd6f6ce831f384e9035b83a471"
+        "content_hash": "sha256:f9a705c177efd4a0e989135e8904b0a499a5bf12686fc26246d073b151fc3f62"
       },
       {
         "check": "present",
@@ -549,7 +549,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/run_sweep.sh",
         "passed": true,
-        "content_hash": "sha256:f91164aa082f176a184b338c1021907805cb2828755aff26c91d7a00fd0ca112"
+        "content_hash": "sha256:23057f825a01cba18fbe54cc6c0d7386a00c322900113828be0f01a293c20e2e"
       },
       {
         "check": "present",
@@ -563,7 +563,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/startup_campaign.py",
         "passed": true,
-        "content_hash": "sha256:6ae5dd0843ef8933de90e53ea4c74b6825ec03c7e8a55013bac6794911c9d73a"
+        "content_hash": "sha256:ee09e47baa7dfcb4ecfed32cc37542b644e6a46f3305f687a32f41bdf0dfc30b"
       },
       {
         "check": "present",
@@ -605,7 +605,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/test_ccprobe.py",
         "passed": true,
-        "content_hash": "sha256:862aa948a0641cba6c3f01454471a751b938ed5faaf69eabfe19008c359ee6ae"
+        "content_hash": "sha256:59bdc23ca61585706e886c41046dc9391824d8fe3eb7370e96f7bc01f318836a"
       },
       {
         "check": "present",
@@ -619,14 +619,14 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/test_e4_divider_cc.py",
         "passed": true,
-        "content_hash": "sha256:c73d58013ddee8c54c8062cbb910520e4ba59d11f25e0f45f891152799d0e0b4"
+        "content_hash": "sha256:2486d3addeafc692d581938b1672622324aa850eb690917ca198a60b7501b67d"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/test_loopgain2.py",
         "passed": true,
-        "content_hash": "sha256:58da5a9faeeeb1d1604e139308102876f09febf832b3c0c953415d9cb9033dcc"
+        "content_hash": "sha256:4cb8988773189cb7c6b76feccfafa4445acb07920c8dda6ed0c4503f0c6ca53e"
       },
       {
         "check": "present",
@@ -654,7 +654,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/test_row_envelope.py",
         "passed": true,
-        "content_hash": "sha256:8d4076aaca8a2f83fbed37403c08650d5fd2e2c7b73b0382bcabc4393dc1d37f"
+        "content_hash": "sha256:21dd5a20a94a7d54ca6b6ab44d4125ee9bd000f493cde8e15e8584ae42849755"
       },
       {
         "check": "present",
@@ -668,7 +668,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/test_startup_campaign.py",
         "passed": true,
-        "content_hash": "sha256:97a4e77570edd79cb51a55abdf923cb6b8019872c465189e9a6bd4c987c332d9"
+        "content_hash": "sha256:41e60dea55bd5142128939bbed1593770139ede10bd92716fd50ad1e24b8de34"
       },
       {
         "check": "present",
@@ -960,6 +960,20 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "sim/tools/cc_width.py",
+        "passed": true,
+        "content_hash": "sha256:cdcd8621d05be24380c212f936247c2ec38667f96217abc39761f330bed95255"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/tools/esr_deck.py",
+        "passed": true,
+        "content_hash": "sha256:91ec3f482790eafed91d25c7f6882c4ef5c82660a81f5d4717d4c06341cd309c"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "sim/tools/file_hash.py",
         "passed": true,
         "content_hash": "sha256:c194d46ef07c3cce525cd59f44394084afe525656d3c2a8513d60bb840c712df"
@@ -977,6 +991,20 @@
         "path": "sim/tools/render_deck.py",
         "passed": true,
         "content_hash": "sha256:1342231eb9d396774dfb3f838ec31f58a704b3f86e047d6f0188b61c8406a833"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/tools/test_cc_width.py",
+        "passed": true,
+        "content_hash": "sha256:cfe7ccfbadcc6a3a5cbd4b226e9a45ec02ee7c0433c3d4f6e1f5df2f20b7b421"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/tools/test_esr_deck.py",
+        "passed": true,
+        "content_hash": "sha256:5790bafc7cb5e5697039437d188e238c64dc58dfe1fb50f7664f24662ae924e1"
       },
       {
         "check": "present",
@@ -1041,7 +1069,7 @@
         "path": "signoff/evidence/item9-testbenches.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:4f63e2c1c75f040d72f11586056c789afb8c58b692893b55329d02752934f4e5"
+      "content_hash": "sha256:644f9755484107a91efafe2661645766a937ed745cea4b3db634e4ce7bf3c993"
     }
   }
 }
