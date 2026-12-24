@@ -3,7 +3,7 @@
 This snapshot records the repository's Loom labels. Project priorities and next steps are in the [roadmap](docs/ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T03:21:14Z (snapshot; compare against live labels)_
+_Generated: 2026-12-24T12:46:09Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -21,6 +21,7 @@ _None._
 `loom:important`; taken before unlabelled work.
 
 - **#190**: SG13CMOS5L: integrate ldo_ilimit_cmos5l into the core with refreshed PVT/startup/loop-gain and layout/LVS evidence *(held)*
+- **#316**: Rows 2, 5 and 7: close the stated coverage gaps with klt sim envelopes and prepare the DR-0007 ratification packet for the two review keys *(held)*
 
 ## Ready
 
@@ -39,7 +40,6 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316)
-- **#330**: sim: startup_campaign.py still emits the deck-side pre_osdi preamble retired from batch_backend.py in #313
 
 ## PRs Awaiting Review
 
@@ -60,11 +60,10 @@ Issues carrying `loom:curated`.
 - **#56**: Monte Carlo: klt yield evidence for the statistical ratified spec rows (T1 item 6) *(curated)* *(held)*
 - **#190**: SG13CMOS5L: integrate ldo_ilimit_cmos5l into the core with refreshed PVT/startup/loop-gain and layout/LVS evidence *(curated)* *(held)*
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316) *(curated)*
-- **#330**: sim: startup_campaign.py still emits the deck-side pre_osdi preamble retired from batch_backend.py in #313 *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#502**: Route every PVT point screen through one shared log predicate (run_e1op.sh misses the singular-matrix check) *(hermit)*
+- **#502**: Route every PVT point screen through one shared log predicate (run_e1op.sh misses the singular-matrix check) *(hermit)* *(held)*
 
 ## Epics
 
@@ -76,13 +75,13 @@ Issues carrying `loom:curated`.
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 1 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
-| Held, no other bucket | 7 |
+| In Progress (`loom:building`) | 1 |
+| Held, no other bucket | 6 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 4 |
+| Curated | 3 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 1 |
 <!-- guide:plan-body:end -->

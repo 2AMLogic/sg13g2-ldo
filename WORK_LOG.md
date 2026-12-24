@@ -11,6 +11,7 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ### 2026-12-24
 
+- **PR #507**: chore(loom): resync installed Loom to v0.20.176
 - **PR #505**: fix(sim): use the shared singular-matrix screen in the E1 and dropout drivers
 - **PR #475**: fix: load startup OSDI models through the runner and gate collection
 - **Issue #504** (closed): Use the shared singular-matrix screen in run_e1op.sh and dropout_campaign.py
