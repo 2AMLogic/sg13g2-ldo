@@ -188,21 +188,30 @@ else
   NGSPICE_VERSION="unknown (no backend.env: the submission failed)"
 fi
 
-total=0
-passed=0
-failed_points=()
-while IFS=$'\t' read -r pid _netlist; do
+# The singular-matrix half of the log screen is the shared predicate
+# (singular_screen.py, issues #383 and #504).
+screen_point() {
+  local pid="$1"
+  local log="${CORNERS_OUT}/${pid}.log"
+  local csv="${CORNERS_OUT}/${pid}_dc.csv"
   total=$((total + 1))
-  log="${CORNERS_OUT}/${pid}.log"
-  csv="${CORNERS_OUT}/${pid}_dc.csv"
   if [[ -f "${log}" ]] \
+     && python3 "${SCRIPT_DIR}/singular_screen.py" check-log "${log}" \
      && ! grep -qiE "Unable to find definition of model|couldn't be loaded|Unknown model type|fatal error|gmin stepping failed|no convergence|iteration limit reached|no writable vector" "${log}" \
      && python3 "${SCRIPT_DIR}/e1_oppoints.py" check-export "${csv}" >/dev/null 2>&1; then
     passed=$((passed + 1))
   else
     echo "run_e1op.sh: FAILED ${pid} -- see ${log}" >&2
     failed_points+=("${pid}")
+    return 1
   fi
+}
+
+total=0
+passed=0
+failed_points=()
+while IFS=$'\t' read -r pid _netlist; do
+  screen_point "${pid}" || true
 done < "${BATCH_QUEUE}"
 
 if [[ ${passed} -eq 0 ]]; then

@@ -1,5 +1,5 @@
 """Tests for singular_screen.py -- the shared, single-pass singular-matrix
-log predicate the four PVT drivers' screen_point functions call (issue #383).
+log predicate the PVT drivers' point screens use (issues #383, #504).
 Offline and stdlib-only: no simulator, no PDK, nothing submitted.
 
     python3 -m unittest sim/ldo-cmos5l-pvt-sweep/test_singular_screen.py -v
@@ -23,16 +23,17 @@ Four layers:
    single-pass predicate exists to remove, reproduced rather than asserted.
 
 4. **The drivers' own screens.** screen_point is extracted VERBATIM from
-   each of run_sweep.sh / run_loopgain2.sh / run_ccprobe.sh / run_e4.sh
-   (the scripts cannot be sourced -- they run the sweeps) and driven under
+   each of run_sweep.sh / run_loopgain2.sh / run_ccprobe.sh / run_e4.sh /
+   run_e1op.sh (the scripts cannot be sourced -- they run the sweeps) and driven under
    each driver's own `set -euo pipefail` regime with the long mixed
    fixture, simulator rc 0 and a COMPLETE export: the point must be
    rejected on the log alone. The negative control removes the fatal line
    from the same fixture and shows the same screen accepting the point --
    so the rejection is the predicate's, not the fixture's -- and, for the
    main sweep, still counting the point as a recovered-warning point
-   (run_sweep.sh's warning accounting is untouched). A text gate keeps the
-   four call sites from drifting back to a private copy of the rule.
+   (run_sweep.sh's warning accounting is untouched).
+   dropout_campaign.py's log_problem is called directly. A text gate keeps the
+   call sites from drifting back to a private copy of the rule.
 """
 import os
 import shutil
@@ -44,9 +45,12 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+import dropout_campaign  # noqa: E402
+import e1_oppoints  # noqa: E402
 import singular_screen as ss  # noqa: E402
 
-DRIVERS = ("run_sweep.sh", "run_loopgain2.sh", "run_ccprobe.sh", "run_e4.sh")
+DRIVERS = ("run_sweep.sh", "run_loopgain2.sh", "run_ccprobe.sh", "run_e4.sh",
+           "run_e1op.sh")
 
 N_WARNINGS = 100_000        # the fleet worker's long tail, per issue #383
 WARN_LINE = "Warning: singular matrix:  system is singular, delta = 1e-12\n"
@@ -276,7 +280,7 @@ class TwoGrepBaseline(unittest.TestCase):
 
 
 class DriverScreens(unittest.TestCase):
-    """The main sweep's point screen (and its three siblings) must reject
+    """The main sweep's point screen (and its sibling drivers') must reject
     the long mixed fixture through a COMPLETE export: simulator rc 0, the
     export row count the screen itself demands. Only the log varies."""
 
@@ -362,9 +366,52 @@ class DriverScreens(unittest.TestCase):
                 self.export_trace(pid), EXPECT_ROWS_AC="161")
             self.assertEqual(out["rc"], want, lines[:1])
 
+    def test_e1op_screen(self):
+        # Complete export: e1_oppoints.check_export's rows, (x, value) pairs.
+        pid = "e1op_fixture"
+
+        def export(tmp):
+            with open(os.path.join(tmp, f"{pid}_dc.csv"), "w") as fh:
+                for x in e1_oppoints.SWEEP_V:
+                    fh.write(f" {x!r} 0.0" * len(e1_oppoints.QUANTITIES) + "\n")
+
+        for lines, want in (([FATAL_LINE], "1"), ([WARN_LINE], "0"),
+                            (long_mixed_lines(), "1"), (long_clean_lines(), "0")):
+            out = run_extracted_screen(
+                "run_e1op.sh", pid, f'screen_point "{pid}"', lines, export)
+            self.assertEqual(out["rc"], want, lines[:1])
+            self.assertEqual(out["passed"], "1" if want == "0" else "0")
+
+
+class DropoutLogProblem(unittest.TestCase):
+    """dropout_campaign.py screens in Python through the same predicate."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.f = os.path.join(self.tmp, "p.log")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def problem(self, lines):
+        write_log(self.f, lines)
+        return dropout_campaign.log_problem(self.f)
+
+    def test_bare_singular_line_rejected(self):
+        self.assertEqual(self.problem([FATAL_LINE]), "unrecovered singular matrix")
+
+    def test_warning_only_log_accepted(self):
+        self.assertIsNone(self.problem([WARN_LINE]))
+
+    def test_missing_log_keeps_no_log(self):
+        self.assertEqual(dropout_campaign.log_problem(self.f), "no log")
+
+    def test_no_private_singular_rule(self):
+        self.assertFalse(hasattr(dropout_campaign, "SINGULAR"))
+
 
 class DriverCallSites(unittest.TestCase):
-    """The four drivers must all carry the shared call and no private copy
+    """The shell drivers must all carry the shared call and no private copy
     of the two-grep rule (a splice that silently reverts one of them)."""
 
     def text(self, driver):

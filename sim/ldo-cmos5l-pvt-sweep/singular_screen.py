@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Singular-matrix log screen (issue #383): the ONE shared, single-pass
-predicate the four PVT drivers' screen_point functions call to tell ngspice's
+predicate the PVT drivers' point screens use to tell ngspice's
 RECOVERABLE `Warning: singular matrix:` form from a genuine unrecovered one.
 
 ngspice prints the warning form while the solver walks its own
