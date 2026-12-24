@@ -9,6 +9,10 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-24
+
+- **Issue #476** (closed): Run one nominal startup corner on the batch fleet for PR #475
+
 ### 2026-12-23
 
 - **PR #481**: Bump Repo Skills 0.29.20 -> 0.29.29
@@ -324,12 +328,4 @@ Chronological record of recently merged pull requests and closed issues, maintai
 ### 2026-10-25
 
 - **Issue #52** (closed): README: embed the fleet burndown chart (one line)
-
-### 2026-10-24
-
-- **PR #113**: docs: clarify row 4 branch status (#71)
-- **PR #187**: ci: pin characterization-report job to ubuntu-24.04
-- **Issue #71** (closed): Clarify row 4 branch status: ratified target, SG13CMOS5L pass, SG13G2 gap
-- **Issue #186** (closed): main CI: openvaf-r cannot load libxml2.so.2 in pass-device-screening --check-env
-- **Issue #185** (closed): main CI: loopgain2 generate.py --check differs from regeneration
 

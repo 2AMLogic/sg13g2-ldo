@@ -3,7 +3,7 @@
 This snapshot records the repository's Loom labels. Project priorities and next steps are in the [roadmap](docs/ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-23T20:51:12Z (snapshot; compare against live labels)_
+_Generated: 2026-12-24T03:21:14Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -61,11 +61,10 @@ Issues carrying `loom:curated`.
 - **#190**: SG13CMOS5L: integrate ldo_ilimit_cmos5l into the core with refreshed PVT/startup/loop-gain and layout/LVS evidence *(curated)* *(held)*
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316) *(curated)*
 - **#330**: sim: startup_campaign.py still emits the deck-side pre_osdi preamble retired from batch_backend.py in #313 *(curated)*
-- **#476**: Run one nominal startup corner on the batch fleet for PR #475 *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#502**: Route every PVT point screen through one shared log predicate (run_e1op.sh misses the singular-matrix check) *(hermit)*
 
 ## Epics
 
@@ -83,7 +82,7 @@ _None._
 | Held, no other bucket | 7 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 5 |
-| Architect / Hermit proposals | 0 |
+| Curated | 4 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 1 |
 <!-- guide:plan-body:end -->
