@@ -11,6 +11,10 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ### 2026-12-24
 
+- **PR #505**: fix(sim): use the shared singular-matrix screen in the E1 and dropout drivers
+- **PR #475**: fix: load startup OSDI models through the runner and gate collection
+- **Issue #504** (closed): Use the shared singular-matrix screen in run_e1op.sh and dropout_campaign.py
+- **Issue #330** (closed): sim: startup_campaign.py still emits the deck-side pre_osdi preamble retired from batch_backend.py in #313
 - **Issue #476** (closed): Run one nominal startup corner on the batch fleet for PR #475
 
 ### 2026-12-23
