@@ -2242,6 +2242,38 @@ The evaluator's verdicts are unchanged: `startup_eval.py` is not touched and
 the nominal point fails the same criteria as before (start peak above the
 band, re-enable overshoot, downward excursions).
 
+**Re-verified with the final collector** (issue #476). Run
+`20261219-185625-de38f42f` records the collector as it stood at `de38f42f`
+(`4d1499de…`); the review rounds after it and a merge of `main` changed
+`startup_campaign.py`. Run `20261224-015606-b9d73a95` was planned and
+collected at `b9d73a95`, whose collector hashes to `ee09e47baa7d…`
+(requests and report under `startup/20261224-015606-b9d73a95/`, record
+under `records/`):
+
+- Nominal stage, `plan` then `klt sim --backend batch --wait-for-capacity
+  600` then `collect`: job `klt-sim-a1b88e31fdf3`, runner klt 0.10.0,
+  ngspice 47, `c7i.4xlarge` spot. Report `pass`, no diagnostics, corner
+  1.7 s; collected 1 of 1 evaluated, OSDI provenance verified 1 of 1.
+  Verdict `fail` (start peak 1.8906 V, re-enable overshoot 0.2245 V).
+- `plan --stage nominal` at `b9d73a95` renders `tb.spice`, `corners.lib`,
+  `request.json`, the preamble and the inventory byte-identical to run
+  `20261219-185625-de38f42f`, and the reduced trace is identical too
+  (15081 samples, sha256 `4218d1be80eb…`): every metric equals that
+  record's.
+- The six digests agree across the plan-time inventory,
+  `environment.osdi_preload`, `remote.runner_osdi_preload`, the worker's
+  `model_inputs` and the manifest. The worker-verified closures
+  (`netlist_closure_verified_by: worker`) carry the control-only preamble
+  at `6627571140b9…`; the corner deck's only `pre_osdi` lines are the
+  runner's six absolute-path ones; `ngspice.log` has no error line.
+- Capacity: two earlier submissions of the same request
+  (`klt-sim-090716385af1`, six polls; `klt-sim-bd57b02ddc0b`, four) met
+  `batch_no_capacity` at every poll of their 600 s wait and launched no
+  instance (both still `pending` by `klt sim --job-status`; 160 of 224
+  vCPU were held by launch reservations, 2AMLogic/2am#10101). This job
+  waited 408 s over 4 attempts. `concurrency: 1`,
+  `threads_per_worker: null`: the same limit as above.
+
 ### Reproducing
 
 ```bash
