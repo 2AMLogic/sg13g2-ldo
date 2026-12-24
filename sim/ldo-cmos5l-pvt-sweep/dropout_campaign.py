@@ -35,6 +35,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import dropout_metrics as dcm  # noqa: E402
 import render_deck  # noqa: E402
+import singular_screen  # noqa: E402
 from file_hash import sha256_file  # noqa: E402 -- the one sha256-file helper (#362)
 
 CORNERS = ["tt", "ff", "ss", "sf", "fs"]
@@ -47,11 +48,11 @@ DESIGN_NETLISTS = ["design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
                    "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice"]
 INPUTS = [TEMPLATE, "sim/ldo-cmos5l-pvt-sweep/dropout_metrics.py", "sim/ldo-cmos5l-pvt-sweep/dc_metrics.py",
           "sim/ldo-cmos5l-pvt-sweep/dropout_campaign.py",
-          "sim/ldo-cmos5l-pvt-sweep/batch_backend.py", "sim/tools/render_deck.py",
+          "sim/ldo-cmos5l-pvt-sweep/batch_backend.py", "sim/ldo-cmos5l-pvt-sweep/singular_screen.py",
+          "sim/tools/render_deck.py",
           "sim/pdk-cmos5l.json"] + DESIGN_NETLISTS
 FATAL = re.compile(r"Unable to find definition of model|couldn't be loaded|Unknown model type|"
                    r"fatal error|gmin stepping failed|no convergence|iteration limit reached", re.I)
-SINGULAR = re.compile(r"singular matrix", re.I)
 
 
 def coords():
@@ -62,8 +63,8 @@ def coords():
 
 
 def log_problem(log):
-    """Same fatal-error screen as run_sweep.sh screen_point (a recoverable
-    `Warning: singular matrix` is not fatal)."""
+    """This driver's fatal signatures, then the shared singular-matrix
+    predicate (singular_screen.py; a recoverable `Warning:` is not fatal)."""
     try:
         with open(log, errors="replace") as fh:
             text = fh.read()
@@ -71,9 +72,9 @@ def log_problem(log):
         return "no log"
     if FATAL.search(text):
         return "fatal signature in log"
-    for ln in text.splitlines():
-        if SINGULAR.search(ln) and not ln.strip().startswith("Warning:"):
-            return "unrecovered singular matrix"
+    verdict = singular_screen.screen(log)
+    if verdict is not None:
+        return "unrecovered singular matrix" if verdict[0] == 1 else "unreadable log"
     return None
 
 
