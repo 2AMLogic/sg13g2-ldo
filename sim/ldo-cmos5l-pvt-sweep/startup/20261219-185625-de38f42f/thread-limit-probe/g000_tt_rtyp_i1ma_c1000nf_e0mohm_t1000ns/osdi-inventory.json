@@ -1,0 +1,29 @@
+{
+ "request_sha256": "bd0e9877ff3e789ac9c3520a1a79b005eb9d87ac868350aca61b9b03e8fea77a",
+ "osdi_preload": [
+  {
+   "name": "psp103.osdi",
+   "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+  },
+  {
+   "name": "psp103_nqs.osdi",
+   "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+  },
+  {
+   "name": "mosvar.osdi",
+   "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+  },
+  {
+   "name": "r3_cmc.osdi",
+   "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+  },
+  {
+   "name": "cap_cmomi.osdi",
+   "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+  },
+  {
+   "name": "cap_cmomf.osdi",
+   "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+  }
+ ]
+}

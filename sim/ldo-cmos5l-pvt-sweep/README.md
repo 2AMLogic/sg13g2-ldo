@@ -2025,7 +2025,10 @@ run.
   a sample gap above the 1 us timestep cap, a window shorter than 5 ms, a
   missing EN edge, a missing corner/rawfile or a non-converged run all give
   `insufficient`, which is never a pass. Re-enable failures do not change
-  `start_pass` but do make the overall verdict not pass.
+  `start_pass` but do make the overall verdict not pass. Since issue #330 a
+  corner carrying an error-severity diagnostic, and every corner of a report
+  that is errored or whose OSDI provenance is missing or mismatched, are
+  `insufficient` as well (see "Runner-side OSDI load and collection gates").
 - **Timestep.** Transient max step 1 us (the EN edge is 1 us); binding points
   rerun at 0.5 us.
 
@@ -2117,6 +2120,10 @@ that these bound the design.
   `2AMLogic/klayout-tools#2917`).
 - The runner's klt 0.5.0 ignores `options.osdi_preload` (known, #2901): the
   OSDI binaries are loaded by the preamble from the staged `inputs/`.
+  Historical: that is how the run above was made. On the current image the
+  runner applies the option itself and a deck-side preamble fails every
+  corner, so since issue #330 the campaign emits none (see "Runner-side OSDI
+  load and collection gates" below).
 
 ### Cold-start disabled plateau and re-collection (issue #130)
 
@@ -2150,12 +2157,129 @@ rounding of the reduced traces (relative <= 5e-5, mostly far smaller), not by th
 window no longer includes ramp samples (up to 11 % of values that stay below
 0.48 mV; bound 50 mV; no verdict change).
 
+### Runner-side OSDI load and collection gates (issue #330)
+
+Until issue #330 the startup campaign loaded the six staged OSDI binaries
+twice: six deck-side `pre_osdi inputs/<name>.osdi` lines (plus a `sha256sum`
+shell command) in the `osdi-preamble.cir` every deck includes, AND
+`options.osdi_preload`, which the current runner applies itself. That is the
+shape `batch_backend.py` retired in issue #313. The ramp planner then
+replaced the shared preamble with a comment after `write_requests()`, which
+also removed `set num_threads=1` from every deck already planned under the
+same run ID. `collect` copied each report's own OSDI digests into the
+manifest without verifying them, evaluated the rawfile of an errored report,
+and had no per-corner diagnostic gate.
+
+Now:
+
+- **Request.** The shared preamble is control-only: `.control` /
+  `set num_threads=1` / `.endc`, no `pre_osdi`, no shell command. Its text is
+  a constant, and a preamble with other content under an existing run ID is
+  refused rather than overwritten, so planning a later stage (the ramp, for
+  instance) cannot change a deck that was already generated. The ramp planner
+  no longer touches it.
+- **Binding.** Each request directory gets `osdi-inventory.json`: the request
+  document's sha256 and the digest of each of the six binaries the request
+  stages, read at plan time. It follows a `--batch-set` rename of the request
+  (`<group>.request.json`); a request edited after planning, a second request
+  document or a missing inventory cannot be verified.
+- **Collection** (`collect`) checks each report against that inventory with
+  `batch_backend.osdi_provenance_problems()`: `environment.osdi_preload` and
+  `environment.remote.worker_environment.model_inputs` must carry the six
+  digests. A missing or mismatched digest, a job-level `error`, an
+  error-severity diagnostic of the report itself, or an `error` status no
+  errored corner accounts for makes every point of that request
+  `insufficient`. A corner with an error-severity diagnostic or an `error`
+  status is `insufficient` on its own (`corner carries error-severity
+  diagnostics (<codes>)`), without a trace; klt rolls a report's status up to
+  `error` as soon as one corner errored, and that case belongs to the
+  corner, so the other corners of a mixed report stay evaluable. Only
+  verified digests reach the manifest (`osdi_sha256`); `osdi_provenance`
+  records the verdict per request.
+
+**Live verification on runner klt 0.10.0** (ngspice 47, `m6i.4xlarge` spot,
+run `20261219-185625-de38f42f` from commit `de38f42f`; requests, reports and
+the pre-#330 control are committed under `startup/20261219-185625-de38f42f/`,
+the collected record under `records/`):
+
+| request | job | result |
+|---|---|---|
+| nominal, through `plan`/`submit`/`collect` | `klt-sim-339ba359354d` | report `pass`, no diagnostics, 2.2 s; `liveness_vout` 1.80026 V; collected: 1 of 1 evaluated, OSDI provenance verified 1 of 1 (verdict `fail`: start peak 1.8906 V, re-enable overshoot 0.2245 V) |
+| the grid's first request, 9 corners (tt / res_typ x 3 T x 3 Vin) | `klt-sim-3467019162e1` | 9 of 9 `pass`, 2.0-2.3 s per corner, job 18 s, no diagnostics |
+| control: the pre-#330 request, built by the previous `write_requests()` | `klt-sim-62e5d6715a6f` | `klt sim` exit 4, report `error`, corner `osdi_load_failed`, `liveness_vout` 1.80026 V beside it |
+
+- The six digests in both `environment.osdi_preload` and the worker's
+  `model_inputs` equal the nominal run's plan-time inventory for all three jobs
+  (`psp103` `dba873bc…`, `psp103_nqs` `ad99ea64…`, `mosvar` `cded61b1…`,
+  `r3_cmc` `746f86fd…`, `cap_cmomi` `972ff31c…`, `cap_cmomf` `d44927b3…`).
+- **The thread setting reaches the deck:** each report's
+  `environment.netlist_closure` and `remote.runner_netlist_closure` of the
+  nominal and the nine-corner job carry `osdi-preamble.cir` with sha256
+  `6627571140b9…`, the committed preamble's, and
+  `netlist_closure_verified_by` is `worker`. The control, built by the
+  previous `write_requests()`, carries preamble `5e033a3e11ab…` and has no
+  per-request inventory; its six digests do match the nominal inventory.
+- **The original shape fails, and why.** The control is the first retained
+  report of what run `20261123-212200-433395a5` could only infer: the
+  diagnostic reads `osdi_load_failed ... ngspice said: Error: Library
+  inputs/psp103.osdi couldn't be loaded!`. The runner's own absolute-path
+  `pre_osdi` lines had loaded the binaries (the corner simulated and
+  reported the nominal run's value), but the deck-side relative
+  `pre_osdi inputs/<name>.osdi` lines find no file on the worker. The new
+  collector, given that report, returns `insufficient` with no trace.
+- **Limit of the thread-limit evidence.** Both successful jobs report
+  `concurrency: 1`, but only the nine-corner job reports
+  `threads_per_worker: 1` (the nominal's value is `null`): this image ran
+  the nine corners one at a
+  time, so the parallel-worker OpenMP stall recorded under "Tool friction"
+  was not exercised. `set num_threads=1` is kept for an image that does run
+  corners concurrently; a same-request A/B without the setting was not run.
+- Capacity: the nominal waited 130 s over 3 attempts on the request's
+  `capacity_wait_s`, the 9-corner probe 359 s over 4 attempts on
+  `--wait-for-capacity 600`; neither was refused.
+
+The evaluator's verdicts are unchanged: `startup_eval.py` is not touched and
+the nominal point fails the same criteria as before (start peak above the
+band, re-enable overshoot, downward excursions).
+
+**Re-verified with the final collector** (issue #476). Run
+`20261219-185625-de38f42f` records the collector as it stood at `de38f42f`
+(`4d1499de…`); the review rounds after it and a merge of `main` changed
+`startup_campaign.py`. Run `20261224-015606-b9d73a95` was planned and
+collected at `b9d73a95`, whose collector hashes to `ee09e47baa7d…`
+(requests and report under `startup/20261224-015606-b9d73a95/`, record
+under `records/`):
+
+- Nominal stage, `plan` then `klt sim --backend batch --wait-for-capacity
+  600` then `collect`: job `klt-sim-a1b88e31fdf3`, runner klt 0.10.0,
+  ngspice 47, `c7i.4xlarge` spot. Report `pass`, no diagnostics, corner
+  1.7 s; collected 1 of 1 evaluated, OSDI provenance verified 1 of 1.
+  Verdict `fail` (start peak 1.8906 V, re-enable overshoot 0.2245 V).
+- `plan --stage nominal` at `b9d73a95` renders `tb.spice`, `corners.lib`,
+  `request.json`, the preamble and the inventory byte-identical to run
+  `20261219-185625-de38f42f`, and the reduced trace is identical too
+  (15081 samples, sha256 `4218d1be80eb…`): every metric equals that
+  record's.
+- The six digests agree across the plan-time inventory,
+  `environment.osdi_preload`, `remote.runner_osdi_preload`, the worker's
+  `model_inputs` and the manifest. The worker-verified closures
+  (`netlist_closure_verified_by: worker`) carry the control-only preamble
+  at `6627571140b9…`; the corner deck's only `pre_osdi` lines are the
+  runner's six absolute-path ones; `ngspice.log` has no error line.
+- Capacity: two earlier submissions of the same request
+  (`klt-sim-090716385af1`, six polls; `klt-sim-bd57b02ddc0b`, four) met
+  `batch_no_capacity` at every poll of their 600 s wait and launched no
+  instance (both still `pending` by `klt sim --job-status`; 160 of 224
+  vCPU were held by launch reservations, 2AMLogic/2am#10101). This job
+  waited 408 s over 4 attempts. `concurrency: 1`,
+  `threads_per_worker: null`: the same limit as above.
+
 ### Reproducing
 
 ```bash
 PDK=ihp-sg13cmos5l source sim/env.sh
 cd sim/ldo-cmos5l-pvt-sweep
-python3 -m unittest test_startup_eval test_startup_campaign
+python3 -m unittest test_startup_eval test_startup_campaign test_startup_ramp_wrapper
 RID=$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD)
 for s in nominal grid; do
   python3 startup_campaign.py plan --stage $s --rid $RID

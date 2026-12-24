@@ -3,7 +3,11 @@ No simulator, no network, no PDK install (a fake OSDI directory is staged).
 
 The wrapper only counts if it REACHES the deck: the request body the batch
 fleet simulates must `.include` core_with_ramp.spice. The negative control
-re-plans without the wrapper redirect and shows the same check failing."""
+re-plans without the wrapper redirect and shows the same check failing.
+
+Cross-stage planning (issue #330): the ramp planner runs after the grid under
+the SAME run ID and must leave the grid requests as generated -- runner-only
+OSDI preload and the thread limit intact."""
 import importlib.util
 import json
 import os
@@ -11,6 +15,7 @@ import re
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAMP = os.path.abspath(os.path.join(HERE, "..", "ldo-cmos5l-startup-ramp"))
@@ -39,6 +44,47 @@ def included_design(group_dir):
 
 def reaches_wrapper(group_dir):
     return included_design(group_dir) == os.path.normpath(rc.WRAPPER)
+
+
+def included_preamble(group_dir):
+    """Path of the shared preamble a planned request body includes."""
+    inc = [ln for ln in open(os.path.join(group_dir, "tb.spice")).read().splitlines()
+           if ln.startswith(".include") and sc.PREAMBLE_NAME in ln]
+    return os.path.normpath(os.path.join(group_dir, inc[0].split('"')[1]))
+
+
+def runner_only_osdi_problems(group_dir):
+    """Why a planned request does not leave every OSDI load to the runner
+    with the thread limit kept (empty list: it does)."""
+    body = open(os.path.join(group_dir, "tb.spice")).read()
+    inc = [ln for ln in body.splitlines() if ln.startswith(".include") and sc.PREAMBLE_NAME in ln]
+    out = []
+    if len(inc) != 1:
+        return [f"{len(inc)} includes of {sc.PREAMBLE_NAME}"]
+    preamble_path = os.path.normpath(os.path.join(group_dir, inc[0].split('"')[1]))
+    preamble = open(preamble_path).read()
+    reqs = [os.path.join(group_dir, n) for n in os.listdir(group_dir) if n.endswith("request.json")]
+    if len(reqs) != 1:
+        return [f"{len(reqs)} request documents"]
+    req = json.load(open(reqs[0]))
+    if [os.path.basename(p) for p in req["options"].get("osdi_preload") or []] != [
+            f"{n}.osdi" for n in sc.bb.OSDI_ORDER]:
+        out.append("the request does not stage the six binaries through options.osdi_preload")
+    for name, text in (("tb.spice", body), (sc.PREAMBLE_NAME, preamble)):
+        active = [s for s in (ln.strip() for ln in text.splitlines()) if s and not s.startswith("*")]
+        if any(s.lower().startswith("pre_osdi") for s in active):
+            out.append(f"deck-side pre_osdi in {name}")
+        if "sha256sum" in text:
+            out.append(f"OSDI hash shell command in {name}")
+    if "set num_threads=1" not in active_lines(preamble):
+        out.append("thread limit missing from the preamble")
+    if not os.path.isfile(os.path.join(group_dir, sc.OSDI_INVENTORY)):
+        out.append("plan-time OSDI inventory missing")
+    return out
+
+
+def active_lines(text):
+    return [s for s in (ln.strip() for ln in text.splitlines()) if s and not s.startswith("*")]
 
 
 class Wrapper(unittest.TestCase):
@@ -100,6 +146,55 @@ class PlanReachesDeck(unittest.TestCase):
         for gd in self._plan():
             self.assertFalse(reaches_wrapper(gd), gd)
 
+    def _grid(self):
+        """The 135-point grid (15 requests) planned under run ID `t`."""
+        sc.write_requests("t", "grid", sc.grid_points())
+        sd = sc.stage_dir("t", "grid")
+        plan = json.load(open(os.path.join(sd, "plan.json")))
+        return [os.path.join(sd, g["group"]) for g in plan["groups"]]
+
+
+class CrossStagePlanning(PlanReachesDeck):
+    """The ramp planner after the grid, same run ID (issue #330). It used to
+    overwrite the shared `osdi-preamble.cir` with a comment, which silently
+    dropped `set num_threads=1` from every grid deck generated before it."""
+
+    def test_grid_then_ramp_same_rid_keeps_both_stages_runner_only_with_the_thread_limit(self):
+        grid = self._grid()
+        self.assertEqual(len(grid), 15)
+        before = {gd: open(os.path.join(gd, "tb.spice"), "rb").read() for gd in grid}
+        rc.use_wrapper()
+        self.assertEqual(rc.cmd_plan(type("A", (), {"rid": "t"})()), 0)
+        sd = sc.stage_dir("t", rc.STAGE)
+        ramp_plan = json.load(open(os.path.join(sd, "plan.json")))
+        ramp = [os.path.join(sd, g["group"]) for g in ramp_plan["groups"]]
+        self.assertEqual(len(ramp), 7)
+        for gd in grid + ramp:
+            self.assertEqual(runner_only_osdi_problems(gd), [], gd)
+        for gd in grid:
+            self.assertEqual(open(os.path.join(gd, "tb.spice"), "rb").read(), before[gd])
+            self.assertFalse(reaches_wrapper(gd), gd)
+        for g, gd in zip(ramp_plan["groups"], ramp):
+            self.assertTrue(reaches_wrapper(gd), gd)
+            self.assertTrue(os.path.isfile(os.path.join(gd, g["group"] + ".request.json")), gd)
+        self.assertEqual(len({included_preamble(gd) for gd in grid + ramp}), 1)
+
+    def test_negative_control_the_old_ramp_override_is_caught(self):
+        grid = self._grid()
+        preamble = included_preamble(grid[0])
+        # what ramp_campaign.py did before #330: replace the shared preamble
+        with open(preamble, "w") as f:
+            f.write("* intentionally empty: OSDI binaries are loaded by the runner.\n")
+        problems = sorted({p for gd in grid for p in runner_only_osdi_problems(gd)})
+        self.assertEqual(problems, ["thread limit missing from the preamble"])
+        # and the pre-#330 shared preamble: a deck-side load on top of the runner's
+        with open(preamble, "w") as f:
+            f.write(".control\nset num_threads=1\npre_osdi inputs/psp103.osdi\n"
+                    "shell sha256sum inputs/psp103.osdi\n.endc\n")
+        problems = sorted({p for gd in grid for p in runner_only_osdi_problems(gd)})
+        self.assertEqual(problems, ["OSDI hash shell command in osdi-preamble.cir",
+                                   "deck-side pre_osdi in osdi-preamble.cir"])
+
 
 def _snapshot(root):
     out = {}
@@ -131,6 +226,49 @@ class PublishedRunIsProtected(PlanReachesDeck):
     def test_fresh_rid_is_not_refused(self):
         self.assertEqual(rc._existing_evidence("fresh", "plan"), [])
         self.assertEqual(rc._existing_evidence("fresh", "collect"), [])
+
+class ClausesHonorCollectorRejection(PlanReachesDeck):
+    """`clauses` must not reopen or grade evidence `collect` rejected."""
+    COLS = ["point", "mos", "res", "temp", "vin", "group", "load_ma", "cout_nf", "verdict",
+            "start_pass", "reen_pass", "start_max_vsg_pass_v", "reen_max_vsg_pass_v",
+            "start_peak_supply_current_a"]
+
+    def _record(self, rows):
+        import csv
+        rec = os.path.join(sc.HERE, "records")
+        os.makedirs(rec, exist_ok=True)
+        with open(os.path.join(rec, f"t-startup-{rc.STAGE}.csv"), "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=self.COLS, restval="")
+            w.writeheader()
+            w.writerows(rows)
+
+    def _row(self, n, **kw):
+        base = dict(point=f"p{n}", mos="tt", res="typ", temp="27", vin="3.30", group="g",
+                    load_ma="1", cout_nf="1000", verdict="insufficient")
+        base.update(kw)
+        return base
+
+    def _clauses(self):
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), \
+                unittest.mock.patch.object(rc, "t_ramp_us",
+                                           side_effect=AssertionError("rawfile opened")):
+            rc.cmd_clauses(type("A", (), {"rid": "t"})())
+        return buf.getvalue()
+
+    def test_entirely_insufficient_record_stays_inconclusive(self):
+        self._record([self._row(i) for i in range(7)])
+        out = self._clauses()
+        self.assertIn("Overall: INCONCLUSIVE", out)
+        self.assertNotIn("FAIL", out)
+
+    def test_genuine_failure_in_another_row_still_rejects(self):
+        failing = self._row(9, verdict="fail", start_pass="False", reen_pass="False",
+                            start_max_vsg_pass_v="0.5", reen_max_vsg_pass_v="0.5")
+        self._record([self._row(i) for i in range(6)] + [failing])
+        self.assertIn("Overall: REJECT", self._clauses())
 
 
 class RampWindow(unittest.TestCase):

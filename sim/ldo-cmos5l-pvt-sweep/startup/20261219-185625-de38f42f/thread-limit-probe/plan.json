@@ -1,0 +1,112 @@
+{
+ "rid": "20261219-185625-de38f42f",
+ "stage": "thread-limit-probe",
+ "requested": 9,
+ "tran_stop": "15m",
+ "groups": [
+  {
+   "group": "g000_tt_rtyp_i1ma_c1000nf_e0mohm_t1000ns",
+   "points": [
+    {
+     "mos": "tt",
+     "temp": -40,
+     "res": "typ",
+     "vin": 2.97,
+     "load_ma": "1",
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 1000,
+     "id": "st_tt_-40c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns"
+    },
+    {
+     "mos": "tt",
+     "temp": -40,
+     "res": "typ",
+     "vin": 3.3,
+     "load_ma": "1",
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 1000,
+     "id": "st_tt_-40c_rtyp_v3300mv_i1ma_c1000nf_e0mohm_t1000ns"
+    },
+    {
+     "mos": "tt",
+     "temp": -40,
+     "res": "typ",
+     "vin": 3.63,
+     "load_ma": "1",
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 1000,
+     "id": "st_tt_-40c_rtyp_v3630mv_i1ma_c1000nf_e0mohm_t1000ns"
+    },
+    {
+     "mos": "tt",
+     "temp": 27,
+     "res": "typ",
+     "vin": 2.97,
+     "load_ma": "1",
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 1000,
+     "id": "st_tt_27c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns"
+    },
+    {
+     "mos": "tt",
+     "temp": 27,
+     "res": "typ",
+     "vin": 3.3,
+     "load_ma": "1",
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 1000,
+     "id": "st_tt_27c_rtyp_v3300mv_i1ma_c1000nf_e0mohm_t1000ns"
+    },
+    {
+     "mos": "tt",
+     "temp": 27,
+     "res": "typ",
+     "vin": 3.63,
+     "load_ma": "1",
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 1000,
+     "id": "st_tt_27c_rtyp_v3630mv_i1ma_c1000nf_e0mohm_t1000ns"
+    },
+    {
+     "mos": "tt",
+     "temp": 125,
+     "res": "typ",
+     "vin": 2.97,
+     "load_ma": "1",
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 1000,
+     "id": "st_tt_125c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns"
+    },
+    {
+     "mos": "tt",
+     "temp": 125,
+     "res": "typ",
+     "vin": 3.3,
+     "load_ma": "1",
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 1000,
+     "id": "st_tt_125c_rtyp_v3300mv_i1ma_c1000nf_e0mohm_t1000ns"
+    },
+    {
+     "mos": "tt",
+     "temp": 125,
+     "res": "typ",
+     "vin": 3.63,
+     "load_ma": "1",
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 1000,
+     "id": "st_tt_125c_rtyp_v3630mv_i1ma_c1000nf_e0mohm_t1000ns"
+    }
+   ]
+  }
+ ]
+}
