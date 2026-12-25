@@ -19,8 +19,13 @@ sim/*/startup/**/artifacts/
 sim/.work/
 # synthesis / P&R scratch
 flow/build/
+# klt in-repo scratch (the pex-row4 stage's request dir embeds host PDK paths):
+# the EXIT trap in layout/run_flow.sh is the primary defence, this entry is the
+# one that survives a trap that never fires (SIGKILL / a hard host kill, #365)
+.klt/
 # local klt install, created by the setup script
 .venv/
+/.loom/account-ranking.*
 # >>> loom-managed (do not edit) >>>
 # Loom runtime state (don't commit these)
 .loom-in-use
@@ -85,6 +90,8 @@ flow/build/
 .loom/api-keys-*/
 .loom/account-health.json
 .loom/account-health.lock
+.loom/account-ranking.codex
+.loom/codex-quota-releases.json
 .loom/CANARY
 .loom/*.log
 .loom/*.sock
@@ -93,6 +100,7 @@ flow/build/
 .loom/.install.lock
 .loom/logs/
 .loom/.resync-in-progress
+.loom/.*-*-started
 .loom/gh-config/
 .loom/gh-config.*/
 .loom/gh-config-*/
@@ -100,4 +108,12 @@ flow/build/
 .loom/gh-config-by-owner.*/
 .loom/gh-config-by-owner-*/
 /.loom-local/
+/node_modules/
+/pnpm-lock.yaml
 # <<< loom-managed <<<
+
+# Repo Skills machine-local install metadata (absolute source path + timestamp)
+.claude/skills/repo/.install-local.json
+
+# Repo Skills Codex-side machine-local install metadata (never committed)
+.agents/skills/repo/.install-local.json

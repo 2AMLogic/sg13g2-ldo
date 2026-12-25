@@ -27,6 +27,7 @@ import csv
 import json
 import math
 import os
+from pathlib import Path
 import shutil
 import sys
 import tempfile
@@ -491,9 +492,15 @@ class OperatingPoint(unittest.TestCase):
         self.assertEqual(lg2.op_display(op), "50 mA, 0.33 uF, 0 ohm")
 
     def test_nonzero_esr_wires_the_series_resistor(self):
-        self.assertEqual(lg2.esr_netlist_parts("0"),
-                         ("0", "* ESR=0: Cout wired directly to ground, no series resistor"))
-        self.assertEqual(lg2.esr_netlist_parts("500e-3"),
+        # #484: the wiring is esr_deck.esr_netlist_parts, called with the
+        # campaign's own zero-ESR comment; this module carries no copy.
+        import esr_deck
+        self.assertEqual(lg2.ZERO_ESR_COMMENT,
+                         "* ESR=0: Cout wired directly to ground, no series resistor")
+        self.assertFalse(hasattr(lg2, "esr_netlist_parts"))
+        self.assertEqual(esr_deck.esr_netlist_parts("0", lg2.ZERO_ESR_COMMENT),
+                         ("0", lg2.ZERO_ESR_COMMENT))
+        self.assertEqual(esr_deck.esr_netlist_parts("500e-3", lg2.ZERO_ESR_COMMENT),
                          ("COUT_ESR", "Resr COUT_ESR 0 500e-3"))
 
     def test_rejected_bad_values(self):
@@ -522,6 +529,7 @@ class OperatingPoint(unittest.TestCase):
         # literals and once with P3's canonical values, and assert each
         # deck carries ITS operating point -- a silently ignored flag (or a
         # mapping still hardcoding the legacy literals) fails here.
+        import esr_deck
         import render_deck
         tmpl = os.path.join(HERE, "testbench", "tb_loopgain_cmos5l.spice.tmpl")
         base = {"PDK_ROOT": "/pdk", "PDK": "p", "OSDI_DIR": "/osdi",
@@ -535,7 +543,7 @@ class OperatingPoint(unittest.TestCase):
         self.assertIn("* ESR=0: Cout wired directly to ground (campaign default)", default)
         p3 = render_deck.render(open(tmpl).read(), dict(
             base, LOAD_A="50000e-6", COUT_F="330n", COUT_BOTTOM="0",
-            ESR_LINE=lg2.esr_netlist_parts("0")[1]))
+            ESR_LINE=esr_deck.esr_netlist_parts("0", lg2.ZERO_ESR_COMMENT)[1]))
         self.assertIn("Iload VOUT 0 dc 50000e-6", p3)
         self.assertIn("Cout VOUT 0 330n", p3)
         self.assertNotIn("dc 0.001", p3)
@@ -547,12 +555,13 @@ class OperatingPoint(unittest.TestCase):
         # the legacy 1mA / 1uF / 0 ohm point" above Iload/Cout cards that an
         # override run (#218) sets to something else. Render both at P3's
         # point and assert the deck carries its own values and no contradiction.
+        import esr_deck
         import render_deck
         base = {"PDK_ROOT": "/pdk", "PDK": "p", "OSDI_DIR": "/osdi",
                 "MOS_SECTION": "mos_ff", "RES_SECTION": "res_wcs", "CAP_SECTION": "cap_typ",
                 "TEMP": "-40", "LG_AC_MAX": "1e10", "CC_W": "170u (nominal)",
                 "DESIGN_NETLIST": "/design.spice", "AC_CSV": "/out.csv"}
-        esr_line = lg2.esr_netlist_parts("0")[1]
+        esr_line = esr_deck.esr_netlist_parts("0", lg2.ZERO_ESR_COMMENT)[1]
         for bench in ("tb_loopgain2v_cmos5l", "tb_loopgain2i_cmos5l"):
             with self.subTest(bench=bench):
                 tmpl = os.path.join(HERE, "testbench", bench + ".spice.tmpl")
@@ -735,6 +744,61 @@ class CheckGate(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_check_removes_the_scratch_dir_of_a_failing_record(self):
+        import argparse
+        import contextlib
+        import io
+        from unittest import mock
+        fixture, scratch = tempfile.mkdtemp(), tempfile.mkdtemp()
+        try:
+            d = self._record(fixture)
+            err = io.StringIO()
+            with mock.patch.object(tempfile, "tempdir", scratch), \
+                    contextlib.redirect_stderr(err):
+                rc = lg2.cmd_check(argparse.Namespace(corners_dir=d, ceiling="1e10"))
+            self.assertEqual(rc, 1)
+            self.assertIn(self.GATE, err.getvalue())
+            self.assertEqual(os.listdir(scratch), [])
+        finally:
+            shutil.rmtree(scratch)
+            shutil.rmtree(fixture)
+
+    def test_check_removes_the_scratch_dir_when_a_comparison_raises(self):
+        import argparse
+        import contextlib
+        import io
+        from unittest import mock
+        fixture, scratch = tempfile.mkdtemp(), tempfile.mkdtemp()
+        try:
+            d = self._record(fixture)
+            md = os.path.join(fixture, "records", f"{os.path.basename(d)}.loopgain2.md")
+            os.makedirs(os.path.dirname(md))
+            with open(md, "w") as fh:
+                fh.write("committed record md\n")
+            with mock.patch.object(tempfile, "tempdir", scratch), \
+                    mock.patch.object(lg2, "record_md",
+                                      side_effect=lg2.Loopgain2Error("comparison raised")), \
+                    contextlib.redirect_stderr(io.StringIO()), \
+                    self.assertRaises(lg2.Loopgain2Error):
+                lg2.cmd_check(argparse.Namespace(corners_dir=d, ceiling="1e10"))
+            self.assertEqual(os.listdir(scratch), [])
+        finally:
+            shutil.rmtree(scratch)
+            shutil.rmtree(fixture)
+
+    def test_ci_check_leaves_the_temp_root_empty(self):
+        import subprocess
+        root = tempfile.mkdtemp()
+        try:
+            p = subprocess.run([sys.executable, os.path.join(HERE, "loopgain2.py"),
+                                "check", "--ceiling", "1e10"],
+                               env=dict(os.environ, TMPDIR=root), text=True,
+                               capture_output=True, check=False)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(os.listdir(root), [])
+        finally:
+            shutil.rmtree(root)
+
 
 class InformationalDeltas(unittest.TestCase):
     def test_missing_crossings_give_none_not_a_crash(self):
@@ -792,6 +856,327 @@ class EsrDeck(unittest.TestCase):
             self.assertIn("ESR 0.5 ohm", w.conditions_for("rid9", sim_dir=tmp))
         finally:
             shutil.rmtree(tmp)
+
+
+def _run_lg2(*argv):
+    """Run loopgain2.py main() in-process; return (rc, stdout, stderr)."""
+    import contextlib
+    import io
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        rc = lg2.main(list(argv))
+    return rc, out.getvalue(), err.getvalue()
+
+
+class BaselineComparisonBlock(unittest.TestCase):
+    """loopgain2.py ctl-vs-baseline run for real against the committed records
+    (#362: the old shell heredoc once called the deleted loopgain2._sha16 and
+    aborted after the batch run; #422 moved it here so it is tested directly)."""
+    SINGLE = ("20261124-002001-3a6eccf3",
+              ["--only-point=ff_-40c_rwcs", "--load-ma=50", "--cout-uf=0.33", "--esr-ohm=0"])
+    LEGACY = ("20261011-165616-eabde108", "20261012-071449-6a3c1475")
+
+    def _compare(self, rid, extra):
+        tmp = tempfile.mkdtemp()
+        try:
+            out = os.path.join(tmp, "cmp.json")
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir",
+                                   os.path.join(HERE, "corners", rid),
+                                   "--out-json", out, *extra)
+            with open(out, encoding="utf-8") as fh:
+                got = fh.read()
+            with open(os.path.join(HERE, "evidence", rid, "ctl-vs-baseline.json"),
+                      encoding="utf-8") as ref:
+                want = ref.read()
+            return rc, got, want, err
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_single_point_comparison_reproduces_committed_json(self):
+        rid, extra = self.SINGLE
+        rc, got, want, _err = self._compare(rid, extra)
+        self.assertEqual(rc, 0)
+        self.assertEqual(got, want)
+
+    def test_legacy_45_point_gate_reproduces_committed_json(self):
+        for rid in self.LEGACY:
+            with self.subTest(rid=rid):
+                rc, got, want, err = self._compare(rid, [])
+                self.assertEqual(rc, 0)
+                self.assertEqual(got, want)
+                self.assertIn("max |dB diff| over 45 points", err)
+
+    def test_invalid_corners_dir_preserves_comparison_in_every_mode(self):
+        rid, single_point = self.SINGLE
+        saved = (Path(HERE) / "evidence" / rid / "ctl-vs-baseline.json").read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "comparison.json"
+            regular_file = Path(tmp) / "regular-file"
+            regular_file.touch()
+            for corners in (Path(tmp) / "missing", regular_file):
+                for args in ([], single_point, ["--load-ma=30"]):
+                    with self.subTest(corners=corners.name, args=args):
+                        out.write_bytes(saved)
+                        rc, _, err = _run_lg2("ctl-vs-baseline", "--corners-dir", str(corners),
+                                              "--out-json", str(out), *args)
+                        self.assertEqual(rc, 1)
+                        self.assertIn(str(corners), err)
+                        self.assertEqual(out.read_bytes(), saved)
+
+    def test_nonlegacy_full_grid_records_skipped_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "comparison.json"
+            rc, _, _ = _run_lg2("ctl-vs-baseline", "--load-ma=30", "--corners-dir",
+                                os.path.join(HERE, "corners", self.LEGACY[0]),
+                                "--out-json", str(out))
+            self.assertEqual(rc, 0)
+            doc = json.loads(out.read_text(encoding="utf-8"))
+            self.assertTrue(doc["skipped"])
+            self.assertIsNone(doc["reference"])
+
+    def test_legacy_gate_fails_when_baseline_trace_is_missing(self):
+        # Negative control: a complete 45-point corners dir whose sibling
+        # baseline record is absent must fail the gate (rc 1), not pass or skip.
+        tmp = tempfile.mkdtemp()
+        try:
+            cdir = os.path.join(tmp, "corners", "rid")
+            os.makedirs(cdir)
+            src = os.path.join(HERE, "corners", self.LEGACY[0])
+            for sfx in lg2.GRID_SUFFIXES:
+                name = f"{lg2.CTL_PREFIX}{sfx}{lg2.SUFFIX}"
+                os.symlink(os.path.join(src, name), os.path.join(cdir, name))
+            out = os.path.join(tmp, "cmp.json")
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir", cdir, "--out-json", out)
+            self.assertEqual(rc, 1)
+            self.assertIn("NOT like-for-like", err)
+            with open(out, encoding="utf-8") as fh:
+                doc = json.load(fh)
+            self.assertEqual(doc["errors"], list(lg2.GRID_SUFFIXES))
+            self.assertIsNone(doc["max_abs_db_diff_over_points"])
+            self.assertTrue(all(v == {"error": "baseline trace missing"}
+                                for v in doc["per_point"].values()))
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_legacy_gate_fails_when_corners_dir_is_empty(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            cdir = os.path.join(tmp, "corners", "rid")
+            os.makedirs(cdir)
+            os.symlink(os.path.join(HERE, "corners", lg2.BASELINE_RID),
+                       os.path.join(tmp, "corners", lg2.BASELINE_RID))
+            out = os.path.join(tmp, "cmp.json")
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir", cdir, "--out-json", out)
+            self.assertEqual(rc, 1)
+            self.assertIn("over 0/45 points", err)
+            self.assertIn("NOT like-for-like", err)
+            with open(out, encoding="utf-8") as fh:
+                doc = json.load(fh)
+            self.assertEqual(doc["errors"], list(lg2.GRID_SUFFIXES))
+            self.assertIsNone(doc["max_abs_db_diff_over_points"])
+            self.assertTrue(all(v == {"error": "control trace missing"}
+                                for v in doc["per_point"].values()))
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_legacy_gate_fails_when_control_points_are_incomplete(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            cdir = os.path.join(tmp, "corners", "rid")
+            os.makedirs(cdir)
+            os.symlink(os.path.join(HERE, "corners", lg2.BASELINE_RID),
+                       os.path.join(tmp, "corners", lg2.BASELINE_RID))
+            src = os.path.join(HERE, "corners", self.LEGACY[0])
+            kept = "tt_27c_rtyp"
+            name = f"{lg2.CTL_PREFIX}{kept}{lg2.SUFFIX}"
+            shutil.copy(os.path.join(src, name), cdir)
+            out = os.path.join(tmp, "cmp.json")
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir", cdir, "--out-json", out)
+            self.assertEqual(rc, 1)
+            self.assertIn("over 1/45 points", err)
+            self.assertNotIn("over 45 points", err)
+            self.assertIn("NOT like-for-like", err)
+            with open(out, encoding="utf-8") as fh:
+                doc = json.load(fh)
+            want_missing = [s for s in lg2.GRID_SUFFIXES if s != kept]
+            self.assertEqual(doc["errors"], want_missing)
+            self.assertEqual(doc["per_point"][kept], {"max_abs_db_diff": 0.0})
+            for sfx in want_missing:
+                self.assertEqual(doc["per_point"][sfx], {"error": "control trace missing"})
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_ctl_vs_baseline_rejects_unknown_only_point(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            out = os.path.join(tmp, "cmp.json")
+            rc, _o, err = _run_lg2("ctl-vs-baseline", "--corners-dir", tmp,
+                                   "--out-json", out, "--only-point=not_a_grid_point")
+            self.assertEqual(rc, 2)
+            self.assertIn("is not a grid point", err)
+            self.assertFalse(os.path.exists(out))
+        finally:
+            shutil.rmtree(tmp)
+
+
+class CampaignAndProbeSubcommands(unittest.TestCase):
+    def test_write_campaign_matches_committed_non_digest_fields(self):
+        rid = "20261124-002001-3a6eccf3"
+        tmp = tempfile.mkdtemp()
+        try:
+            out = os.path.join(tmp, "campaign.json")
+            rc, _o, _e = _run_lg2("write-campaign", "--out", out,
+                                  "--only-point=ff_-40c_rwcs", "--experiment=e2",
+                                  "--load-ma=50", "--cout-uf=0.33", "--esr-ohm=0")
+            self.assertEqual(rc, 0)
+            with open(out, encoding="utf-8") as fh:
+                got = json.load(fh)
+            with open(os.path.join(HERE, "evidence", rid, "campaign.json"),
+                      encoding="utf-8") as fh:
+                want = json.load(fh)
+        finally:
+            shutil.rmtree(tmp)
+        digests = {"producer_sha16", "loopgain2_sha256", "tmpl2v_sha16", "tmpl2i_sha16",
+                   "row10_wrapper_sha256"}
+        self.assertEqual({k: v for k, v in got.items() if k not in digests},
+                         {k: v for k, v in want.items() if k not in digests})
+        # The pins are live digests of the files on disk.
+        from file_hash import sha256_file
+        self.assertEqual(got["producer_sha16"], sha256_file(os.path.join(HERE, "loopgain2.py"), 16))
+        self.assertEqual(got["row10_wrapper_sha256"],
+                         sha256_file(os.path.join(HERE, "row10_loopgain2.py")))
+        for key, tmpl in (("tmpl2v_sha16", "tb_loopgain2v_cmos5l.spice.tmpl"),
+                          ("tmpl2i_sha16", "tb_loopgain2i_cmos5l.spice.tmpl")):
+            self.assertEqual(got[key], sha256_file(os.path.join(HERE, "testbench", tmpl), 16))
+
+    def test_write_campaign_default_is_legacy_full_grid(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            out = os.path.join(tmp, "campaign.json")
+            rc, _o, _e = _run_lg2("write-campaign", "--out", out)
+            self.assertEqual(rc, 0)
+            with open(out, encoding="utf-8") as fh:
+                doc = json.load(fh)
+        finally:
+            shutil.rmtree(tmp)
+        self.assertTrue(doc["legacy_point"])
+        self.assertTrue(doc["full_grid"])
+        self.assertEqual(doc["points"], 45)
+        self.assertIsNone(doc["e2"])
+
+    def test_write_campaign_e2_enforces_exact_p3_corner_and_op(self):
+        cases = (
+            # Wrong corner labeled as E2 P3.
+            (["--experiment=e2", "--only-point=tt_27c_rtyp",
+              "--load-ma=50", "--cout-uf=0.33"], "DR-0015's P3"),
+            # Omitting all point/op arguments under --experiment=e2.
+            (["--experiment=e2"], "needs --only-point and a non-legacy operating point"),
+            # Right corner at legacy operating point.
+            (["--experiment=e2", "--only-point=ff_-40c_rwcs"],
+             "needs --only-point and a non-legacy operating point"),
+            # Right corner at a different non-legacy operating point.
+            (["--experiment=e2", "--only-point=ff_-40c_rwcs",
+              "--load-ma=25", "--cout-uf=0.33"], "DR-0015's P3"),
+            # Unknown --only-point even outside --experiment=e2.
+            (["--only-point=not_a_grid_point"], "is not a grid point"),
+        )
+        tmp = tempfile.mkdtemp()
+        try:
+            for i, (args, want_err) in enumerate(cases):
+                with self.subTest(args=args):
+                    out = os.path.join(tmp, f"campaign_{i}.json")
+                    rc, _o, err = _run_lg2("write-campaign", "--out", out, *args)
+                    self.assertEqual(rc, 2)
+                    self.assertIn(want_err, err)
+                    self.assertFalse(os.path.exists(out))
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_op_shell_form_default_and_override(self):
+        rc, out, _e = _run_lg2("op")
+        d = lg2.DEFAULT_DECK_LITERALS
+        self.assertEqual(rc, 0)
+        self.assertEqual(out.splitlines(),
+                         ["True", "i1000ua_c1000nf_e0mohm", "1 mA, 1 uF, 0 ohm",
+                          d["LOAD_A"], d["COUT_F"], d["COUT_BOTTOM"], "0", d["ESR_LINE"]])
+        rc, out, _e = _run_lg2("op", "--load-ma=1")
+        lines = out.splitlines()
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(lines), 8)
+        self.assertEqual(lines[0], "True")   # explicit legacy value is still the legacy op
+        doc = json.loads(_run_lg2("op", "--load-ma=1", "--json")[1])
+        self.assertEqual(lines[3:7], [doc["netlist"]["load_a"], doc["netlist"]["cout_f"],
+                                      doc["esr"]["cout_bottom"], doc["netlist"]["esr_ohm"]])
+        self.assertEqual(lines[7], doc["esr"]["esr_line"])
+
+    def test_op_json_is_the_machine_document(self):
+        rc, out, _e = _run_lg2("op", "--json")
+        self.assertEqual(rc, 0)
+        doc = json.loads(out)
+        self.assertEqual(doc["default_literals"], lg2.DEFAULT_DECK_LITERALS)
+        self.assertTrue(doc["legacy"])
+
+    def test_op_forms_carry_the_shared_esr_wiring(self):
+        # #484: both forms of an override derive their Cout-ESR fields from
+        # esr_deck.esr_netlist_parts with the campaign's zero comment --
+        # a zero ESR (explicitly, not by default) and a series one.
+        import esr_deck
+        cases = {
+            "--esr-ohm=0": ("0", lg2.ZERO_ESR_COMMENT, "0"),
+            "--esr-ohm=0.5": ("COUT_ESR", "Resr COUT_ESR 0 500e-3", "500e-3"),
+        }
+        for flag, (bottom, line, esr_net) in cases.items():
+            with self.subTest(flag=flag):
+                self.assertEqual(esr_deck.esr_netlist_parts(esr_net, lg2.ZERO_ESR_COMMENT),
+                                 (bottom, line))
+                rc, out, _e = _run_lg2("op", flag)
+                self.assertEqual(rc, 0)
+                self.assertEqual(out.splitlines()[5:8], [bottom, esr_net, line])
+                doc = json.loads(_run_lg2("op", flag, "--json")[1])
+                self.assertEqual(doc["esr"], {"cout_bottom": bottom, "esr_line": line})
+                self.assertEqual(doc["netlist"]["esr_ohm"], esr_net)
+
+    def _probe_dir(self, vout_ctl="1.2"):
+        # Real committed decks stand in for the three val_* exports.
+        tmp = tempfile.mkdtemp()
+        src = os.path.join(HERE, "corners", "20261011-165616-eabde108")
+        pairs = {"loopgain_ctl": f"{lg2.CTL_PREFIX}tt_27c_rtyp{lg2.SUFFIX}",
+                 "loopgain2v": f"{lg2.V_PREFIX}tt_27c_rtyp{lg2.SUFFIX}",
+                 "loopgain2i": f"{lg2.I_PREFIX}tt_27c_rtyp{lg2.SUFFIX}"}
+        for bench, name in pairs.items():
+            shutil.copy(os.path.join(src, name), os.path.join(tmp, f"val_{bench}_ac.csv"))
+            op = vout_ctl if bench == "loopgain_ctl" else "1.2"
+            with open(os.path.join(tmp, f"val_{bench}.log"), "w") as fh:
+                fh.write(f"{bench.upper()}_VOUT_OP {op}\n")
+        return tmp
+
+    def test_validate_probe_passes_on_committed_decks(self):
+        tmp = self._probe_dir()
+        try:
+            rc, out, _e = _run_lg2("validate-probe", "--dir", tmp)
+        finally:
+            shutil.rmtree(tmp)
+        self.assertEqual(rc, 0)
+        self.assertIn("validate: Middlebrook T", out)
+
+    def test_validate_probe_rejects_a_moved_dc_operating_point(self):
+        tmp = self._probe_dir(vout_ctl="1.3")
+        try:
+            rc, _o, err = _run_lg2("validate-probe", "--dir", tmp)
+        finally:
+            shutil.rmtree(tmp)
+        self.assertEqual(rc, 1)
+        self.assertIn("not bias-matched", err)
+
+    def test_validate_probe_rejects_missing_log(self):
+        tmp = self._probe_dir()
+        try:
+            os.remove(os.path.join(tmp, "val_loopgain2i.log"))
+            rc, _o, err = _run_lg2("validate-probe", "--dir", tmp)
+        finally:
+            shutil.rmtree(tmp)
+        self.assertEqual(rc, 1)
+        self.assertIn("val_loopgain2i.log", err)
 
 
 if __name__ == "__main__":

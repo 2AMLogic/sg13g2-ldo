@@ -4,10 +4,203 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Archives
 
+- [2026-10](work_log/WORK_LOG_2026-10.md)
 - [2026-09](work_log/WORK_LOG_2026-09.md)
+
+## Entries
+
+### 2026-12-24
+
+- **PR #507**: chore(loom): resync installed Loom to v0.20.176
+- **PR #505**: fix(sim): use the shared singular-matrix screen in the E1 and dropout drivers
+- **PR #475**: fix: load startup OSDI models through the runner and gate collection
+- **Issue #504** (closed): Use the shared singular-matrix screen in run_e1op.sh and dropout_campaign.py
+- **Issue #330** (closed): sim: startup_campaign.py still emits the deck-side pre_osdi preamble retired from batch_backend.py in #313
+- **Issue #476** (closed): Run one nominal startup corner on the batch fleet for PR #475
+
+### 2026-12-23
+
+- **PR #481**: Bump Repo Skills 0.29.20 -> 0.29.29
+
+### 2026-12-22
+
+- **PR #494**: fix: reject XCc geometry overrides after quoted and braced values
+- **PR #496**: refactor: share the unreadable-request gate rule across row drivers
+- **PR #498**: fix: end the XCc card's lines where ngspice ends them
+- **PR #489**: fix: accept a backslash inside an inline comment on the XCc card
+- **PR #491**: fix: reject hidden ngspice continuations at the XCc card
+- **PR #483**: refactor: share the XCc width substitution guard across PVT, E3, E4
+- **PR #485**: refactor: consolidate the Cout-ESR wiring rule into esr_deck
+- **PR #486**: chore(loom): resync installed Loom to v0.20.165
+- **PR #480**: chore(loom): resync installed Loom to v0.20.164
+- **Issue #492** (closed): XCc width guard accepts a second width glued to a closing quote or brace
+- **Issue #499** (closed): Pin the form-feed-in-quoted-annotation XCc refusal that only the #494+#498 merge produces
+- **Issue #490** (closed): Share the rule for which row-envelope checks run when a request is unreadable
+- **Issue #495** (closed): XCc width guard accepts a second width behind a form feed, vertical tab or carriage return
+- **Issue #497** (closed): XCc width guard accepts a second width on a continuation line behind a control character
+- **Issue #487** (closed): XCc width guard rejects a backslash inside an inline SPICE comment
+- **Issue #488** (closed): XCc width guard accepts a width continued from a comment line ending in two backslashes
+- **Issue #482** (closed): sim: share the XCc width substitution guard across PVT, E3 and E4
+- **Issue #484** (closed): sim: share Cout ESR wiring across PVT, loop-gain and startup decks
+
+### 2026-12-21
+
+- **PR #478**: docs: refresh the roadmap to 2026-12-21
+- **Issue #64** (closed): sim: parameterise loop-gain/PSRR benches over load, Cout and ESR for rows 3, 6, 10 dynamic coverage
+- **Issue #343** (closed): Run the strict row-7 Iq evidence pair for PR #322 on a batch-enabled worker
+- **Issue #74** (closed): Guard decision review: keep stash-scope:create-redirect flagged
+- **Issue #75** (closed): Auditor Capability Request: local Python runtime for cheap validation
+
+### 2026-12-19
+
+- **Issue #313** (closed): sim: replay one loop-gain deck at DR-0015 point P3 on the current batch runner, and retire batch_backend.py's deck-side pre_osdi preamble if it is the cause (klayout-tools#5766 hold on #218 and #219)
+
+### 2026-12-18
+
+- **PR #472**: Bump Repo Skills 0.27.8 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #471**: chore(loom): resync installed Loom to v0.20.144
+- **PR #469**: chore(loom): resync installed Loom to v0.20.136
+
+### 2026-12-13
+
+- **PR #467**: chore(loom): resync installed Loom to v0.20.125
+
+### 2026-12-08
+
+- **PR #466**: chore(loom): resync installed Loom to v0.20.112
+
+### 2026-12-07
+
+- **PR #464**: chore(loom): resync installed Loom to v0.20.108
+- **PR #463**: chore(loom): resync installed Loom to v0.20.103
+- **PR #461**: chore(ci): stop restating live facts in ci.yml comments
+- **PR #462**: docs: remove stale .github/workflows/README.md, keep ci.yml header
+- **PR #458**: refactor(sim): share one PDK-pin projection helper
+- **Issue #460** (closed): Remove two hand-copied live facts from ci.yml comments ("last five jobs" at :85, "t1_met_count 8/11" at :502): both drifted again and each fix costs a signoff regeneration
+- **Issue #456** (closed): sim: share one PDK-pin projection helper instead of the row_envelope.py and characterization copies
+- **Issue #455** (closed): Discover offline simulation tool tests without per-file CI steps
+- **Issue #453** (closed): Parse each row envelope report once per record check
+- **Issue #451** (closed): Remove .github/workflows/README.md: second copy of ci.yml's header, stale again after #17's resync
+- **PR #457**: chore(ci): discover sim/tools tests instead of per-file steps
+- **PR #454**: refactor(sim): parse each row envelope record's JSON once per check
+- **PR #452**: chore(loom): resync installed Loom to v0.20.101
+
+### 2026-12-06
+
+- **PR #448**: chore(loom): resync installed Loom to v0.20.95
+
+### 2026-12-05
+
+- **PR #446**: chore(loom): resync installed Loom to v0.20.92
+
+### 2026-12-04
+
+- **PR #445**: Install Repo Skills 0.27.8
+- **PR #443**: chore(loom): resync installed Loom to v0.20.87
+
+### 2026-12-03
+
+- **PR #436**: chore(loom): resync installed Loom to v0.20.78
+- **PR #434**: refactor: verify Monte Carlo campaign records in one Python process
+- **Issue #433** (closed): sim/ldo-cmos5l-monte-carlo/run_campaign.sh: move inline check heredoc, python3 -c loop, and temp-dir diffing into crosscheck.py --check
+- **PR #432**: refactor: move layout/run_flow.sh inline Python into flow_checks.py
+- **Issue #428** (closed): layout/run_flow.sh: move all 11 inline PY heredocs into a tested sibling CLI helper
+
+### 2026-12-02
+
+- **PR #426**: refactor: centralize E1, E3 and E4 sweep setup and validation in Python
+- **Issue #425** (closed): sim/ldo-cmos5l-pvt-sweep: move remaining 7 PYEOF heredocs, duplicate point tables, and test_ccprobe import out of run_e1op.sh, run_ccprobe.sh, and run_e4.sh
+- **PR #424**: refactor: move run_loopgain2.sh inline Python into loopgain2.py subcommands
+- **Issue #422** (closed): sim/ldo-cmos5l-pvt-sweep/run_loopgain2.sh: move 5 inline PYEOF heredocs and 7 python3 -c snippets into loopgain2.py
+- **PR #419**: test: seed negative-control setups with copies of the committed reports
+- **Issue #417** (closed): Reuse committed characterization reports in negative-control setup
+
+### 2026-12-01
+
+- **PR #409**: chore(loom): resync installed Loom to v0.20.59
+
+### 2026-11-30
+
+- **PR #405**: chore: resync installed Loom surfaces
+
+### 2026-11-27
+
+- **PR #401**: docs: correct the README T1 count after post-layout verification
+- **PR #403**: refactor: use the shared deck renderer and width table for E3
+- **Issue #402** (closed): sim/ldo-cmos5l-pvt-sweep/run_ccprobe.sh: drop the last sed @@TOKEN@@ renderer, inline check-template grep, and 3 PYEOF table queries
+
+### 2026-11-26
+
+- **PR #399**: refactor: extract characterization evidence loaders and row graders
+- **Issue #398** (closed): Split sim/characterization/generate.py (2,256 lines) into cohesive sibling modules
+- **PR #396**: test: remove scratch dirs left by batch-backend and dropout fixtures
+- **Issue #392** (closed): test_batch_backend.py and test_dropout_dr0009.py leave their setUp scratch dirs behind
+- **Issue #395** (closed): probe-title
+- **PR #393**: fix: remove the loop-gain check's scratch dir after each record
+- **Issue #389** (closed): Clean up regenerated traces after the loop-gain reproducibility check
+- **PR #380**: refactor: share PDK revision check across E1, E3 and E4 drivers
+- **Issue #379** (closed): Share the PDK revision check across the E1, E3 and E4 sweep drivers
+- **PR #388**: chore: gitignore the daemon's .loom/account-ranking.* state files
+- **PR #385**: fix: share the singular-matrix log screen as one single-pass predicate
+- **Issue #386** (closed): .loom/account-ranking.codex is untracked in main and fails check-main-clean.sh (daemon runtime state not gitignored)
+- **Issue #383** (closed): Share the singular-matrix log check so long sweep logs cannot hide a fatal match
+- **PR #382**: test: share the item-5 citation scratch fixture between the row-5 and row-7 suites
+- **Issue #381** (closed): Share the scratch manifest fixture for row 5 and row 7 item 5 citation tests
+
+### 2026-11-24
+
+- **PR #377**: sim: remove duplicated row-7 name lists and unused corner_status_key param
+- **PR #375**: refactor: share summarise_corners, echoed-options, selection and CLI helpers across row envelope drivers
+- **PR #374**: fix: compose run_flow.sh EXIT traps and gitignore the .klt/ scratch dir
+- **PR #370**: sim: consolidate the duplicated sha256-file helpers into sim/tools/file_hash.py
+- **PR #371**: docs: disclose row-4 pex model_mismatch and flatten_schematic false for item 7
+- **PR #361**: fix: refuse probe and non-definitive item-5 citations in row5/row7 envelope checks
+- **PR #368**: refactor(sim): share summarise, summary_files and echoed-options check in row_envelope
+- **PR #369**: refactor: share one graded-envelope loader between row-5 and row-7 T1 consumers
+- **PR #363**: feat(layout): measure the row-4 pex delta on batch and cite it for T1 item 7
+- **PR #357**: fix: quote AC-4 df_ug delta on the gate's baseline denominator in prose
+- **PR #356**: fix: neutralize stale operating-point comment in two-injection loop-gain templates
+- **PR #353**: sim: run DR-0015 experiment E2 -- two-injection bench at P3 with an operating-pointed run_loopgain2.sh
+- **PR #352**: fix: print baseline denominator for ccprobe AC-4 f_ug percentage
+- **PR #349**: sim: DR-0020 startup-ramp experiment result (reject) with testbench-local wrapper
+- **PR #350**: feat: graded klt sim line/load regulation envelope for DR-0007 row 5
+- **Issue #376** (closed): Drop two dead leftovers from the #373 row-envelope extraction (duplicated noload/fullload names, unused corner_status_key)
+- **Issue #373** (closed): Dedupe remaining row-agnostic summarise_report, check_echoed_options, selection lookup, and CLI setup across row4/5/7_envelope.py
+- **Issue #365** (closed): layout/run_flow.sh: stage 10's EXIT trap replaces the WORK cleanup trap, leaking the scratch tempdir
+- **Issue #362** (closed): Consolidate ~10 duplicated sha256 file helpers in sim/ into one
+- **Issue #366** (closed): Item-7 disclosure: the row-4 pex report's non-null model_mismatch and flatten_schematic: false are not stated anywhere
+- **Issue #358** (closed): signoff: row5/row7_envelope.py check should bind the item-5 citation like row4_envelope.py (probe record is indistinguishable to the grader)
+- **Issue #372** (closed): sim: close the file handles in the row-envelope drivers' json.load(open(...)) reads
+- **Issue #364** (closed): Dedupe row4/5/7 envelope modules: move summarise/summary_files/echo-check into row_envelope.py
+- **Issue #367** (closed): Dedupe load_row7_envelope and load_row5_envelope in sim/characterization/generate.py
+- **Issue #312** (closed): Post-layout slice 2: klt pex schematic-vs-extracted delta for ratified row 4 (dropout) and the T1 item 7 citation
+- **Issue #354** (closed): Prose in sim/ README and DR-0015 still quotes the AC-4 f_ug delta on the measured denominator (-2.29%) beside the 2% bound
+- **Issue #355** (closed): sim: two-injection templates hardcode a 'legacy 1mA / 1uF / 0 ohm point' comment that contradicts an override-point deck
+- **Issue #218** (closed): sim: run the two-injection loop-gain bench at DR-0015 point P3 (experiment E2)
+- **Issue #348** (closed): ccprobe.py record md prints the AC-4 f_ug delta on a different denominator than the gate that bounds it
+- **Issue #314** (closed): sim: run DR-0020's bounded confirm/reject experiment for the row-9 reference-ramp soft start (testbench-local, ~8 points)
+- **Issue #319** (closed): Row 5 line/load regulation klt sim envelope (child of #316)
 
 ### 2026-11-23
 
+- **PR #338**: sim: run DR-0015 experiment E3 -- Cc-width probe at P3 attributes the class-2 pole to the fixed gate node
+- **PR #322**: feat: shared row-envelope module + graded row-7 Iq klt sim envelope (dr0007-row7-iq)
+- **PR #347**: fix: refuse a non-string manifest entry name in the writer with StoreError
+- **PR #346**: ci: drop the netlist job's duplicate klayout-tools install
+- **PR #341**: sim: E4 divider/Cc probe at DR-0015 point P5 (four-point record)
+- **PR #344**: fix: mirror the checker's media_type, uri-repo and size rules in the evidence writer
+- **Issue #351** (closed): sim: startup_campaign.py still emits the deck-side OSDI preamble that batch_backend.py dropped after #313
+- **Issue #219** (closed): sim: f_ug-vs-Cc probe at heavy load, DR-0015 point P3 (experiment E3)
+- **Issue #317** (closed): Row 7 Iq envelope: shared row-envelope module and klt sim record (child of #316)
+- **Issue #345** (closed): evidence_store: a non-hashable klt manifest `name` escapes put_files as TypeError, not StoreError (residual of the #251/#262/#272 class)
+- **Issue #323** (closed): Install the pinned klt release once per netlist and screening CI job
+- **Issue #315** (closed): sim: divider/Cc probe at DR-0015 point P5 (experiment E4) to test the rows 3+6+7+10 joint-satisfiability tension
+- **Issue #334** (closed): Evidence writer still accepts three checker-only manifest rules (media_type, uri-repo consistency, strict size)
+- **PR #340**: refactor: drop test-only dynamic_doe helpers; test the live paths
+- **Issue #337** (closed): sim/ldo-cmos5l-pvt-sweep/dynamic_doe.py: remove test-only render_cout_esr, make_op, and to_base_int; test run_sweep.sh and validate_op directly
 - **PR #336**: sim: remove unused AXIS_LEVELS constant from dynamic_doe
 - **PR #335**: fix: enforce producer values and duplicate names in the evidence writer
 - **PR #333**: docs: reword stale ci.yml lint/check:ci comment to the fail-loudly behavior
@@ -136,180 +329,4 @@ Chronological record of recently merged pull requests and closed issues, maintai
 - **PR #179**: feat(sg13cmos5l): add ldo_ilimit_cmos5l current limiter (candidate sizing) and nominal smoke record
 - **Issue #196** (closed): Bump klayout-tools pin 97b6a54977d4 → 0.8.0
 - **Issue #165** (closed): SG13CMOS5L: implement ldo_ilimit_cmos5l per DR-0017 and instantiate in core
-
-### 2026-10-25
-
-- **Issue #52** (closed): README: embed the fleet burndown chart (one line)
-
-### 2026-10-24
-
-- **PR #113**: docs: clarify row 4 branch status (#71)
-- **PR #187**: ci: pin characterization-report job to ubuntu-24.04
-- **Issue #71** (closed): Clarify row 4 branch status: ratified target, SG13CMOS5L pass, SG13G2 gap
-- **Issue #186** (closed): main CI: openvaf-r cannot load libxml2.so.2 in pass-device-screening --check-env
-- **Issue #185** (closed): main CI: loopgain2 generate.py --check differs from regeneration
-
-### 2026-10-20
-
-- **PR #175**: feat(layout): add extraction-only pex stage and committed klt pex report
-- **Issue #172** (closed): Post-layout slice 1: klt pex stage in layout/run_flow.sh and a committed pex report for the CMOS5L core (T1 item 7)
-
-### 2026-10-15
-
-- **PR #163**: docs(spec): DR-0017 proposed SG13CMOS5L current-limiter plan for row 8
-- **Issue #62** (closed): SG13CMOS5L startup: add enable input and transient testbench for spec row 9
-- **Issue #63** (closed): SG13CMOS5L current limiter: topology and sizing design plan for row 8
-- **Issue #57** (closed): Post-layout: klt pex extraction of the LDO core and spec re-run on the extracted netlist (T1 item 7)
-
-### 2026-10-12
-
-- **PR #161**: sim: E1 DC operating-point campaign for DR-0015 (four-point device measurement)
-- **PR #160**: sim: #155 second increment -- EN-deck Monte Carlo, startup ext/halfstep, PDK-only controls, re-reductions
-- **Issue #158** (closed): SG13CMOS5L: measure four device operating points for DR-0015 E1
-- **Issue #155** (closed): Re-stamp SG13CMOS5L PDK pin from klayout-tools (IHP-Open-PDK dev f7bca326)
-- **PR #157**: Re-stamp SG13CMOS5L PDK pin to IHP-Open-PDK dev f7bca326 and re-run evidence (#155)
-
-### 2026-10-11
-
-- **Issue #153** (closed): Guard decision review: keep rm-scope-unresolved-var flagged
-
-- **PR #152**: layout: add an SG13G2 HBT vendor-fixture extraction/LVS probe witnessing the upstream bipolar gap
-- **PR #151**: sim: two-injection (Middlebrook) loop-gain bench and 45-point fleet comparison (#135)
-- **PR #149**: spec: DR-0016 keep in-tree error amplifier; reuse.lock evaluate -> kept
-- **PR #148**: docs: complete README repo-layout block (#147)
-- **PR #145**: sim: import fresh fleet rerun bcc60e2 evidence for the four reused groups (#132)
-- **PR #144**: sim: HBT pass-device screening deck, record and DR-0001a addendum (#139)
-- **PR #143**: docs: explicit PDK/model provenance table in sim/README (#141)
-- **PR #142**: ci: run each sim/tools test suite once under its matching step
-- **PR #140**: spec: add proposed DR-0015 — dynamic-window stability diagnosis and remedy ranking
-- **PR #137**: test+CI: gate startup_offstate.py so the DR-0008 disabled-state current stays reproducible
-- **PR #136**: sim: extend the loop-gain AC sweep to 10 GHz on the 45-point grid; row 10 stays ambiguous (#128)
-- **PR #134**: startup_eval: sample off-state current in the disabled plateau, not the EN edge (#130)
-- **PR #131**: SG13CMOS5L erramp: pull down the floating Mn3 gate (G1) when EN is low (#89)
-- **PR #129**: spec+sim: classify row-10 margins under proposed DR-0014
-- **PR #127**: characterization: integrate measured startup failures into the row-9 report (#112)
-- **PR #124**: Characterization: consume pinned loaded DC evidence for rows 5 and 7
-- **PR #122**: sim: validate complete DC grids before live sweep summaries
-- **Issue #150** (closed): layout: add an SG13G2 HBT extraction/LVS probe that witnesses the upstream bipolar gaps
-- **Issue #147** (closed): docs: README repo-layout block omits signoff/, ratification/, docs/ and root planning files
-- **Issue #146** (closed): Decision record: close reuse.lock.json error-amplifier 'evaluate' (keep in-tree vs adopt sg13g2-opamp)
-- **Issue #141** (closed): Docs: distinguish design branch and fleet PDK provenance in the simulation guide
-- **Issue #139** (closed): BiCMOS: screen SG13G2 HBTs as pass device to back (or revisit) DR-0001's unmeasured bipolar ruling
-- **Issue #138** (closed): CI: sim/tools unittest discovery runs twice in two jobs under mismatched step names
-- **Issue #135** (closed): sim: two-injection (Middlebrook/Tian) loop-gain bench to resolve the 10 GHz plateau left by #128
-- **Issue #133** (closed): test+CI: gate startup_offstate.py so the DR-0008 disabled-state current stays reproducible
-- **Issue #132** (closed): Resubmit the 4 reused fleet groups of record 20261011-051956-eda9285 to prove their input bytes (follow-up to PR #131)
-- **Issue #130** (closed): startup_eval: off_supply_current_a is sampled inside the EN edge, not in the off state
-- **Issue #128** (closed): sim: resolve DR-0014 ceiling_unbounded row-10 points (extend loop-gain sweep ceiling or two-injection bench)
-- **Issue #126** (closed): spec: define how row 10 margins are measured (multi-crossing PM, no -180 deg crossing GM) and classify existing traces
-- **Issue #125** (closed): SG13CMOS5L stability: bounded offline diagnosis and compensation remedy proposal
-- **Issue #123** (closed): Characterization: consume existing loaded DC evidence for rows 5 and 7
-- **Issue #120** (closed): sim: validate complete DC grids before live sweep summaries
-- **Issue #119** (closed): Guard decision review: keep gh-api-rawfield-body-literal-at flagged
-- **Issue #112** (closed): Characterization: integrate measured startup failures into the row-9 report
-- **Issue #89** (closed): SG13CMOS5L erramp: pull down the floating Mn3 gate when EN is low (disabled supply current)
-
-### 2026-10-10
-
-- **PR #118**: test: direct contract tests with negative controls for ac_metrics.py
-- **PR #116**: sim: version the row-2 MC bench for the six-port EN core (#88)
-- **PR #115**: test: offline unit tests for layout/ and design/ helpers (#114)
-- **PR #111**: ci: enforce the append-only rule for sim/ evidence records (#102)
-- **PR #110**: CI: gate layout/run_flow.sh --check; fix check mode passing on stale artifacts (#101)
-- **PR #109**: docs: surface signoff regeneration contract in CLAUDE.md and AGENTS.md (#107)
-- **Issue #117** (closed): test: unit tests with negative controls for sim ac_metrics.py (PM/GM/PSRR parsers)
-- **Issue #114** (closed): Add offline unit tests with negative controls for layout/ and design/ helpers
-- **Issue #107** (closed): Prevent repeated stale signoff evidence in agent PRs
-- **Issue #102** (closed): CI: enforce the append-only rule for sim/ evidence records
-- **Issue #101** (closed): CI: run layout/run_flow.sh --check so committed layout reports cannot go stale
-- **Issue #88** (closed): sim: migrate tb_row2_accuracy.spice (Monte Carlo) to the six-port EN core
-- **PR #108**: spec+sim: propose DR-0012 row-4 dropout measurement and re-score on a 5 mV batch campaign (#70)
-- **Issue #70** (closed): spec: define how dropout is measured for row 4 (worst corner is 0.255 V at 1 % loss, a 45 mV margin)
-- **PR #105**: SG13CMOS5L startup measurements: transient bench, evaluator and bounded PVT campaign (#69)
-- **PR #104**: ci: gate design/netlist.py --check for the SG13CMOS5L design
-- **PR #100**: sim: run the #64 dynamic DoE (384 + 688 refinement AC runs) on the batch fleet
-- **Issue #69** (closed): SG13CMOS5L startup measurements: transient bench and bounded corner campaign
-- **Issue #103** (closed): CI: gate design/netlist.py --check for the SG13CMOS5L design
-
-- **PR #98**: CI: gate that the enable-smoke record reproduces from its raw reports
-- **Issue #96** (closed): CI: gate that the enable-smoke record reproduces from its raw reports
-- **PR #95**: CI: run the SG13CMOS5L topology guard on pull requests
-- **Issue #94** (closed): CI: run the existing SG13CMOS5L topology guard on pull requests
-- **PR #92**: sim: require output artifacts before preflight reports success
-- **Issue #91** (closed): sim: require output artifacts before preflight reports success
-- **PR #93**: layout: SG13CMOS5L EN port, XMen/XMbdis and refreshed physical evidence (#68)
-- **Issue #68** (closed): SG13CMOS5L enable layout: route new interface and refresh physical evidence
-- **PR #87**: feat(sg13cmos5l): EN enable interface and bench migration (#67)
-- **Issue #67** (closed): SG13CMOS5L enable: implement electrical interface and migrate existing benches
-- **PR #90**: sim: parameterise AC benches over load/Cout/ESR; bounded dynamic DoE tooling (#64)
-
-### 2026-10-09
-
-- **PR #85**: feat(signoff): artifact-anchored evidence for T1 items 1, 2, 9, 10 (#60)
-- **Issue #60** (closed): Cite artifact-anchored evidence for T1 items 1, 2, 9 and 10 (design sources, layout, testbenches, repo hygiene)
-- **PR #83**: Declare checked well/substrate ties in the klt erc supply spec (T1 item 11)
-- **PR #78**: sim: SG13CMOS5L row-2 output-accuracy Monte Carlo campaign with klt yield evidence (item 6 left uncited)
-- **Issue #59** (closed): Power delivery: declare checked well/substrate ties (tap_boxes) in the klt erc supply spec (T1 item 11)
-- **Issue #80** (closed): Guard decision review: keep untracked-file cleanup flagged
-- **Issue #79** (closed): README understates current T1 evidence count (2 versus 3)
-
-### 2026-10-08
-
-- **PR #76**: sim: T1 item 5 coverage inventory + informational DC evidence (partial; klt sim envelope blocked by klayout-tools#2727)
-- **PR #73**: sim: per-spec-row characterization report + generic envelope for T1 item 8 (#58)
-- **PR #65**: spec: ratify DR-0007 row 4 (dropout @ 50 mA) via the two-key ceremony; nine rows stay open
-- **PR #61**: spec: DR-0007 row-by-row ratification record for the target table (#54)
-- **Issue #58** (closed): Characterization: one aggregated per-spec-row report with a generic envelope (T1 item 8)
-- **Issue #54** (closed): spec: ratify the target-spec table through the two-key mechanism (prerequisite for T1 items 5 and 6)
-
-### 2026-09-22
-
-- **PR #51**: spec: record sg13g2-opamp error-amp dependency and adoption gaps in porting-plan §2.2/§4
-- **Issue #50** (closed): spec: porting-plan §2.2 never mentions sg13g2-opamp, though repos.yml names it as this repo's real error amp
-
-### 2026-09-21
-
-- **PR #48**: chore: add reuse.lock.json in_tree entry for error amplifier (evaluate)
-- **PR #46**: feat: add klt signoff block manifest with CI-gated T1 tier report
-- **PR #45**: feat: add klt erc supply spec and report for the SG13CMOS5L LDO core
-- **Issue #47** (closed): 2am: reuse rule 9 — in-tree error amplifier duplicates sibling canary sg13g2-opamp — add reuse.lock.json in_tree entry (evaluate), then adopt or record
-- **Issue #44** (closed): Commit a klt signoff block manifest so this block's T1 state is graded, not hand-read
-- **Issue #43** (closed): T1 item 11 (power delivery, structural): no klt erc supply spec or report in this repo
-
-### 2026-09-19
-
-- **Issue #12** (closed): [Epic #542] 5A — Port to SG13CMOS5L for Chipalooza Challenge #6 brief
-
-### 2026-09-18
-
-- **PR #42**: docs: confirm rhigh-family width-offset double-count as a PDK bug (#36)
-- **Issue #41** (closed): Sync design/README.md's device table (Rz, Rtop/Rbot) with the post-#28 schematic
-- **Issue #36** (closed): pdk: rhigh's symbol value expression and its r3_cmc model disagree by 4.35% (width offset applied twice)
-
-### 2026-09-17
-
-- **PR #40**: design: re-compensate the SG13CMOS5L error amp on Cc alone so PM >= 45 deg holds at res_bcs/125C (DR-0005)
-- **PR #39**: docs: SG13G2 branch divider is 600k/3.0uA, not 900k/2uA
-- **Issue #35** (closed): design: re-compensate the SG13CMOS5L error amp so PM >= 45 deg holds at res_bcs/125C (DR-0004)
-- **Issue #37** (closed): docs: SG13G2 branch divider is 600k/3.0uA, not the 900k/2uA design/README.md claims
-
-### 2026-09-16
-
-- **PR #38**: sim: PVT evidence for the SG13CMOS5L rhigh feedback divider, across the resistor corner (#31)
-- **PR #34**: refactor: remove dead layout code paths and cite Via2's own PDK rule
-- **PR #32**: layout: draw, DRC-verify and LVS-match the SG13CMOS5L LDO core
-- **PR #30**: docs: SG13CMOS5L Chipalooza Challenge #6 proposal document
-- **PR #27**: design: resize SG13CMOS5L Mpass and re-derive error-amp compensation
-- **PR #26**: sim: PVT-cornered closed-loop verification for the SG13CMOS5L LDO
-- **PR #24**: design: SG13CMOS5L schematic capture (ldo_core_cmos5l + real two-stage OTA error amp)
-- **PR #23**: spec: DR-0002 — SG13CMOS5L device topology (sg13_hv_pmos pass device, CMOS-input error amp)
-- **Issue #31** (closed): sim: re-run the SG13CMOS5L closed-loop PVT sweep against the PDK rhigh feedback divider (#28 replaced a corner-independent behavioral 300k)
-- **Issue #33** (closed): layout/common_sg13cmos5l.py: dead-code cleanup (drain_on_metal2=False short trap, unused rhigh_drawn_squares/GATE_TAIL_UM)
-- **Issue #22** (closed): 5A phase 4/4: SG13CMOS5L layout, DRC/LVS-clean GDS, and Challenge #6 proposal doc (sg13g2-ldo)
-- **Issue #28** (closed): 5A phase 4a: SG13CMOS5L layout + DRC/LVS-clean GDS for ldo_core_cmos5l (split from #22)
-- **Issue #29** (closed): 5A phase 4b: docs/chipalooza/challenge-6-proposal.md for the SG13CMOS5L LDO (split from #22)
-- **Issue #25** (closed): SG13CMOS5L port: resize Mpass and re-derive error-amp compensation (Cc/Rz) per #21's PVT-verification findings
-- **Issue #21** (closed): 5A phase 3/4: PVT-cornered testbenches for the SG13CMOS5L sg13g2-ldo port
-- **Issue #20** (closed): 5A phase 2/4: sg13g2-ldo schematic capture for SG13CMOS5L (1.2V/3.3V rails)
-- **Issue #19** (closed): 5A phase 1/4: SG13CMOS5L device-topology decision (sg13g2-ldo pass device + error amplifier)
 

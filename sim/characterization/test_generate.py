@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import importlib.util
+import inspect
 import io
 import json
 import shutil
@@ -29,10 +31,10 @@ def pid(i):
     return {"corner": "tt", "temp_c": i, "res_section": "res_typ"}
 
 
-def run_main(*argv):
+def run_main(*argv, module=G):
     err, out = io.StringIO(), io.StringIO()
     with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
-        rc = G.main(list(argv))
+        rc = module.main(list(argv))
     return rc, out.getvalue(), err.getvalue()
 
 
@@ -75,6 +77,17 @@ def copy_inputs(dst: Path) -> None:
     tdir = dst / st["traces_dir"]
     tdir.parent.mkdir(parents=True, exist_ok=True)
     tdir.symlink_to(REPO / st["traces_dir"], target_is_directory=True)
+
+
+def copy_committed_outputs(dst: Path) -> None:
+    """Seed a throwaway tree with private copies of the three committed
+    generator outputs instead of a baseline generator run.
+    ``test_committed_files_reproduce`` proves they are byte-for-byte what the
+    generator writes from pristine inputs; each control then mutates its own
+    tree and runs the real generator over it."""
+    dst.mkdir(parents=True, exist_ok=True)
+    for name in (G.REPORT_JSON, G.REPORT_MD, G.ENVELOPE_JSON):
+        shutil.copy2(REPO / "sim/characterization" / name, dst / name)
 
 
 class MetricTests(unittest.TestCase):
@@ -150,7 +163,7 @@ class SpecTableTests(unittest.TestCase):
         # it must parse, and it must not count as ratified.
         proposed = [r for r in G.parse_readme(self.readme)
                     if r["ratification"] == "proposed_pending_keys"]
-        self.assertEqual(len(proposed), 3)
+        self.assertEqual(len(proposed), 2)
         ratified = [r for r in G.parse_readme(self.readme)
                     if r["ratification"] == "ratified"]
         self.assertEqual([r["id"] for r in ratified], [4])
@@ -158,7 +171,7 @@ class SpecTableTests(unittest.TestCase):
     def test_dr7_proposed_disposition_is_not_ratified(self):
         dr = G.parse_dr7((REPO / "spec/decision-records/DR-0007-target-spec-row-ratification.md").read_text(encoding="utf-8"))
         self.assertEqual([n for n in sorted(dr) if dr[n]["state"] == "ratified"], [4])
-        self.assertEqual([n for n in sorted(dr) if dr[n]["state"] == "proposed_pending_keys"], [2, 5, 7])
+        self.assertEqual([n for n in sorted(dr) if dr[n]["state"] == "proposed_pending_keys"], [2, 7])
         # the qualifier is what distinguishes it; a bare "Ratified as written" is ratified
         self.assertIn("proposed", dr[2]["disposition"])
 
@@ -189,7 +202,7 @@ class GeneratedReportTests(unittest.TestCase):
         self.assertEqual(self.rows[4]["ratification"]["state"], "ratified")
         self.assertEqual(self.rows[2]["ratification"]["state"], "proposed_pending_keys")
         self.assertEqual(self.report["summary"]["ratified_rows"], [4])
-        self.assertEqual(self.report["summary"]["proposed_pending_keys_rows"], [2, 5, 7])
+        self.assertEqual(self.report["summary"]["proposed_pending_keys_rows"], [2, 7])
         self.assertNotIn(2, self.report["summary"]["open_unratified_rows"])
 
     def test_row9_reports_measured_startup_failures(self):
@@ -282,7 +295,7 @@ class GeneratedReportTests(unittest.TestCase):
         # #89 record; the #67 record had 0.0228481926.
         self.assertAlmostEqual(w["value"], 0.0228476479, places=8)
         self.assertIn("legacy", [n for n in ms][0])
-        self.assertEqual(self.rows[5]["ratification"]["state"], "proposed_pending_keys")
+        self.assertEqual(self.rows[5]["ratification"]["state"], "open_unratified")
         self.assertEqual(self.rows[5]["verdict"], "pass_partial_coverage")
         self.assertEqual(self.rows[5]["coverage"]["state"], "partial")
         self.assertTrue(any("not continuous coverage" in g for g in self.rows[5]["coverage"]["gaps"]))
@@ -444,9 +457,8 @@ class NegativeControls(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         copy_inputs(self.tmp)
-        rc, _, err = run_main("--root", str(self.tmp))
-        self.assertEqual(rc, 0, err)
         self.out = self.tmp / "sim/characterization"
+        copy_committed_outputs(self.out)
 
     def env_status(self):
         return json.loads((self.out / G.ENVELOPE_JSON).read_text())["status"]
@@ -458,6 +470,33 @@ class NegativeControls(unittest.TestCase):
     def test_baseline_check_passes(self):
         rc, _, err = run_main("--root", str(self.tmp), "--check")
         self.assertEqual(rc, 0, err)
+
+    def test_path_imports_check_their_own_checkout(self):
+        original = REPO / "sim/characterization"
+        for name in ("generate.py", "common.py", "loaders.py", "rows.py"):
+            shutil.copy2(original / name, self.out / name)
+        tools = self.tmp / "sim/tools"
+        tools.mkdir()
+        for helper in ("file_hash.py", "pdk_pin.py"):
+            shutil.copy2(REPO / "sim/tools" / helper, tools / helper)
+        (self.out / G.REPORT_MD).unlink()
+
+        def load_generator(name, directory):
+            spec = importlib.util.spec_from_file_location(name, directory / "generate.py")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+
+        first = load_generator("generate_a", original)
+        second = load_generator("generate_b", self.out)
+        rc, _, err = run_main("--check", module=first)
+        self.assertEqual(rc, 0, err)
+        rc, _, err = run_main("--check", module=second)
+        self.assertEqual(rc, 1, err)
+        self.assertIn(f"{G.REPORT_MD}: missing", err)
+        for helper in (second.metric, second.load_startup, second.row_9_startup):
+            self.assertEqual(Path(inspect.getfile(helper)).parent, self.out)
+        self.assertEqual(Path(inspect.getfile(second._loaders.pdk_pin)).parent, tools)
 
     def test_remove_selected_record_fails_and_clears_pass(self):
         self.pvt().unlink()
@@ -718,20 +757,20 @@ class NegativeControls(unittest.TestCase):
 
     # --- row-7 graded envelope negative controls (issue #317) --------------
 
-    def r7_report(self):
-        sel = json.loads((self.tmp / "sim/characterization/selection.json").read_text())
-        entry = sel["row7_envelope_evidence"]["files"]["report_json"]
-        return self.tmp / entry["path"], entry
-
-    def rewrite_r7_report(self, mutate):
-        path, entry = self.r7_report()
+    def rewrite_envelope(self, sel_key, file_key, mutate):
+        """Mutate one pinned envelope file and re-pin it in selection.json."""
+        selp = self.tmp / "sim/characterization/selection.json"
+        sel = json.loads(selp.read_text())
+        entry = sel[sel_key]["files"][file_key]
+        path = self.tmp / entry["path"]
         doc = json.loads(path.read_text())
         mutate(doc)
         path.write_text(json.dumps(doc, indent=1) + "\n")
-        selp = self.tmp / "sim/characterization/selection.json"
-        sel = json.loads(selp.read_text())
-        sel["row7_envelope_evidence"]["files"]["report_json"]["sha256"] = G.sha256_file(path)
+        entry["sha256"] = G.sha256_file(path)
         selp.write_text(json.dumps(sel))
+
+    def rewrite_r7_report(self, mutate):
+        self.rewrite_envelope("row7_envelope_evidence", "report_json", mutate)
 
     def test_r7_envelope_value_tamper_breaks_the_summary_agreement(self):
         # Repin the report with one graded value bumped: the pinned summary's
@@ -766,18 +805,33 @@ class NegativeControls(unittest.TestCase):
         self.assertIn("disagrees with the legacy iq_a", err)
 
     def test_r7_envelope_dropped_spec_row_tag_is_rejected(self):
-        selp = self.tmp / "sim/characterization/selection.json"
-        sel = json.loads(selp.read_text())
-        entry = sel["row7_envelope_evidence"]["files"]["request_json"]
-        path = self.tmp / entry["path"]
-        req = json.loads(path.read_text())
-        req["measurements"][0].pop("spec_row")
-        path.write_text(json.dumps(req, indent=1) + "\n")
-        entry["sha256"] = G.sha256_file(path)
-        selp.write_text(json.dumps(sel))
+        self.rewrite_envelope("row7_envelope_evidence", "request_json",
+                              lambda doc: doc["measurements"][0].pop("spec_row"))
         rc, _, err = run_main("--root", str(self.tmp))
         self.assertEqual(rc, 1)
         self.assertIn("spec_row", err)
+
+    def test_r7_envelope_probe_record_is_rejected(self):
+        self.rewrite_envelope("row7_envelope_evidence", "provenance_json",
+                              lambda doc: doc.update(probe=True))
+        rc, _, err = run_main("--root", str(self.tmp))
+        self.assertEqual(rc, 1)
+        self.assertIn("a probe is never citable", err)
+
+    def test_r7_envelope_non_derived_measurement_is_rejected(self):
+        self.rewrite_envelope("row7_envelope_evidence", "request_json",
+                              lambda doc: doc["measurements"][0].pop("expr"))
+        rc, _, err = run_main("--root", str(self.tmp))
+        self.assertEqual(rc, 1)
+        self.assertIn("not a derived expr", err)
+
+    def test_r7_envelope_unechoed_solver_tolerances_are_rejected(self):
+        self.rewrite_envelope("row7_envelope_evidence", "report_json",
+                              lambda doc: doc["environment"].update(
+                                  ngspice_options={"reltol": 1e-3, "abstol": 1e-9}))
+        rc, _, err = run_main("--root", str(self.tmp))
+        self.assertEqual(rc, 1)
+        self.assertIn("does not echo them", err)
 
     def test_r7_envelope_design_drift_fails_completeness_not_a_crash(self):
         # Design drift: make the envelope's recorded pin AND the selection's
@@ -786,10 +840,6 @@ class NegativeControls(unittest.TestCase):
         # gate first). Not a pin/tamper problem, so the run completes and the
         # artifact honestly fails its completeness check (stale against the
         # design), like the circuit record's own staleness path.
-        # not a pin/tamper problem, so the artifact is still produced, but it
-        # honestly fails its completeness check (stale against the design) and
-        # the envelope goes to status:fail / exit 1, like the circuit record's
-        # own staleness path.
         selp = self.tmp / "sim/characterization/selection.json"
         sel = json.loads(selp.read_text())
         core = "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice"
@@ -816,15 +866,7 @@ class NegativeControls(unittest.TestCase):
     # --- row-5 graded envelope negative controls (issue #319) --------------
 
     def rewrite_r5(self, key, mutate):
-        selp = self.tmp / "sim/characterization/selection.json"
-        sel = json.loads(selp.read_text())
-        entry = sel["row5_envelope_evidence"]["files"][key]
-        path = self.tmp / entry["path"]
-        doc = json.loads(path.read_text())
-        mutate(doc)
-        path.write_text(json.dumps(doc, indent=1) + "\n")
-        entry["sha256"] = G.sha256_file(path)
-        selp.write_text(json.dumps(sel))
+        self.rewrite_envelope("row5_envelope_evidence", key, mutate)
 
     def r5_set(self, name, value, cid="mos_tt__res_typ__cap_typ/novdd/-40C"):
         def f(doc):
@@ -943,14 +985,22 @@ class NegativeControls(unittest.TestCase):
         self.assertIn("pdk-cmos5l.json", chk["detail"])
         self.assertEqual(self.env_status(), "fail")
 
-    def test_r7_pdk_projection_agrees_with_the_driver_module(self):
-        sys.path.insert(0, str(REPO / "sim/ldo-cmos5l-pvt-sweep"))
-        try:
-            import row_envelope as re_
-        finally:
-            sys.path.pop(0)
-        self.assertEqual(G._pdk_pin_projection_sha256(REPO / "sim/pdk-cmos5l.json"),
-                         re_.pdk_pin_projection_sha256(str(REPO / "sim/pdk-cmos5l.json")))
+    def test_r7_pdk_projection_delegates_to_the_shared_helper(self):
+        pdk_pin = importlib.import_module(".tools.pdk_pin", G._package.partition(".")[0])
+        pin = REPO / "sim/pdk-cmos5l.json"
+        self.assertEqual(G._pdk_pin_projection_sha256(pin), pdk_pin.projection_sha256(pin))
+
+    def test_r7_pdk_pin_missing_key_is_a_generator_error(self):
+        pin = self.tmp / "sim/pdk-cmos5l.json"
+        doc = json.loads(pin.read_text())
+        del doc["subtree"]
+        pin.write_text(json.dumps(doc))
+        rc, _, err = run_main("--root", str(self.tmp))
+        self.assertEqual(rc, 1)
+        self.assertIn("cannot project PDK pin", err)
+        self.assertIn("'subtree'", err)
+        with self.assertRaises(G.GenError):
+            G._pdk_pin_projection_sha256(self.tmp / "sim/no-such-pin.json")
 
     def test_r7_incomplete_pair_is_rejected(self):
         selp = self.tmp / "sim/characterization/selection.json"
@@ -1118,9 +1168,8 @@ class StartupNegativeControls(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         copy_inputs(self.tmp)
-        rc, _, err = run_main("--root", str(self.tmp))
-        self.assertEqual(rc, 0, err)
         self.out = self.tmp / "sim/characterization"
+        copy_committed_outputs(self.out)
         self.selp = self.out / "selection.json"
         self.sel = json.loads(self.selp.read_text())
         self.st = self.sel["startup_evidence"]

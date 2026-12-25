@@ -12,20 +12,25 @@ derived expr (the issue's "the verdict must be `klt sim`'s own"), never as an
 offline subtraction, and the tolerances that bound the difference's numerical
 noise must be pinned in the request too.
 """
+import contextlib
 import copy
+import io
 import json
 import math
 import os
 import shutil
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import row7_envelope as ev  # noqa: E402
 import row_envelope as re_  # noqa: E402
+from item5_citation_fixture import Item5CitationFixture  # noqa: E402
 
 try:                                    # the pinned klt's own grader, when installed
     import klayout_tools.sim as real_grader
@@ -474,7 +479,7 @@ class CommittedRecords(unittest.TestCase):
 
     def test_row7_check_flags_a_stale_cited_record(self):
         self.assertTrue(callable(ev.stale_inputs))
-        self.assertEqual(ev.stale_inputs(ev.cited_record()), [],
+        self.assertEqual(ev.stale_inputs(ev.selected_record()), [],
                          "the committed cited record must be current")
 
     def test_corners_lib_tampering_is_caught(self):
@@ -487,7 +492,7 @@ class CommittedRecords(unittest.TestCase):
                             for p in problems), problems)
 
     def selected_id(self):
-        return ev.cited_record()
+        return ev.selected_record()
 
     def test_selected_record_is_definitive(self):
         # The record characterization CITES (selection.json -- never "the
@@ -526,6 +531,55 @@ class CommittedRecords(unittest.TestCase):
         # ... and the selected-record test still reads selection.json.
         self.test_selected_record_is_definitive()
         self.assertEqual(self.selected_id(), rid)
+
+    def test_check_record_parses_each_document_once(self):
+        # #453: report, request and provenance are each parsed once per
+        # record and handed to every gate. A gate that re-opened report.json
+        # -- or the profile read that re-opened provenance.json -- is the
+        # regression this pins. The standard record has no pair comparison.
+        rid = self.selected_id()
+        with mock.patch.object(json, "load", wraps=json.load) as load:
+            problems = []
+            ev.check_record(rid, problems)
+        self.assertEqual(problems, [])
+        self.assertEqual(
+            sorted(os.path.basename(c.args[0].name) for c in load.call_args_list),
+            ["provenance.json", "report.json", "request.json"])
+
+    def test_an_unreadable_document_is_a_problem_not_a_crash(self):
+        # Before #453 each of these aborted `check` with an uncaught
+        # exception. Fail-closed is kept -- a problem is appended, so the
+        # command exits 1 -- but it is now reported instead of a traceback.
+        def overwrite(text):
+            def apply(path):
+                with open(path, "w") as f:
+                    f.write(text)
+            return apply
+        rid = self.selected_id()
+        cases = [("report.json", overwrite("{not json"), True),
+                 ("report.json", os.remove, True),
+                 ("request.json", os.remove, False),
+                 ("provenance.json", overwrite("[]"), True)]
+        for name, tamper, summ_is_none in cases:
+            with self.subTest(name=name, tamper=tamper):
+                path = os.path.join(self.root, rid, name)
+                tamper(path)
+                problems = []
+                summ = ev.check_record(rid, problems)
+                self.assertEqual(summ is None, summ_is_none, problems)
+                self.assertTrue(any(f"cannot read {name}" in p for p in problems),
+                                problems)
+                shutil.copy2(os.path.join(self._orig, rid, name), path)
+
+    def test_the_check_command_exits_1_on_an_unreadable_record(self):
+        rid = self.selected_id()
+        with open(os.path.join(self.root, rid, "report.json"), "w") as f:
+            f.write("{not json")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = ev.cmd_check(types.SimpleNamespace())
+        self.assertEqual(rc, 1)
+        self.assertIn(f"{rid}: cannot read report.json", err.getvalue())
 
 
 class SubmitPairTarget(unittest.TestCase):
@@ -625,6 +679,207 @@ class PairComparison(unittest.TestCase):
 
     def test_same_tolerances_are_not_a_pair(self):
         self.assertFalse(self.pair(opts_ok=False)["complete"])
+
+
+@unittest.skipUnless(os.path.isdir(ev.ROOT) and ev.records(),
+                     "no committed row7-envelope record")
+class SignoffItem5Coupling(Item5CitationFixture, unittest.TestCase):
+    """The signoff-manifest side of the row-7 citation (issue #358).
+
+    Same contract as test_row5_envelope.py's class, plus the row-7-only
+    rule the curator flagged: the tight-1e-10 pair record is `definitive`,
+    non-probe and shares the standard matrix's byte-identical tb.spice, so
+    ONLY its solver_profile distinguishes it -- the item-5 citation check
+    must refuse it on that alone. Every control runs on a scratch repo +
+    record tree; committed evidence is append-only. The scratch setup
+    itself is the shared item5_citation_fixture (issue #381).
+    """
+
+    RID = "20261121-001957-ed6b0587"             # the standard, cited matrix
+    TIGHT = "20261123-120423-ca4c931d"           # definitive tight-1e-10 pair
+
+    EV = ev
+    ROW_ID = ev.ROW7_ID
+
+    def rewrite_summaries(self, rid):
+        files, _ = ev.summary_files(os.path.join(self.root, rid))
+        for name, text in files.items():
+            with open(os.path.join(self.root, rid, name), "w") as f:
+                f.write(text)
+
+    def make_non_definitive(self):
+        """A scratch copy of the standard matrix that self-verifies but
+        fails -- a standard-profile record refused ONLY for its verdict."""
+        rid = "99991231-235959-failrun"
+        shutil.copytree(os.path.join(self.root, self.RID), os.path.join(self.root, rid))
+        path = os.path.join(self.root, rid, "report.json")
+        rep = json.load(open(path))
+        rep["status"], rep["passed"], rep["failed"] = "fail", 44, 1
+        rep["netlist"]["path"] = self.prefix() + rid + "/tb.spice"
+        for c in rep["corners"]:
+            c["status"] = "fail"
+            for m in c["measurements"]:
+                if m["name"] in ev.GRADED:
+                    m["status"], m["value"] = "fail", 31e-6
+        json.dump(rep, open(path, "w"), indent=1)
+        prov_path = os.path.join(self.root, rid, "provenance.json")
+        prov = json.load(open(prov_path))
+        prov["record_id"] = rid
+        json.dump(prov, open(prov_path, "w"), indent=1, sort_keys=True)
+        self.rewrite_summaries(rid)
+        return rid
+
+    def make_probe(self):
+        """A scratch 2-corner probe of the standard matrix: byte-identical
+        tb.spice, request rewritten for the probe coordinates, summaries
+        regenerated -- a record that fully self-verifies and is refused
+        only as a citation."""
+        rid = "99991231-235959-probe"
+        shutil.copytree(os.path.join(self.root, self.RID), os.path.join(self.root, rid))
+        prov_path = os.path.join(self.root, rid, "provenance.json")
+        prov = json.load(open(prov_path))
+        prov["record_id"] = rid
+        prov["probe"] = True
+        template = open(os.path.join(ev.REPO, ev.TEMPLATE)).read()
+        files = ev.request_files(prov["substitutions"], ev.coords(probe=True),
+                                 template)
+        for name, text in files.items():
+            with open(os.path.join(self.root, rid, name), "w") as f:
+                f.write(text)
+        path = os.path.join(self.root, rid, "report.json")
+        rep = json.load(open(path))
+        keep = {ev.corner_id(*c) for c in ev.coords(probe=True)}
+        rep["corners"] = [c for c in rep["corners"] if c["corner_id"] in keep]
+        rep["corner_count"] = rep["passed"] = len(rep["corners"])
+        rep["netlist"]["path"] = self.prefix() + rid + "/tb.spice"
+        rep["environment"]["models_lib_sha256"] = ev.sha256_file(
+            os.path.join(self.root, rid, "corners.lib"))
+        json.dump(rep, open(path, "w"), indent=1)
+        json.dump(prov, open(prov_path, "w"), indent=1, sort_keys=True)
+        self.rewrite_summaries(rid)
+        return rid
+
+    def test_uncited_item5_passes_and_resolves_to_nothing(self):
+        self.drop_row_members()
+        self.assertEqual(ev.cited_record(), (None, None))
+        self.assertEqual(self.check(), 0)
+        self.assertIn("cites no row7-envelope record", self.stderr)
+
+    def test_well_formed_citation_of_the_standard_matrix_passes(self):
+        self.cite(self.RID)
+        self.assertEqual(ev.cited_record(),
+                         (self.RID, "sha256:" + ev.sha256_file(
+                             os.path.join(self.root, self.RID, "tb.spice"))))
+        self.assertEqual(self.check(), 0)
+        self.assertIn("signoff item 5 cites " + self.RID, self.stdout.getvalue())
+
+    def test_probe_record_cited_is_refused(self):
+        # Byte-identical tb.spice (the pin matches -- no content_hash
+        # problem), a self-verifying record; only the verdict refuses it.
+        self.cite(self.make_probe())
+        self.assertEqual(self.check(), 1)
+        self.assertIn("not definitive", self.stderr)
+        self.assertNotIn("content_hash", self.stderr)
+        self.assertNotIn("solver_profile", self.stderr)
+
+    def test_non_definitive_standard_record_cited_is_refused(self):
+        self.cite(self.make_non_definitive())
+        self.assertEqual(self.check(), 1)
+        self.assertIn("not definitive", self.stderr)
+        self.assertNotIn("solver_profile", self.stderr)
+
+    def test_tight_profile_pair_cited_is_refused(self):
+        # The curator-flagged trap: definitive, non-probe, tb.spice
+        # byte-identical to the standard matrix's -- solver_profile is the
+        # ONLY offline signal, and it must be enough.
+        self.cite(self.TIGHT)
+        self.assertEqual(self.check(), 1)
+        self.assertIn("solver_profile", self.stderr)
+        self.assertNotIn("not definitive", self.stderr)
+        self.assertNotIn("content_hash", self.stderr)
+
+    def test_foreign_rows_is_refused(self):
+        self.cite(self.RID, rows=["dr0007-row5-line-load-regulation"])
+        with self.assertRaises(ev.Error):
+            ev.cited_record()
+        self.assertEqual(self.check(), 1)
+        self.assertIn("declares rows", self.stderr)
+
+    def test_missing_rows_is_refused(self):
+        self.cite(self.RID, omit_rows=True)
+        with self.assertRaises(ev.Error):
+            ev.cited_record()
+        self.assertEqual(self.check(), 1)
+        self.assertIn("declares rows", self.stderr)
+
+    def test_duplicate_driver_member_is_refused(self):
+        self.cite(self.RID)
+        self.cite(self.RID)
+        with self.assertRaises(ev.Error):
+            ev.cited_record()
+        self.assertEqual(self.check(), 1)
+        self.assertIn("exactly one", self.stderr)
+
+    def test_wrong_content_hash_pin_is_refused(self):
+        self.cite(self.RID, content_hash="sha256:" + ev.sha256_file(
+            os.path.join(self.root, self.RID, "report.json")))
+        self.assertEqual(self.check(), 1)
+        self.assertIn("content_hash", self.stderr)
+
+    def test_uncommitted_record_cited_is_refused(self):
+        self.cite("20260101-000000-nope")
+        self.assertEqual(self.check(), 1)
+        self.assertIn("not committed", self.stderr)
+
+    def test_wrong_file_shape_is_refused(self):
+        self.cite(self.RID, file=self.prefix() + self.RID + "/request.json")
+        with self.assertRaises(ev.Error):
+            ev.cited_record()
+        self.assertEqual(self.check(), 1)
+        self.assertIn("must be", self.stderr)
+
+    def test_nested_record_id_path_is_refused(self):
+        self.cite("a/b", content_hash="sha256:" + "0" * 64)
+        with self.assertRaises(ev.Error):
+            ev.cited_record()
+        self.assertEqual(self.check(), 1)
+        self.assertIn("must be", self.stderr)
+
+    def test_tampered_tb_spice_on_the_cited_record_is_refused(self):
+        self.cite(self.RID)
+        with open(os.path.join(self.root, self.RID, "tb.spice"), "a") as f:
+            f.write("* tampered\n")
+        self.assertEqual(self.check(), 1)
+        self.assertIn("content_hash", self.stderr)
+
+    def test_stale_input_on_the_cited_record_is_refused(self):
+        self.cite(self.RID)
+        with open(os.path.join(self.repo, "design/sg13cmos5l/netlist/"
+                            "ldo_erramp_cmos5l.spice"), "a") as f:
+            f.write("* touched\n")
+        self.assertEqual(self.check(), 1)
+        self.assertIn("changed since the run", self.stderr)
+
+    def test_the_selection_json_side_stays_active(self):
+        # AC: the item-8 selection checks (record id and pair evidence)
+        # must survive the item-5 addition.
+        sel_path = os.path.join(self.repo, "sim", "characterization",
+                                "selection.json")
+        sel = json.load(open(sel_path))
+        sel["row7_envelope_evidence"]["id"] = "20260101-000000-nope"
+        json.dump(sel, open(sel_path, "w"), indent=2)
+        self.assertEqual(self.check(), 1)
+        self.assertIn("selection.json cites row-7 record", self.stderr)
+
+    def test_the_pair_evidence_side_stays_active(self):
+        sel_path = os.path.join(self.repo, "sim", "characterization",
+                                "selection.json")
+        sel = json.load(open(sel_path))
+        sel["row7_envelope_evidence"]["pair_evidence"]["tight_record_id"] = \
+            "20260101-000000-nope"
+        json.dump(sel, open(sel_path, "w"), indent=2)
+        self.assertEqual(self.check(), 1)
+        self.assertIn("pair record", self.stderr)
 
 
 if __name__ == "__main__":

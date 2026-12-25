@@ -40,6 +40,10 @@ Iq, and the fleet path drops the AC templates' informational `op` echo
 (batch_backend.py parses the .control block and forwards one analysis).
 
 Subcommands:
+    points                            print TSV deck parameters and bench ids
+    validate-dc DC_CSV COMMITTED_E1_CSV
+        check the local scaled-divider operating point against the E1 P5 baseline
+    check-probe CORNERS_DIR PID           check model preload and loop gain for the 1x/1x P5 probe
     design-copy SRC OUT --w W --l L
         write the overridden copy; at 1x/1x it must be byte-identical to SRC
     patch-deck DECK --bench B --design COPY --w W --l L
@@ -68,10 +72,13 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import ac_sweep  # noqa: E402
 import ac_metrics as am  # noqa: E402
+import cc_width  # noqa: E402 -- the one XCc width-substitution guard (#482)
 import e1_oppoints as e1  # noqa: E402
 from dc_metrics import read_wrdata  # noqa: E402
+from file_hash import sha256_file  # noqa: E402 -- the one sha256-file helper (#362)
 
 BENCH = "e4"
 
@@ -102,13 +109,12 @@ BASELINE_STEM = "dyn_ss_125c_rwcs_i0ua_c3450nf_e0mohm"
 # The committed instantiation lines this contract owns, as
 # design/sg13cmos5l/netlist/ldo_core_cmos5l.spice spells them. A drift in any
 # of them fails the substitution loudly instead of simulating nominal.
-CC_NOMINAL_W = "170e-6"
+# The Cc half -- the committed XCc line (it carries the MoM-cap options after
+# l=30e-6; only the w= token is rewritten) and its guard -- is the one in
+# sim/tools/cc_width.py (#482), shared with run_sweep.sh's Cc sweeps and E3;
+# only the R_div half is defined here.
+CC_NOMINAL_W = cc_width.CC_NOMINAL_W
 RDIV_NOMINAL_L = "25.43e-6"
-# The committed XCc line carries the MoM-cap options after l=30e-6
-# (`XCc OUT MZ cap_cmomi w=170e-6 l=30e-6 mmin=1 mmax=4 feed=double
-# subblock=0 m=1 mm_ok=1`); only the w= token is rewritten, as
-# run_sweep.sh's subst_cc_width() sed does.
-_CC_LINE_RE = re.compile(r"^(XCc OUT MZ cap_cmomi )w=(\S+)( l=30e-6\b.*)$", re.MULTILINE)
 _CC_PREFIX = "XCc OUT MZ cap_cmomi "
 DIVIDER_LEGS = {
     "XRtop": f"XRtop VOUT FB VSS rhigh w=1e-6 l={RDIV_NOMINAL_L} m=1 b=7",
@@ -156,37 +162,36 @@ def design_copy_name(key):
 
 
 def _count_line(text, line):
-    return len(re.findall(r"^" + re.escape(line) + r"$", text, re.MULTILINE))
+    return text.splitlines().count(line)
 
 
 def _replace_line(text, old, new, what):
-    n = _count_line(text, old)
-    if n != 1:
-        raise OverrideError(f"{what}: expected exactly one line '{old}', found {n}")
-    return re.sub(r"^" + re.escape(old) + r"$", lambda _m: new, text, flags=re.MULTILINE)
+    lines = text.splitlines(keepends=True)
+    matches = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == old]
+    if len(matches) != 1:
+        raise OverrideError(f"{what}: expected exactly one line '{old}', found {len(matches)}")
+    i = matches[0]
+    lines[i] = new + lines[i][len(old):]
+    return "".join(lines)
 
 
 def _cc_widths(text):
     """The w= token of every `XCc OUT MZ cap_cmomi w=... l=30e-6` line."""
-    return _CC_LINE_RE.findall(text)
+    return cc_width.xcc_widths(text)
 
 
 def subst_cc(text, w):
     """Rewrite the w= token of the committed XCc instantiation to `w`,
     leaving the rest of the line (l=30e-6 and the MoM-cap options) and every
-    other line untouched. Fails unless exactly one XCc line is found and its
-    width is the committed one -- the fail-if-no-op rule of run_sweep.sh's
-    subst_cc_width(), made unconditional so a drifted line is caught at 1x
-    as well."""
-    found = _cc_widths(text)
-    if len(found) != 1:
-        raise OverrideError(f"Cc width -> {w}: expected exactly one XCc OUT MZ cap_cmomi "
-                            f"line at l=30e-6, found {len(found)}")
-    head, found_w, tail = found[0]
-    if found_w != CC_NOMINAL_W:
-        raise OverrideError(f"Cc width -> {w}: the XCc line's w= is {found_w}, "
-                            f"not the committed {CC_NOMINAL_W}")
-    return _CC_LINE_RE.sub(lambda _m: f"{head}w={w}{tail}", text)
+    other line untouched: the shared guard (sim/tools/cc_width.py, #482),
+    which fails unless exactly one XCc line is found and its width is the
+    committed one -- unconditionally, so a drifted line is caught at 1x as
+    well -- re-raised here as OverrideError so this module's CLI keeps its
+    exit-4 refusal."""
+    try:
+        return cc_width.subst_cc_width(text, w)
+    except cc_width.CcSubstitutionError as exc:
+        raise OverrideError(str(exc)) from exc
 
 
 def subst_rdiv(text, l, expect):
@@ -222,7 +227,7 @@ def verify_deck(deck_text, include_text, bench, w, l):
     .include names. Raises OverrideError when:
       - the deck names no, or more than one, .include target, or the file it
         names does not hold `include_text`;
-      - the copy's XCc line is not present exactly once at w, or its
+      - the copy lacks a single unambiguous XCc card at w and CC_L, or its
         XRtop/XRbot not exactly once each at l (they reach every bench
         through the include);
       - a leg the bench flattens or replicates (BENCH_DECK_LEGS) is not in
@@ -232,13 +237,17 @@ def verify_deck(deck_text, include_text, bench, w, l):
     targets = _INCLUDE_RE.findall(deck_text)
     if len(targets) != 1:
         raise OverrideError(f"{bench} deck: {len(targets)} .include lines, expected exactly 1")
-    with open(targets[0], encoding="utf-8") as fh:
+    # No newline translation: it would turn a carriage return on the XCc card
+    # into a line end, which ngspice does not read as one (#495).
+    with open(targets[0], encoding="utf-8", newline="") as fh:
         on_disk = fh.read()
     if on_disk != include_text:
         raise OverrideError(f"{bench} deck: the .include target {targets[0]} is not the "
                             "overridden design-netlist copy")
-    if [cw for _, cw, _ in _cc_widths(include_text)] != [w]:
+    if not cc_width.has_xcc_geometry(on_disk, w):
         raise OverrideError(f"{bench} deck: the copy does not carry exactly one XCc line at w={w}")
+    if cc_width.xcc_instance_count(deck_text):
+        raise OverrideError(f"{bench} deck: an XCc instance outside the design-netlist copy")
     for inst in CORE_LEGS:
         want = DIVIDER_LEGS[inst].replace(f"l={RDIV_NOMINAL_L}", f"l={l}")
         if _count_line(include_text, want) != 1:
@@ -259,14 +268,14 @@ def verify_deck(deck_text, include_text, bench, w, l):
 
 
 def cmd_design_copy(a):
-    with open(a.src, encoding="utf-8") as fh:
+    with open(a.src, encoding="utf-8", newline="") as fh:
         src = fh.read()
     out = overridden_design_netlist(src, a.w, a.l)
     if a.w == CC_NOMINAL_W and a.l == RDIV_NOMINAL_L and out != src:
         raise OverrideError("the 1x/1x copy is not byte-identical to the committed netlist")
     if os.path.abspath(a.out) == os.path.abspath(a.src):
         raise OverrideError("refusing to write the override over the committed netlist")
-    with open(a.out, "w", encoding="utf-8") as fh:
+    with open(a.out, "w", encoding="utf-8", newline="") as fh:
         fh.write(out)
     return 0
 
@@ -274,7 +283,7 @@ def cmd_design_copy(a):
 def cmd_patch_deck(a):
     with open(a.deck, encoding="utf-8") as fh:
         deck = fh.read()
-    with open(a.design, encoding="utf-8") as fh:
+    with open(a.design, encoding="utf-8", newline="") as fh:
         include_text = fh.read()
     patched = subst_rdiv(deck, a.l, BENCH_DECK_LEGS[a.bench])
     verify_deck(patched, include_text, a.bench, a.w, a.l)
@@ -375,13 +384,6 @@ _MODEL_FAIL_RE = re.compile(
     r"Unknown model type|fatal error", re.IGNORECASE)
 
 
-def _sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        h.update(fh.read())
-    return h.hexdigest()
-
-
 def deck_provenance(record, corners_dir):
     """{point_id: (ok, why)} -- from the committed fleet provenance, that
     the override is what the worker simulated, per deck:
@@ -399,7 +401,7 @@ def deck_provenance(record, corners_dir):
     if not os.path.isfile(pts):
         return out
     with open(os.path.join(HERE, "..", "..", "design", "sg13cmos5l", "netlist",
-                           "ldo_core_cmos5l.spice"), encoding="utf-8") as fh:
+                           "ldo_core_cmos5l.spice"), encoding="utf-8", newline="") as fh:
         committed = fh.read()
     want = {}
     for rdiv, cc in POINTS:
@@ -459,6 +461,14 @@ def deck_provenance(record, corners_dir):
                         problems.append(f"tb.spice does not carry {inst} at l={l}")
             out[pid] = (not problems, "; ".join(problems))
     return out
+
+
+def _point_groups(prov):
+    path = os.path.join(prov, "points.tsv")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8", newline="") as fh:
+        return {r["point_id"]: r["group"] for r in csv.DictReader(fh, delimiter="\t")}
 
 
 def models_loaded(corners_dir):
@@ -629,13 +639,6 @@ def _reduce(rid, corners_dir, out_csv, out_json):
 
 
 # ---- record md ------------------------------------------------------------ #
-def _sha16(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        h.update(fh.read())
-    return h.hexdigest()[:16]
-
-
 def _backend(corners_dir):
     out = {}
     bp = os.path.join(corners_dir, "_batch", "backend.json")
@@ -682,16 +685,6 @@ def _db(x, sig=2):
     except (TypeError, ValueError):
         return "n/a"
     return f"{v:.{sig}f}" if math.isfinite(v) else "n/a"
-
-
-def _amp(x, sig=3):
-    try:
-        v = float(x)
-    except (TypeError, ValueError):
-        return "n/a"
-    if not math.isfinite(v):
-        return "n/a"
-    return f"{v * 1e6:.{sig}f} uA" if abs(v) < 1e-3 else f"{v * 1e3:.{sig}f} mA"
 
 
 def _baseline_reading():
@@ -755,18 +748,12 @@ def record_md_text(rid):
     copies = {}
     for m in manifest:
         copies.setdefault(os.path.basename(m["design_netlist"]), m["design_netlist_sha256"])
-    committed_sha = _sha16(os.path.join(sim, "..", "..", "design", "sg13cmos5l", "netlist",
-                                        "ldo_core_cmos5l.spice"))
+    committed_sha = sha256_file(os.path.join(sim, "..", "..", "design", "sg13cmos5l", "netlist",
+                                             "ldo_core_cmos5l.spice"), 16)
     pdk = manifest[0]["pdk"] if manifest else "unknown"
     git_sha = rid.split("-")[2] if rid.count("-") >= 2 else "unknown"
-    group_of = {}
     prov = os.path.join(sim, "corners", rid, "_batch")
-    if os.path.isfile(os.path.join(prov, "points.tsv")):
-        with open(os.path.join(prov, "points.tsv"), encoding="utf-8") as fh:
-            header = fh.readline().rstrip("\n").split("\t")
-            for ln in fh:
-                r = dict(zip(header, ln.rstrip("\n").split("\t")))
-                group_of[r["point_id"]] = r["group"]
+    group_of = _point_groups(prov)
 
     L = []
     A = L.append
@@ -1091,7 +1078,10 @@ def cmd_check(a):
         if not _same(os.path.join(tmp, "r.json"), os.path.join(ev, "e4-report.json")):
             bad.append("reduction JSON differs from the committed one")
         md = os.path.join(rec, f"{rid}.{BENCH}.md")
-        committed_md = open(md, encoding="utf-8").read() if os.path.isfile(md) else None
+        committed_md = None
+        if os.path.isfile(md):
+            with open(md, encoding="utf-8") as fh:
+                committed_md = fh.read()
         regenerated = record_md_text(rid)
         if committed_md != regenerated:
             bad.append("record md differs from the committed one")
@@ -1105,8 +1095,62 @@ def cmd_check(a):
     return 0
 
 
-def _print(text):
-    print(text)
+def cmd_points(_a):
+    for rdiv, cc in POINTS:
+        key = point_key(rdiv, cc)
+        print(rdiv, RDIV_LEVELS[rdiv], cc, CC_LEVELS[cc], key,
+              *(point_id(bench, key) for bench in BENCHES), sep="\t")
+    return 0
+
+
+def cmd_validate_dc(a):
+    dc, failed = dc_reading(a.dc_csv, None, e1.CC_F_NOMINAL)
+    # Liveness is measured only by the fleet, never by this local deck.
+    failures = [name for name in failed if name != "liveness"]
+    if failures:
+        print(f"validate: failed DC checks: {', '.join(failures)}", file=sys.stderr)
+        return 1
+    with open(a.committed_e1_csv, encoding="utf-8", newline="") as fh:
+        p5 = next((row for row in csv.DictReader(fh) if row["point"] == "P5"), None)
+    if p5 is None:
+        raise ValueError(f"{a.committed_e1_csv}: missing P5 operating point")
+    committed_idiv = float(p5["op:i(vdivsense)"])
+    if not math.isfinite(committed_idiv) or committed_idiv <= 0:
+        raise ValueError(f"{a.committed_e1_csv}: invalid P5 divider current {committed_idiv} A")
+    idiv = dc["dc:i_div_a"]
+    if not idiv > 1.5 * committed_idiv:
+        print(f"validate: replica divider current {idiv:.4e} A did not rise "
+              f"above 1.5 times the committed 1x value {committed_idiv:.4e} A", file=sys.stderr)
+        return 1
+    print(f"validate: VOUT {dc['dc:vout_v']:.6f} V; I_div replica {idiv:.4e} A, "
+          f"pass {dc['dc:i_div_pass_a']:.4e} A (committed 1x {committed_idiv:.4e} A; "
+          f"measured ratio {idiv / committed_idiv:.3f}x); Iq {dc['dc:iq_a']:.4e} A")
+    return 0
+
+
+def cmd_check_probe(a):
+    baseline_pid = point_id("loopgain", BASELINE_KEY)
+    if a.pid != baseline_pid:
+        print(f"probe: expected baseline point {baseline_pid}, got {a.pid}", file=sys.stderr)
+        return 1
+    ok, why = models_loaded(a.corners_dir).get(a.pid, (False, f"no provenance for {a.pid}"))
+    if not ok:
+        print(f"probe: model load NOT confirmed: {why}", file=sys.stderr)
+        return 1
+    prov = os.path.join(a.corners_dir, "_batch")
+    with open(os.path.join(prov, "backend.json"), encoding="utf-8") as fh:
+        backend = json.load(fh)
+    group = _point_groups(prov)[a.pid]
+    job = next(j for j in backend["jobs"] if j["group"] == group)
+    r = loopgain_reading(os.path.join(a.corners_dir, a.pid + "_ac.csv"))
+    print(f"probe: OSDI preload verified {len(job['osdi_preload_verified'])}/6 "
+          f"(job {job['job_id']}, runner klt {job['runner_klt_version']}, "
+          f"engine {backend['engines']})")
+    print(f"probe: 1x/1x P5 loop gain: f_ug {r['lg:f_ug_hz']:.2f} Hz, "
+          f"PM {r['lg:pm_deg']:.2f} deg ({r['lg:pm_verdict']}), "
+          f"GM {r['lg:gm_db']:.2f} dB ({r['lg:gm_verdict']}: {r['lg:gm_reasons']})")
+    print("probe: committed P5 (DR-0015 row): f_ug 1052 Hz, PM 17.61 deg, "
+          "GM 64.26 dB (ambiguous: ceiling_unbounded)")
     return 0
 
 
@@ -1146,18 +1190,16 @@ def main(argv=None):
     c.add_argument("--record", required=True)
     c.set_defaults(func=cmd_check)
 
-    rdiv_choices = sorted({p[0] for p in POINTS})
-    cc_choices = sorted({p[1] for p in POINTS})
-    k = sub.add_parser("point-key", help="print the point key for an (R_div, Cc) label pair")
-    k.add_argument("rdiv_label", choices=rdiv_choices)
-    k.add_argument("cc_label", choices=cc_choices)
-    k.set_defaults(func=lambda a: _print(point_key(a.rdiv_label, a.cc_label)))
+    sub.add_parser("points").set_defaults(func=cmd_points)
+    v = sub.add_parser("validate-dc")
+    v.add_argument("dc_csv")
+    v.add_argument("committed_e1_csv")
+    v.set_defaults(func=cmd_validate_dc)
 
-    i = sub.add_parser("point-id", help="print the batch point id for (bench, R_div, Cc)")
-    i.add_argument("bench", choices=BENCHES)
-    i.add_argument("rdiv_label", choices=rdiv_choices)
-    i.add_argument("cc_label", choices=cc_choices)
-    i.set_defaults(func=lambda a: _print(point_id(a.bench, point_key(a.rdiv_label, a.cc_label))))
+    probe = sub.add_parser("check-probe")
+    probe.add_argument("corners_dir")
+    probe.add_argument("pid")
+    probe.set_defaults(func=cmd_check_probe)
 
     a = ap.parse_args(argv)
     try:

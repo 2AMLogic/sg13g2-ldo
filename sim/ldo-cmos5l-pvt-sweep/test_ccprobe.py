@@ -9,11 +9,12 @@ is cheap and read-only):
   * the width table agrees with run_sweep.sh's own Cc block AND with the
     committed design netlist's XCc line -- the three copies of the contract
     (ccprobe.py, run_sweep.sh, the design) cannot drift;
-  * subst_cc_width() replaces only XCc's w= token, returns the input
-    unchanged for 1x, and RAISES -- never a silent no-op -- on a drifted
-    nominal width, a renamed node, an absent line, a second occurrence or an
-    unknown label (the Python equivalent of run_sweep.sh subst_cc_width's
-    exit-4 FATAL);
+  * subst_cc_width() -- a thin adapter over the shared guard
+    (sim/tools/cc_width.py, #482) at the label's width -- replaces only XCc's
+    w= token, returns the input unchanged for 1x, and RAISES -- never a
+    silent no-op -- on a drifted nominal width, a renamed node, an absent
+    line, a second occurrence or an unknown label, at 1x as well (the Python
+    equivalent of run_sweep.sh subst_cc_width's exit-4 FATAL);
   * the point ids cannot collide across the three Cc labels;
   * the f_ug-vs-Cc slope machinery reports the branch premise honestly
     (unequal crossing counts -> not single-branch -> the probe does not
@@ -27,51 +28,18 @@ is cheap and read-only):
 import math
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import cc_width  # noqa: E402 -- the shared XCc width-substitution guard (#482)
 import ccprobe as c  # noqa: E402
 import ac_metrics as am  # noqa: E402
-
-
-# ---- shared contract functions (also called by run_ccprobe.sh at runtime) - #
-def width_table_matches_run_sweep():
-    """ccprobe.CC_WIDTHS / CC_NOMINAL_W must equal run_sweep.sh's own Cc
-    block (the shell table is the contract of record; this module mirrors it
-    so the substitution is unit-testable)."""
-    with open(os.path.join(HERE, "run_sweep.sh"), encoding="utf-8") as fh:
-        sh = fh.read()
-    m = re.search(r'^CC_NOMINAL_W="([^"]+)"', sh, re.M)
-    if not m or m.group(1) != c.CC_NOMINAL_W:
-        raise AssertionError(
-            f"CC_NOMINAL_W drifted: run_sweep.sh has {m and m.group(1)!r}, "
-            f"ccprobe.py has {c.CC_NOMINAL_W!r}")
-    block = re.search(r"declare -A CC_WIDTHS=\(([^)]*)\)", sh, re.M)
-    if not block:
-        raise AssertionError("run_sweep.sh lost its declare -A CC_WIDTHS block")
-    shell_table = dict(re.findall(r'\["([^"]+)"\]="([^"]+)"', block.group(1)))
-    if shell_table != c.CC_WIDTHS:
-        raise AssertionError(
-            f"CC_WIDTHS drifted: run_sweep.sh has {shell_table}, "
-            f"ccprobe.py has {c.CC_WIDTHS}")
-
-
-def nominal_width_tracks_design_netlist():
-    """CC_NOMINAL_W must still be what the committed design netlist draws:
-    exactly one XCc line, matching the token this contract substitutes (the
-    same invariant run_sweep.sh's subst_cc_width enforces with its exit-4
-    FATAL -- here it is asserted, not armed)."""
-    with open(c.DESIGN_NETLIST, encoding="utf-8") as fh:
-        text = fh.read()
-    n = text.count(c.XCc_TOKEN)
-    if n != 1:
-        raise AssertionError(
-            f"design netlist {c.DESIGN_NETLIST} carries {n} occurrences of "
-            f"the expected XCc prefix ({c.XCc_TOKEN!r}); CC_NOMINAL_W/CC_L "
-            "have drifted from the design")
 
 
 def driver_record_naming_uses_bench():
@@ -123,11 +91,52 @@ def _row_for(trace_path, label="1x"):
 
 
 class WidthTableContract(unittest.TestCase):
+    def test_widths_cli_emits_driver_rows_in_campaign_order(self):
+        table = subprocess.check_output(
+            [sys.executable, os.path.join(HERE, "ccprobe.py"), "widths"], text=True)
+        self.assertEqual([row.split("\t") for row in table.splitlines()],
+                         [[label, c.point_id(label), c.cc_w(label), c.cc_w_desc(label)]
+                          for label in c.CC_LABELS])
+
+    def test_contract_and_bench_cli(self):
+        cmd = [sys.executable, os.path.join(HERE, "ccprobe.py")]
+        subprocess.run(cmd + ["check-contract"], check=True, capture_output=True)
+        self.assertEqual(subprocess.check_output(cmd + ["bench"], text=True).strip(), c.BENCH)
+
+    def test_contract_rejects_sweep_table_and_design_drift(self):
+        with mock.patch.dict(c.CC_WIDTHS, {"2x": "85e-6"}):
+            with self.assertRaisesRegex(ValueError, "CC_WIDTHS drifted"):
+                c.width_table_matches_run_sweep()
+        with open(c.DESIGN_NETLIST, encoding="utf-8") as fh:
+            drifted = fh.read().replace("XCc OUT MZ cap_cmomi w=170e-6",
+                                        "XCc OUT MZ cap_cmomi w=200e-6", 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "drifted.spice")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(drifted)
+            with mock.patch.object(c, "DESIGN_NETLIST", path):
+                with self.assertRaisesRegex(ValueError, "carries 0 occurrences of the expected XCc prefix"):
+                    c.nominal_width_tracks_design_netlist()
+
+    def test_check_vout_cli(self):
+        cmd = [sys.executable, os.path.join(HERE, "ccprobe.py"), "check-vout"]
+        for value, rc in (("1.7", 0), ("1.9", 0), ("1.699", 1), ("1.901", 1),
+                          ("inf", 1), ("", 1), ("bad", 1)):
+            with self.subTest(value=value):
+                result = subprocess.run(cmd + [value], capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, rc, result.stderr)
+
+    def test_negative_exponent_vout_reports_regulation_failure(self):
+        result = subprocess.run([sys.executable, os.path.join(HERE, "ccprobe.py"),
+                                 "check-vout", "--", "-1E-07"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("VOUT op '-1E-07' outside the 1.7-1.9 V regulation band", result.stderr)
+
     def test_width_table_matches_run_sweep(self):
-        width_table_matches_run_sweep()
+        c.width_table_matches_run_sweep()
 
     def test_nominal_width_tracks_design_netlist(self):
-        nominal_width_tracks_design_netlist()
+        c.nominal_width_tracks_design_netlist()
 
     def test_driver_record_naming_uses_bench(self):
         driver_record_naming_uses_bench()
@@ -194,31 +203,77 @@ class SubstitutionContract(unittest.TestCase):
     def test_negctl_absent_line_raises(self):
         absent = "\n".join(ln for ln in self.nominal.splitlines()
                            if not ln.startswith("XCc")) + "\n"
-        with self.assertRaises(c.CcSubstitutionError):
+        with self.assertRaises(c.CcSubstitutionError) as cm:
             c.subst_cc_width(absent, "0.5x")
+        self.assertEqual(str(cm.exception),
+                         f"Cc width substitution to 85e-6 did not find the expected XCc line "
+                         f"prefix ({c.XCc_TOKEN!r}); the deck text has drifted and an "
+                         "override applied to it would not reach the deck")
 
     def test_negctl_second_occurrence_raises(self):
         twice = self.nominal + self.nominal
-        with self.assertRaises(c.CcSubstitutionError):
+        with self.assertRaises(c.CcSubstitutionError) as cm:
             c.subst_cc_width(twice, "0.5x")
+        self.assertEqual(str(cm.exception), "expected exactly one XCc compensation-cap line, found 2")
+
+    def test_negctl_second_xcc_line_at_another_width_raises(self):
+        """A second XCc line the old prefix replace did not see (it counted
+        only the committed token) must refuse: a deck carrying both widths is
+        not a Cc experiment."""
+        twice = self.nominal + self.nominal.replace("w=170e-6", "w=85e-6")
+        for lab in ("1x", "0.5x"):
+            with self.subTest(label=lab), self.assertRaises(c.CcSubstitutionError):
+                c.subst_cc_width(twice, lab)
+
+    def test_negctl_refuses_at_1x(self):
+        """1x is not exempt: the committed width must be found exactly once
+        for the nominal label too, so a stale baseline cannot pass as a no-op."""
+        drifted = self.nominal.replace("w=170e-6", "w=200e-6")
+        absent = "\n".join(ln for ln in self.nominal.splitlines()
+                           if not ln.startswith("XCc")) + "\n"
+        for name, bad in (("drifted", drifted), ("absent", absent),
+                          ("duplicate", self.nominal + self.nominal)):
+            with self.subTest(variant=name), self.assertRaises(c.CcSubstitutionError):
+                c.subst_cc_width(bad, "1x")
+
+    def test_adapter_is_the_shared_guard_at_the_label_width(self):
+        for lab in c.CC_LABELS:
+            with self.subTest(label=lab):
+                self.assertEqual(c.subst_cc_width(self.nominal, lab),
+                                 cc_width.subst_cc_width(self.nominal, c.cc_w(lab)))
 
     def test_unknown_label_raises(self):
         with self.assertRaises(c.CcSubstitutionError):
             c.subst_cc_width(self.nominal, "3x")
 
     def test_subst_subcommand_fails_with_exit_4(self):
-        """The CLI mirror of run_sweep.sh's exit-4 FATAL."""
+        """The CLI mirror of run_sweep.sh's exit-4 FATAL, at 1x too."""
         import subprocess
         with tempfile.TemporaryDirectory() as tmp:
             drifted = os.path.join(tmp, "drifted.spice")
             with open(drifted, "w") as fh:
                 fh.write(self.nominal.replace("w=170e-6", "w=200e-6"))
-            rc = subprocess.call(
-                [sys.executable, os.path.join(HERE, "ccprobe.py"), "subst",
-                 drifted, os.path.join(tmp, "out.spice"), "2x"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            self.assertEqual(rc, 4, "drifted deck must exit 4, not 0")
-            self.assertFalse(os.path.exists(os.path.join(tmp, "out.spice")))
+            for label in ("2x", "1x"):
+                out = os.path.join(tmp, f"out-{label}.spice")
+                rc = subprocess.call(
+                    [sys.executable, os.path.join(HERE, "ccprobe.py"), "subst",
+                     drifted, out, label],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(rc, 4, f"drifted deck at {label} must exit 4, not 0")
+                self.assertFalse(os.path.exists(out))
+
+    def test_subst_subcommand_preserves_line_endings(self):
+        src_bytes = self.nominal.replace("\n", "\r\n").rstrip().encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = os.path.join(tmp, "src.spice"), os.path.join(tmp, "out.spice")
+            with open(src, "wb") as fh:
+                fh.write(src_bytes)
+            for label, w in (("1x", b"170e-6"), ("0.5x", b"85e-6")):
+                with self.subTest(label=label):
+                    subprocess.run([sys.executable, os.path.join(HERE, "ccprobe.py"),
+                                    "subst", src, out, label], check=True)
+                    with open(out, "rb") as fh:
+                        self.assertEqual(fh.read(), src_bytes.replace(b"w=170e-6", b"w=" + w))
 
 
 class PointIdContract(unittest.TestCase):
@@ -341,7 +396,7 @@ class LikeForLikeGate(unittest.TestCase):
             path = os.path.join(HERE, which["trace"])
             self.assertTrue(os.path.isfile(path),
                             f"committed baseline trace missing: {path}")
-            self.assertEqual(c._sha256_16(path), which["trace_sha256_16"],
+            self.assertEqual(c.sha256_file(path, 16), which["trace_sha256_16"],
                              f"baseline trace moved: {path}")
 
 
@@ -394,6 +449,17 @@ class DeckContract(unittest.TestCase):
     """The pinned loop-gain template must still carry every placeholder the
     driver renders (a template edit that drops one silently breaks the
     campaign's decks)."""
+
+    def test_driver_uses_shared_widths_template_check_and_renderer(self):
+        with open(os.path.join(HERE, "run_ccprobe.sh"), encoding="utf-8") as fh:
+            driver = fh.read()
+        self.assertNotIn("PYEOF", driver)
+        self.assertNotIn("import test_ccprobe", driver)
+        for invocation in ('ccprobe.py" check-contract', 'ccprobe.py" check-vout -- "${vout_op}"',
+                           'ccprobe.py" bench', 'ccprobe.py" widths', 'ac_sweep.py" check-template',
+                           'tools/render_deck.py"'):
+            with self.subTest(invocation=invocation):
+                self.assertEqual(driver.count(invocation), 1)
 
     def test_placeholders_present(self):
         with open(os.path.join(HERE, "testbench",

@@ -69,29 +69,16 @@ ERRAMP_NETLIST="${REPO_ROOT}/design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice"
 LG_AC_MAX="$(python3 "${SCRIPT_DIR}/ac_sweep.py" ceiling 100meg)"
 EXPECT_ROWS_LG="$(python3 "${SCRIPT_DIR}/ac_sweep.py" rows "${LG_AC_MAX}")"
 LG_AC_LINE="$(python3 "${SCRIPT_DIR}/ac_sweep.py" line "${LG_AC_MAX}")"
-if ! grep -qxF "ac dec 20 1 @@LG_AC_MAX@@" "${SCRIPT_DIR}/testbench/tb_loopgain_cmos5l.spice.tmpl"; then
-  echo "run_ccprobe.sh: tb_loopgain_cmos5l.spice.tmpl no longer has 'ac dec 20 1 @@LG_AC_MAX@@'." >&2
-  exit 3
-fi
+TEMPLATE="${SCRIPT_DIR}/testbench/tb_loopgain_cmos5l.spice.tmpl"
+python3 "${SCRIPT_DIR}/ac_sweep.py" check-template "${TEMPLATE}" || exit 3
 
 # The loop-gain template must still mirror ldo_core_cmos5l (positive
 # assertion, cheap, no PDK). The negative controls live in run_sweep.sh
 # --check-topology-guard (CI).
 "${SCRIPT_DIR}/run_sweep.sh" --check-topology
 
-# The width table this driver substitutes with comes from ccprobe.py (the
-# unit-tested contract); refuse to run if it has drifted from run_sweep.sh's
-# own Cc block or from the committed design netlist's XCc line -- the drift
-# guards proper live in test_ccprobe.py (CI), this one is the cheap runtime
-# re-assertion.
-python3 - "${SCRIPT_DIR}" <<'PYEOF' || exit 3
-import sys
-sys.path.insert(0, sys.argv[1])
-import test_ccprobe  # noqa: F401  (importing runs nothing; calls below do)
-test_ccprobe.width_table_matches_run_sweep()
-test_ccprobe.nominal_width_tracks_design_netlist()
-print("run_ccprobe.sh: Cc contract re-asserted against run_sweep.sh + design netlist")
-PYEOF
+# Refuse width drift against the sweep table or the nominal XCc design line.
+python3 "${SCRIPT_DIR}/ccprobe.py" check-contract || exit 3
 
 export PDK=ihp-sg13cmos5l
 # shellcheck source=/dev/null
@@ -103,29 +90,11 @@ if [[ -z "${PDK_ROOT:-}" || ! -d "${PDK_ROOT}/${PDK}/libs.tech/ngspice" ]]; then
   echo "run_ccprobe.sh: no resolvable ${PDK} install -- see sim/env.sh output above." >&2
   exit 3
 fi
-# Fail closed on a PDK-pin mismatch: the record's provenance must describe
-# the install that ACTUALLY ran. Same posture as run_e1op.sh's pin check,
-# with one addition: a fleet-synced install (2am fleet PDK bundle) carries
-# its recorded commit in .pdk-store.json's "version" instead of the fetch
-# script's .fetched-version marker -- same pin contract, different marker
-# writer. A superseded install still refuses to run.
-PDK_PIN_EXPECTED="$(python3 -c 'import json; print(json.load(open("'"${SIM_DIR}"'/pdk-cmos5l.json"))["pinned_commit"])')"
-if [[ -f "${PDK_ROOT}/${PDK}/.fetched-version" ]]; then
-  PDK_PIN_FOUND="$(cat "${PDK_ROOT}/${PDK}/.fetched-version")"
-elif [[ -d "${PDK_ROOT}/${PDK}/.git" ]]; then
-  PDK_PIN_FOUND="$(git -C "${PDK_ROOT}/${PDK}" rev-parse HEAD)"
-elif [[ -f "${PDK_ROOT}/${PDK}/.pdk-store.json" ]]; then
-  PDK_PIN_FOUND="$(python3 -c 'import json; print(json.load(open("'"${PDK_ROOT}/${PDK}/.pdk-store.json"'"))["version"])')"
-else
-  PDK_PIN_FOUND=""
-fi
-if [[ "${PDK_PIN_FOUND}" != "${PDK_PIN_EXPECTED}" ]]; then
-  echo "run_ccprobe.sh: ${PDK} install at PDK_ROOT=${PDK_ROOT} is '${PDK_PIN_FOUND:-unidentified}'," >&2
-  echo "run_ccprobe.sh:   but sim/pdk-cmos5l.json pins ${PDK_PIN_EXPECTED} -- refusing to run." >&2
-  echo "run_ccprobe.sh:   E3 evidence must come from the pinned install (scripts/fetch-ihp-sg13cmos5l.sh);" >&2
-  echo "run_ccprobe.sh:   point PDK_ROOT at it and re-run." >&2
-  exit 3
-fi
+# Fail closed on a PDK-pin mismatch (shared check: sim/tools/pdk_pin.py).
+PDK_PIN_FOUND="$(python3 "${SIM_DIR}/tools/pdk_pin.py" \
+  --pdk-root "${PDK_ROOT}" --pdk "${PDK}" \
+  --pin-file "${SIM_DIR}/pdk-cmos5l.json" \
+  --caller "run_ccprobe.sh" --campaign "E3")" || exit $?
 echo "run_ccprobe.sh: ${PDK} install verified at the pinned commit ${PDK_PIN_FOUND}"
 OSDI_DIR="${SG13G2_OSDI_DIR}"
 
@@ -135,54 +104,31 @@ if [[ ! -f "${DESIGN_NETLIST}" || ! -f "${ERRAMP_NETLIST}" ]]; then
   exit 3
 fi
 
-# name cc_label   (DR-0015 E3: three runs at P3, Cc at 0.5x/1x/2x nominal)
-POINTS=(
-  "0.5x"
-  "1x"
-  "2x"
-)
+# Use the same ordered width table for deck rendering and manifest rows.
+width_table="$(python3 "${SCRIPT_DIR}/ccprobe.py" widths)"
+POINTS=()
+PIDS=()
+declare -A CC_WIDTHS CC_DESCRIPTIONS
+while IFS=$'\t' read -r label pid width description; do
+  POINTS+=("${label}")
+  PIDS+=("${pid}")
+  CC_WIDTHS["${label}"]="${width}"
+  CC_DESCRIPTIONS["${label}"]="${description}"
+done <<< "${width_table}"
+
 # P3's operating point, in the same ngspice syntax the templates and
 # dynamic_doe.netlist_values use (DR-0015's six-points table, point P3).
 P3_CORNER="ff"; P3_RES="wcs"; P3_TEMP="-40"; P3_LOAD_A="50000e-6"; P3_COUT_F="330n"
 
-# point ids come straight from the contract module (cannot collide across
-# the three labels; a drift there fails the campaign before any submit).
-mapfile -t PIDS < <(python3 - "${SCRIPT_DIR}" <<'PYEOF'
-import sys
-sys.path.insert(0, sys.argv[1])
-import ccprobe
-for lab in ccprobe.CC_LABELS:
-    print(ccprobe.point_id(lab))
-PYEOF
-)
-
 render_deck() {  # <cc_label> <cc_netlist_copy> <out> <csv>
   local label="$1" cc_netlist="$2" out="$3" csv="$4"
-  local cc_w_desc
-  cc_w_desc="$(python3 - "${SCRIPT_DIR}" "${label}" <<'PYEOF'
-import sys
-sys.path.insert(0, sys.argv[1])
-import ccprobe
-print(ccprobe.cc_w_desc(sys.argv[2]))
-PYEOF
-)"
-  sed \
-    -e "s|@@PDK_ROOT@@|${PDK_ROOT}|g" \
-    -e "s|@@PDK@@|${PDK}|g" \
-    -e "s|@@OSDI_DIR@@|${OSDI_DIR}|g" \
-    -e "s|@@MOS_SECTION@@|mos_${P3_CORNER}|g" \
-    -e "s|@@RES_SECTION@@|res_${P3_RES}|g" \
-    -e "s|@@CAP_SECTION@@|cap_typ|g" \
-    -e "s|@@TEMP@@|${P3_TEMP}|g" \
-    -e "s|@@LG_AC_MAX@@|${LG_AC_MAX}|g" \
-    -e "s|@@CC_W@@|${cc_w_desc}|g" \
-    -e "s|@@DESIGN_NETLIST@@|${cc_netlist}|g" \
-    -e "s|@@LOAD_A@@|${P3_LOAD_A}|g" \
-    -e "s|@@COUT_F@@|${P3_COUT_F}|g" \
-    -e "s|@@COUT_BOTTOM@@|0|g" \
-    -e "s|@@ESR_LINE@@|* ESR=0: Cout wired directly to ground (P3)|g" \
-    -e "s|@@AC_CSV@@|${csv}|g" \
-    "${SCRIPT_DIR}/testbench/tb_loopgain_cmos5l.spice.tmpl" > "${out}"
+  python3 "${SIM_DIR}/tools/render_deck.py" "${TEMPLATE}" "${out}" \
+    "PDK_ROOT=${PDK_ROOT}" "PDK=${PDK}" "OSDI_DIR=${OSDI_DIR}" \
+    "MOS_SECTION=mos_${P3_CORNER}" "RES_SECTION=res_${P3_RES}" "CAP_SECTION=cap_typ" \
+    "TEMP=${P3_TEMP}" "LG_AC_MAX=${LG_AC_MAX}" "CC_W=${CC_DESCRIPTIONS[$label]}" \
+    "DESIGN_NETLIST=${cc_netlist}" "LOAD_A=${P3_LOAD_A}" "COUT_F=${P3_COUT_F}" \
+    "COUT_BOTTOM=0" "ESR_LINE=* ESR=0: Cout wired directly to ground (P3)" \
+    "AC_CSV=${csv}"
 }
 
 screen_point() {  # <point_id> -- exit 0 iff log clean AND export complete
@@ -190,10 +136,7 @@ screen_point() {  # <point_id> -- exit 0 iff log clean AND export complete
   local log="${CORNERS_OUT}/${point_id}.log"
   local csv="${CORNERS_OUT}/${point_id}_ac.csv"
   [[ -f "${log}" ]] || return 1
-  if grep -qiE "Unable to find definition of model|couldn't be loaded|Unknown model type|fatal error|gmin stepping failed|no convergence|iteration limit reached" "${log}" \
-     || grep -iE "singular matrix" "${log}" | grep -qivE "^[[:space:]]*Warning:"; then
-    return 1
-  fi
+  python3 "${SCRIPT_DIR}/singular_screen.py" check-log "${log}" || return 1
   python3 "${SCRIPT_DIR}/ac_sweep.py" check-trace "${csv}" "${LG_AC_MAX}" || return 1
   return 0
 }
@@ -235,12 +178,7 @@ if [[ ${VALIDATE} -eq 1 ]]; then
     exit 1
   fi
   vout_op="$(sed -n 's/^LOOPGAIN_VOUT_OP //p' "${TMP}/val_ccprobe.log")"
-  python3 - "${vout_op}" <<'PYEOF' || exit 1
-import sys
-v = sys.argv[1] if len(sys.argv) > 1 else ""
-if not v or not (1.7 <= float(v) <= 1.9):
-    sys.exit(f"validate: VOUT op {v!r} outside the 1.7-1.9 V regulation band")
-PYEOF
+  python3 "${SCRIPT_DIR}/ccprobe.py" check-vout -- "${vout_op}"
   echo "run_ccprobe.sh: --validate OK (VOUT op ${vout_op} V, Cc 0.5x reached the deck)"
   exit 0
 fi
@@ -260,13 +198,7 @@ RECORD_ID="$(date -u +%Y%m%d-%H%M%S)-${REPO_GIT_SHA}"
 # The record file names come from the contract module (ccprobe.py check /
 # record-md / _pdk_provenance all address records/<rid>.<BENCH>.*), never
 # from a second copy of the tag here -- test_ccprobe.py asserts this.
-BENCH="$(python3 - "${SCRIPT_DIR}" <<'PYEOF'
-import sys
-sys.path.insert(0, sys.argv[1])
-import ccprobe
-print(ccprobe.BENCH)
-PYEOF
-)"
+BENCH="$(python3 "${SCRIPT_DIR}/ccprobe.py" bench)"
 EXPERIMENT_DIR="${SCRIPT_DIR}"
 SNAPSHOTS_OUT="${EXPERIMENT_DIR}/netlist-snapshots/${RECORD_ID}"
 CORNERS_OUT="${EXPERIMENT_DIR}/corners/${RECORD_ID}"
@@ -378,14 +310,7 @@ python3 "${SCRIPT_DIR}/ccprobe.py" reduce --record "${RECORD_ID}" \
     [[ -n "${group}" ]] || { echo "run_ccprobe.sh: no batch group for ${pid}" >&2; exit 1; }
     invocation="klt sim --backend batch corners/${RECORD_ID}/_batch/${group}/request.json (batch_backend.py; ${P3_CORNER}__${P3_RES}__cap_typ @ ${P3_TEMP}C, Cc ${label})"
     printf 'ccprobe\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t0\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-      "${pid}" "${label}" \
-      "$(python3 - "${SCRIPT_DIR}" "${label}" <<'PYEOF'
-import sys
-sys.path.insert(0, sys.argv[1])
-import ccprobe
-print(ccprobe.cc_w(sys.argv[2]))
-PYEOF
-)" \
+      "${pid}" "${label}" "${CC_WIDTHS[$label]}" \
       "${P3_CORNER}" "${P3_RES}" "${P3_TEMP}" "${P3_LOAD_A}" "${P3_COUT_F}" \
       "${netlist#"${REPO_ROOT}/"}" "${sha}" \
       "${cc_netlist#"${REPO_ROOT}/"}" "${ccsha}" \

@@ -61,7 +61,7 @@
     },
     "2": {
       "file": "signoff/evidence/item2-layout.envelope.json",
-      "content_hash": "sha256:e38d3754698085921d894722295b99eb732f2b5b0af11ddf4133c6072985a9cd"
+      "content_hash": "sha256:564df1dcde52c733605925a1e8edb6ce29e1f9cb134313de68b577ff72fd589b"
     },
     "3": {
       "file": "layout/sg13cmos5l-ldo_core_cmos5l/drc_report.json",
@@ -131,13 +131,17 @@
         ]
       }
     ],
+    "7": {
+      "file": "layout/sg13cmos5l-ldo_core_cmos5l/pex_row4_report.json",
+      "content_hash": "sha256:06d92e1aadb8b51614016f2f5d953c8bd0674380267f8ab90c2b0cca59576629"
+    },
     "8": {
       "file": "sim/characterization/characterization-envelope.json",
-      "content_hash": "sha256:7141f4122947b89ff5f922d57b8525d6ac5848117dab12ac1ff9831cc6cb4168"
+      "content_hash": "sha256:fa904eb858d2236137fbf9e7a05220015237267e28040a904fa0905798e4a29f"
     },
     "9": {
       "file": "signoff/evidence/item9-testbenches.envelope.json",
-      "content_hash": "sha256:9c3b87ec04e8dd5fab1dbc92e7107d4e1772fda3f98780bc0be736f0990ab254"
+      "content_hash": "sha256:e3d77683821becb39ab0bb1c449e1de6a4c0541063085dae51428a653e79875b"
     },
     "10": {
       "file": "signoff/evidence/item10-repo-hygiene.envelope.json",

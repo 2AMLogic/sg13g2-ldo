@@ -16,12 +16,14 @@ import sys
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import row_envelope as re_  # noqa: E402
 import row4_envelope as r4  # noqa: E402
+import row5_envelope as r5  # noqa: E402
 import row7_envelope as r7  # noqa: E402
 
 SUBS = {"design_netlist_include": "../x.spice", "pdk_models_dir": "/m",
@@ -116,7 +118,9 @@ class SkeletonShape(unittest.TestCase):
 
 class GateChecks(unittest.TestCase):
     """The shared declared-gate check catches a dropped tag or relaxed limit
-    in a committed record's request, for either driver's shape."""
+    in a committed record's request, for either driver's shape. Since #453 the
+    gates take the record's PARSED documents (what load_record hands them),
+    so each test parses the scratch record once itself."""
 
     def record_dir(self, driver):
         tmp = tempfile.mkdtemp(prefix="row-envelope-gate-test.")
@@ -130,6 +134,31 @@ class GateChecks(unittest.TestCase):
                        "environment": {}, "measurements": [], "corners": []}, f)
         return tmp
 
+    def parsed(self, tmp):
+        """(report, request) of a scratch record, as load_record returns them."""
+        return (re_.read_json(os.path.join(tmp, "report.json")),
+                re_.read_json(os.path.join(tmp, "request.json")))
+
+    def test_missing_request_does_not_hide_input_hash_mismatch(self):
+        for driver in (r4, r5, r7):
+            with self.subTest(driver=driver.__name__), tempfile.TemporaryDirectory() as root:
+                rid = driver.records()[0]
+                record = os.path.join(root, rid)
+                shutil.copytree(os.path.join(driver.ROOT, rid), record,
+                                ignore=shutil.ignore_patterns("request.json"))
+                path = os.path.join(record, "report.json")
+                report = re_.read_json(path)
+                report["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
+                with open(path, "w") as f:
+                    json.dump(report, f)
+
+                problems = []
+                with mock.patch.object(driver, "ROOT", root):
+                    driver.check_record(rid, problems)
+                self.assertTrue(any("cannot read request.json" in p for p in problems), problems)
+                self.assertTrue(any("envelope provenance.input.content_hash" in p
+                                    for p in problems), problems)
+
     def test_relaxed_limit_in_the_request_is_caught(self):
         for driver, slug in ((r4, "row4"), (r7, "row7")):
             with self.subTest(driver=slug):
@@ -140,8 +169,9 @@ class GateChecks(unittest.TestCase):
                     if m.get("limits"):
                         m["limits"] = {"max": 9.0}
                 json.dump(req, open(path, "w"), indent=1)
+                report, request = self.parsed(tmp)
                 problems = []
-                re_.check_declared_gates(tmp, "rid", problems,
+                re_.check_declared_gates("rid", problems, report, request,
                                          measurements_fn=driver.measurements,
                                          graded=driver.GRADED,
                                          row_id=(r4.ROW4_ID if slug == "row4"
@@ -155,8 +185,9 @@ class GateChecks(unittest.TestCase):
         req = json.load(open(path))
         req["measurements"][0].pop("spec_row")
         json.dump(req, open(path, "w"), indent=1)
+        report, request = self.parsed(tmp)
         problems = []
-        re_.check_declared_gates(tmp, "rid", problems,
+        re_.check_declared_gates("rid", problems, report, request,
                                  measurements_fn=r7.measurements,
                                  graded=r7.GRADED, row_id=r7.ROW7_ID, slug="row7")
         self.assertTrue(any("spec_row" in p for p in problems), problems)
@@ -169,12 +200,388 @@ class GateChecks(unittest.TestCase):
         rep["measurements"] = [
             {"name": "v3v30_i0.isup_a", "limits": None, "spec_row": r7.ROW7_ID}]
         json.dump(rep, open(os.path.join(tmp, "report.json"), "w"))
+        report, request = self.parsed(tmp)
         problems = []
-        re_.check_declared_gates(tmp, "rid", problems,
+        re_.check_declared_gates("rid", problems, report, request,
                                  measurements_fn=r7.measurements,
                                  graded=r7.GRADED, row_id=r7.ROW7_ID, slug="row7")
         self.assertTrue(any("claims spec_row" in p for p in problems), problems)
 
+    def test_echoed_options_gate(self):
+        # The gate compares the two PARSED documents; the unreadable-file
+        # cases it used to own are load_record's (LoadRecord below).
+        tmp = self.record_dir(r7)
+        request = re_.read_json(os.path.join(tmp, "request.json"))
+        asked = (request.get("options") or {}).get("ngspice_options")
+        self.assertIsNotNone(asked)
+
+        problems = []
+        re_.check_echoed_options(
+            "rid", problems, {"environment": {"ngspice_options": dict(asked)}},
+            request)
+        self.assertEqual(problems, [])
+
+        problems = []
+        re_.check_echoed_options(
+            "rid", problems, {"environment": {"ngspice_options": {"reltol": 0.5}}},
+            request)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("ngspice_options", problems[0])
+
+
+class ReportGates(unittest.TestCase):
+    """The one rule for which report gates run when load_record could not
+    read a document (#490). It used to be a copy in each driver, and #453's
+    fix had to be restored in all three separately."""
+
+    def gates_run(self, report, request, echoed_options):
+        """The gates check_report_gates calls, in call order, with the
+        keyword arguments each one received."""
+        calls = []
+
+        def spy(name):
+            return lambda *a, **kw: calls.append((name, a, kw))
+        with mock.patch.object(re_, "check_echoed_options", spy("echoed")), \
+                mock.patch.object(re_, "check_hash_pins", spy("hashes")), \
+                mock.patch.object(re_, "check_declared_gates", spy("declared")):
+            problems = []
+            re_.check_report_gates("/record", "rid", problems, report, request,
+                                   slug="row9", measurements_fn=list,
+                                   graded=["g"], row_id="dr0007-row9-test",
+                                   echoed_options=echoed_options)
+        self.assertEqual(problems, [])
+        return calls
+
+    def test_no_readable_report_runs_no_gate(self):
+        for request in (None, {"measurements": []}):
+            for echoed in (False, True):
+                with self.subTest(request=request, echoed_options=echoed):
+                    self.assertEqual(self.gates_run(None, request, echoed), [])
+
+    def test_a_readable_report_always_has_its_hashes_checked(self):
+        report = {"environment": {}}
+        for echoed in (False, True):
+            with self.subTest(echoed_options=echoed):
+                calls = self.gates_run(report, None, echoed)
+                self.assertEqual([c[0] for c in calls], ["hashes"])
+                name, args, kw = calls[0]
+                self.assertEqual(args[:3], ("/record", "rid", []))
+                self.assertIs(args[3], report)
+                self.assertEqual(kw, {"slug": "row9",
+                                      "tail": "row9-envelope/rid/tb.spice"})
+
+    def test_both_readable_runs_every_gate_in_diagnostic_order(self):
+        report, request = {"environment": {}}, {"measurements": []}
+        for echoed, want in ((True, ["echoed", "hashes", "declared"]),
+                             (False, ["hashes", "declared"])):
+            with self.subTest(echoed_options=echoed):
+                calls = self.gates_run(report, request, echoed)
+                self.assertEqual([c[0] for c in calls], want)
+                for name, args, kw in calls:
+                    # the parsed documents are handed on, never re-read
+                    self.assertTrue(any(a is report for a in args), name)
+                    if name != "hashes":
+                        self.assertTrue(any(a is request for a in args), name)
+                self.assertEqual(calls[-1][2],
+                                 {"measurements_fn": list, "graded": ["g"],
+                                  "row_id": "dr0007-row9-test", "slug": "row9"})
+
+    def test_a_driver_must_say_whether_it_asks_for_solver_options(self):
+        # No default: a new row driver cannot skip the echoed-option gate by
+        # forgetting the argument.
+        with self.assertRaises(TypeError):
+            re_.check_report_gates("/record", "rid", [], None, None, slug="row9",
+                                   measurements_fn=list, graded=[],
+                                   row_id="dr0007-row9-test")
+
+    def test_each_driver_reports_every_tampered_gate_in_order(self):
+        # Driver-level: both documents readable, each gate's subject tampered
+        # in a scratch copy of a committed record. Rows 5 and 7 lead with the
+        # echoed solver options; row 4 asks for none and has no such gate.
+        echoed = "environment.ngspice_options"
+        hashed = "envelope provenance.input.content_hash"
+        limits = "request limits"
+        for driver, want in ((r4, [hashed, limits]),
+                             (r5, [echoed, hashed, limits]),
+                             (r7, [echoed, hashed, limits])):
+            with self.subTest(driver=driver.__name__), \
+                    tempfile.TemporaryDirectory() as root:
+                rid = driver.records()[0]
+                record = os.path.join(root, rid)
+                shutil.copytree(os.path.join(driver.ROOT, rid), record)
+                path = os.path.join(record, "report.json")
+                report = re_.read_json(path)
+                report["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
+                report["environment"]["ngspice_options"] = {"reltol": 0.5}
+                with open(path, "w") as f:
+                    json.dump(report, f)
+                path = os.path.join(record, "request.json")
+                request = re_.read_json(path)
+                for m in request["measurements"]:
+                    if m.get("limits"):
+                        m["limits"] = {"max": 9.0}
+                with open(path, "w") as f:
+                    json.dump(request, f)
+
+                problems = []
+                with mock.patch.object(driver, "ROOT", root):
+                    driver.check_record(rid, problems)
+                got = [next(k for k in (echoed, hashed, limits) if k in p)
+                       for p in problems
+                       if any(k in p for k in (echoed, hashed, limits))]
+                self.assertEqual(got, want, problems)
+
+
+class LoadRecord(unittest.TestCase):
+    """One parse per record (#453): the loader hands back the documents the
+    gates used to re-open, and a document it cannot read is a PROBLEM."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="row-envelope-load-test.")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.docs = {"report.json": {"status": "pass"},
+                     "request.json": {"options": {}},
+                     "provenance.json": {"record_id": "rid"}}
+        self.write(self.docs)
+
+    def write(self, docs):
+        for name, text in docs.items():
+            with open(os.path.join(self.dir, name), "w") as f:
+                f.write(text if isinstance(text, str) else json.dumps(text))
+
+    def test_each_document_is_parsed_once_and_handed_back(self):
+        problems = []
+        with mock.patch.object(json, "load", wraps=json.load) as load:
+            report, request, prov = re_.load_record(self.dir, "rid", problems)
+        self.assertEqual(problems, [])
+        self.assertEqual((report, request, prov),
+                         (self.docs["report.json"], self.docs["request.json"],
+                          self.docs["provenance.json"]))
+        self.assertEqual(
+            sorted(os.path.basename(c.args[0].name) for c in load.call_args_list),
+            ["provenance.json", "report.json", "request.json"])
+
+    def test_an_unreadable_document_is_a_problem_and_none_never_a_pass(self):
+        self.write({"report.json": "{not json", "provenance.json": "[]"})
+        os.remove(os.path.join(self.dir, "request.json"))
+        problems = []
+        self.assertEqual(re_.load_record(self.dir, "rid", problems),
+                         (None, None, None))
+        self.assertEqual(len(problems), 3, problems)
+        for name in ("report.json", "request.json", "provenance.json"):
+            self.assertTrue(any(f"rid: cannot read {name}:" in p for p in problems),
+                            problems)
+
+    def test_a_json_document_that_is_not_an_object_is_unreadable(self):
+        for text in ("[]", "null", "3"):
+            with self.subTest(text=text):
+                self.write({"report.json": text})
+                problems = []
+                report, _request, _prov = re_.load_record(self.dir, "rid", problems)
+                self.assertIsNone(report)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("cannot read report.json: not a JSON object",
+                              problems[0])
+
+    def test_summarise_corners_empty_report_is_never_definitive(self):
+        summ, points, base = re_.summarise_corners(
+            {"corners": []}, {"record_id": "x"}, graded=["a"])
+        self.assertEqual(points, [])
+        self.assertFalse(base)
+        self.assertNotIn("all_graded_strictly_below_target", summ)
+        summ, _, base = re_.summarise_corners(
+            {"corners": []}, {"record_id": "x"}, graded=["a"],
+            step_names=["s"], target_of=lambda n: 1.0)
+        self.assertFalse(base)
+        self.assertIn("graded_declarations_exactly_once", summ)
+
+    def test_selected_record_reads_the_repo_it_is_given(self):
+        tmp = tempfile.mkdtemp(prefix="row-envelope-sel-test.")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        os.makedirs(os.path.join(tmp, "sim", "characterization"))
+        json.dump({"k": {"id": "R1"}}, open(
+            os.path.join(tmp, "sim", "characterization", "selection.json"), "w"))
+        self.assertEqual(re_.selected_record(tmp, "k"), "R1")
+        self.assertIsNone(re_.selected_record(tmp, "other"))
+        problems = []
+        re_.check_selected_record(tmp, "k", "row-x", {}, problems, lambda r: [])
+        self.assertEqual(len(problems), 1)
+        problems = []
+        re_.check_selected_record(tmp, "other", "row-x", {}, problems,
+                                 lambda r: [], allow_none=True)
+        self.assertEqual(problems, [])
+
+
+class Item5CitationHelpers(unittest.TestCase):
+    """The shared signoff item-5 resolver and its enforcement (#358).
+
+    Row-agnostic by contract: repo/root/row_id/slug are call-time
+    parameters (the stale_inputs() pattern), which is what lets the
+    drivers' unit tests rebind their own REPO/ROOT globals. All fixtures
+    here are synthetic; no committed record is read. The drivers' own
+    ManifestCoupling/SignoffItem5Coupling classes carry the committed-tree
+    negative controls; this class pins the shared machinery itself,
+    including the refusals a committed tree cannot produce on demand
+    (a probe summary that claims definitive, an unreadable provenance).
+    """
+
+    ROW = "dr0007-row9-test"
+    SLUG = "row9"
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="row-envelope-item5-test.")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.repo = self.tmp
+        self.root = os.path.join(self.repo, "sim", "x", "row9-envelope")
+        self.rid = "20260101-000000-test"
+        rec = os.path.join(self.root, self.rid)
+        os.makedirs(rec)
+        with open(os.path.join(rec, "tb.spice"), "w") as f:
+            f.write("* netlist\n")
+        with open(os.path.join(rec, "provenance.json"), "w") as f:
+            json.dump({"record_id": self.rid, "solver_profile": "standard"}, f)
+        os.makedirs(os.path.join(self.repo, "signoff"))
+        self.write_manifest({"evidence": {"5": []}})
+
+    def write_manifest(self, doc):
+        with open(os.path.join(self.repo, "signoff", "sg13g2-ldo.json"), "w") as f:
+            json.dump(doc, f)
+
+    def member(self, **kw):
+        ent = {"file": f"sim/x/row9-envelope/{self.rid}/report.json",
+               "content_hash": "sha256:" + re_.sha256_file(
+                   os.path.join(self.root, self.rid, "tb.spice")),
+               "rows": [self.ROW]}
+        ent.update(kw)
+        return ent
+
+    def cite(self, *members):
+        self.write_manifest({"evidence": {"5": list(members)}})
+
+    def summaries(self, **over):
+        summ = {"probe": False, "definitive": True}
+        summ.update(over)
+        return {self.rid: summ}
+
+    def check(self, summaries=None, stale=None, **kw):
+        problems = []
+        cited = re_.check_item5_citation(
+            self.repo, self.root, self.ROW, self.SLUG,
+            self.summaries() if summaries is None else summaries,
+            problems, stale or (lambda rid: []), **kw)
+        return cited, problems
+
+    def resolve(self):
+        return re_.cited_item5_record(self.repo, self.root, self.ROW, self.SLUG)
+
+    def test_uncited_item5_resolves_to_nothing_and_checks_clean(self):
+        self.cite()
+        self.assertEqual(self.resolve(), (None, None))
+        self.assertEqual(self.check(), (None, []))
+
+    def test_a_well_formed_member_resolves_and_checks_clean(self):
+        self.cite(self.member())
+        rid, pinned = self.resolve()
+        self.assertEqual(rid, self.rid)
+        self.assertEqual(pinned, self.member()["content_hash"])
+        self.assertEqual(self.check(), (self.rid, []))
+
+    def test_more_than_one_driver_member_is_an_error(self):
+        self.cite(self.member(), self.member())
+        with self.assertRaises(re_.Error) as cm:
+            self.resolve()
+        self.assertIn("exactly one", str(cm.exception))
+        cited, problems = self.check()
+        self.assertIsNone(cited)
+        self.assertTrue(any("exactly one" in p for p in problems), problems)
+
+    def test_foreign_or_missing_rows_is_an_error(self):
+        no_rows = {k: v for k, v in self.member().items() if k != "rows"}
+        for member in (self.member(rows=["dr0007-row4-dropout"]), no_rows):
+            with self.subTest(member=member):
+                self.cite(member)
+                with self.assertRaises(re_.Error) as cm:
+                    self.resolve()
+                self.assertIn("declares rows", str(cm.exception))
+                cited, problems = self.check()
+                self.assertIsNone(cited)
+                self.assertTrue(any("declares rows" in p for p in problems), problems)
+
+    def test_wrong_file_shape_is_an_error(self):
+        for file in (f"sim/x/row9-envelope/{self.rid}/request.json",
+                     f"sim/x/row9-envelope/{self.rid}/sub/report.json",
+                     "sim/x/row9-envelope/report.json"):
+            with self.subTest(file=file):
+                self.cite(self.member(file=file))
+                with self.assertRaises(re_.Error) as cm:
+                    self.resolve()
+                self.assertIn("must be", str(cm.exception))
+
+    def test_a_record_missing_from_summaries_is_not_committed(self):
+        self.cite(self.member(file=f"sim/x/row9-envelope/elsewhere/report.json",
+                              content_hash="sha256:" + "0" * 64))
+        cited, problems = self.check()
+        self.assertTrue(any("not committed" in p for p in problems), problems)
+
+    def test_a_content_hash_that_is_not_the_tb_spice_is_refused(self):
+        # The issue's evidence: pinning the sha256 of report.json (or any
+        # other file) instead of tb.spice must fail here, offline.
+        wrong = "sha256:" + re_.sha256_file(os.path.join(self.root, self.rid,
+                                                         "provenance.json"))
+        self.cite(self.member(content_hash=wrong))
+        cited, problems = self.check()
+        self.assertEqual(cited, self.rid)
+        self.assertTrue(any("content_hash" in p for p in problems), problems)
+
+    def test_a_non_definitive_summary_is_refused(self):
+        self.cite(self.member())
+        cited, problems = self.check(summaries=self.summaries(definitive=False))
+        self.assertTrue(any("not definitive" in p for p in problems), problems)
+
+    def test_a_summary_without_a_verdict_is_refused(self):
+        self.cite(self.member())
+        cited, problems = self.check(summaries={self.rid: None})
+        self.assertTrue(any("not definitive" in p for p in problems), problems)
+
+    def test_a_probe_summary_is_refused(self):
+        # A committed probe never reaches this branch with definitive=True;
+        # the refusal exists for exactly that lying shape.
+        self.cite(self.member())
+        cited, problems = self.check(summaries=self.summaries(probe=True))
+        self.assertTrue(any("probe record" in p for p in problems), problems)
+
+    def test_stale_inputs_on_the_cited_record_are_reported(self):
+        self.cite(self.member())
+        cited, problems = self.check(stale=lambda rid: [f"cited record {rid}: stale"])
+        self.assertTrue(any("stale" in p for p in problems), problems)
+
+    def test_a_non_standard_solver_profile_is_refused_only_when_required(self):
+        with open(os.path.join(self.root, self.rid, "provenance.json"), "w") as f:
+            json.dump({"record_id": self.rid, "solver_profile": "tight-1e-10"}, f)
+        self.cite(self.member())
+        # row 5's shape: no profile requirement, no problem
+        self.assertEqual(self.check()[1], [])
+        # row 7's shape: the byte-identical tight pair must be refused
+        cited, problems = self.check(require_standard_solver_profile=True)
+        self.assertEqual(cited, self.rid)
+        self.assertTrue(any("solver_profile" in p for p in problems), problems)
+
+    def test_an_unreadable_solver_profile_refuses_rather_than_crashes(self):
+        os.remove(os.path.join(self.root, self.rid, "provenance.json"))
+        self.cite(self.member())
+        cited, problems = self.check(require_standard_solver_profile=True)
+        self.assertTrue(any("solver profile" in p for p in problems), problems)
+
+    def test_the_drivers_wrap_the_shared_resolver_with_their_own_identity(self):
+        # Each driver's cited_record() is its row id + record directory
+        # around the one parser; the row-4 delegation (#358) must resolve
+        # the committed manifest exactly as the row4-local parser did.
+        self.assertEqual(r4.cited_record(),
+                         re_.cited_item5_record(r4.REPO, r4.ROOT, r4.ROW4_ID, "row4"))
+        self.assertEqual(r5.cited_record(),
+                         re_.cited_item5_record(r5.REPO, r5.ROOT, r5.ROW5_ID, "row5"))
+        self.assertEqual(r7.cited_record(),
+                         re_.cited_item5_record(r7.REPO, r7.ROOT, r7.ROW7_ID, "row7"))
 
 
 

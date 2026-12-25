@@ -17,14 +17,14 @@
         "role": "hygiene",
         "path": ".github/workflows/ci.yml",
         "passed": true,
-        "content_hash": "sha256:5a71f53439447c563cbe1d4762cc9967109d8e18dd5deae050cfd3dc5d27c391"
+        "content_hash": "sha256:0060f54158d956a6f5c6066d968ded8ced076e2e64d1d4613af9a4759663bdfb"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "CLAUDE.md",
         "passed": true,
-        "content_hash": "sha256:58779a8f707777c1fc8749fb1495599fcbef712aa81cf5dcb3bf4a6a72e37413"
+        "content_hash": "sha256:2e53365d73c62811aa9163c61ad66bba5f35aaac844be9ed16903abd089d078b"
       },
       {
         "check": "present",
@@ -38,14 +38,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:787bdc42caec44440f99d597fa2618e4aacb6d9760fa22af7f9b444690aaba7d"
+        "content_hash": "sha256:43e53b387135c048a89a48795c73fbb76a22445dae0f29efa55e7cc7b897f0ae"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/README.md",
         "passed": true,
-        "content_hash": "sha256:ec7dc1d0db8f99575ec7f00f28a29420f7fa81de28adf4d0bcc26c0cfb5f7d3f"
+        "content_hash": "sha256:7d0088530b652490146549390f8245f774efd339e56a9c7bb68726b7aa35d292"
       },
       {
         "check": "command",

@@ -109,7 +109,6 @@ import argparse
 import cmath
 import csv
 import glob
-import hashlib
 import json
 import math
 import os
@@ -119,10 +118,13 @@ from decimal import Decimal, InvalidOperation
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import ac_sweep  # noqa: E402
 import ac_metrics as am  # noqa: E402
 import dynamic_doe as dyn  # noqa: E402
+import esr_deck  # noqa: E402
 from dc_metrics import read_wrdata  # noqa: E402
+from file_hash import sha256_file  # noqa: E402  (the one sha256-file helper, #362)
 
 CTL_PREFIX = "loopgain_ctl_"
 V_PREFIX = "loopgain2v_"
@@ -130,6 +132,15 @@ I_PREFIX = "loopgain2i_"
 TWO_PREFIX = "loopgain2_"
 SUFFIX = "_ac.csv"
 BASELINE_RID = "20261011-070111-5391c68"
+GRID_CORNERS = ("tt", "ss", "ff", "sf", "fs")
+GRID_TEMPS = (-40, 27, 125)
+GRID_RES_LABELS = ("typ", "bcs", "wcs")
+GRID_SUFFIXES = tuple(sorted(
+    f"{c}_{t}c_r{r}"
+    for c in GRID_CORNERS for t in GRID_TEMPS for r in GRID_RES_LABELS
+))
+E2_P3_POINT = "ff_-40c_rwcs"
+E2_P3_OP = {"load_ua": 50000, "cout_nf": 330, "esr_mohm": 0}
 
 FREQ_RTOL = 1e-9           # both decks share one analysis line: exact axis
 TOL_DECK_IDENTITY = 1e-6   # Tv (2v) vs control: same circuit, round-trip precision
@@ -636,6 +647,12 @@ DEFAULT_DECK_LITERALS = {
     "ESR_LINE": "* ESR=0: Cout wired directly to ground (campaign default)",
 }
 
+# The ESR_LINE an OVERRIDE at ESR = 0 substitutes (issue #218). The wiring
+# itself is esr_deck.esr_netlist_parts (issue #484), the rule the PVT
+# sweep's gen_netlist and startup_campaign.py share; only this comment is
+# the campaign's own, and it is the PVT sweep's byte for byte.
+ZERO_ESR_COMMENT = "* ESR=0: Cout wired directly to ground, no series resistor"
+
 
 def op_from_args(load_ma=None, cout_uf=None, esr_ohm=None):
     """CLI operating point (issue #218) -> dynamic_doe's integer op dict.
@@ -686,24 +703,20 @@ def metric_rel_delta(m1, m2, key):
     return None if d is None or not m2[key] else d / m2[key]
 
 
-def esr_netlist_parts(esr_ohm):
-    """run_sweep.sh's esr_netlist_parts convention (issue #64): ESR of
-    exactly 0 wires Cout to ground and emits a comment instead of a
-    zero-valued resistor. Returns (cout_bottom, esr_line). The resistor is
-    `Resr <COUT_ESR> <0> <value>`: its own name first, then its two nodes
-    (the leading "COUT_ESR" in run_sweep.sh's echoed pair is cout_bottom,
-    not part of the element line)."""
-    if esr_ohm == "0":
-        return "0", "* ESR=0: Cout wired directly to ground, no series resistor"
-    return "COUT_ESR", f"Resr COUT_ESR 0 {esr_ohm}"
-
-
 def cmd_op(a):
-    """Print the canonical operating point as JSON for run_loopgain2.sh."""
+    """Print the canonical operating point for run_loopgain2.sh.
+
+    ``--json``: the full JSON document (machine form). Without it: one
+    resolved shell field per line, in the order legacy, token, display,
+    LOAD_A, COUT_F, COUT_BOTTOM, ESR_OHM_NET, ESR_LINE -- the default deck
+    literals iff no op flag was supplied, else dynamic_doe's canonical
+    netlist values and the shared Cout-ESR wiring rule
+    (esr_deck.esr_netlist_parts, issue #484).
+    """
     try:
         op = op_from_args(a.load_ma, a.cout_uf, a.esr_ohm)
         net = dyn.netlist_values(op)
-        cout_bottom, esr_line = esr_netlist_parts(net["esr_ohm"])
+        cout_bottom, esr_line = esr_deck.esr_netlist_parts(net["esr_ohm"], ZERO_ESR_COMMENT)
         doc = {"op": op, "legacy": op == dict(dyn.LEGACY_POINT),
                "token": dyn.op_token(op), "display": op_display(op),
                "netlist": net, "esr": {"cout_bottom": cout_bottom,
@@ -712,7 +725,247 @@ def cmd_op(a):
     except dyn.InvalidOperatingPoint as exc:
         print(f"loopgain2: invalid operating point: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(doc, indent=1))
+    if a.json:
+        print(json.dumps(doc, indent=1))
+        return 0
+    if a.load_ma is None and a.cout_uf is None and a.esr_ohm is None:
+        d = DEFAULT_DECK_LITERALS
+        fields = [d["LOAD_A"], d["COUT_F"], d["COUT_BOTTOM"], "0", d["ESR_LINE"]]
+    else:
+        fields = [net["load_a"], net["cout_f"], cout_bottom, net["esr_ohm"], esr_line]
+    load_a, cout_f, cout_bot, esr_net, esr_ln = fields
+    for line in (doc["legacy"], doc["token"], doc["display"],
+                 load_a, cout_f, cout_bot, esr_net, esr_ln):
+        print(line)
+    return 0
+
+
+def _opt_arg(raw):
+    return None if raw in (None, "") else raw
+
+
+def _validate_campaign_args(a, experiment=""):
+    try:
+        op = op_from_args(_opt_arg(a.load_ma), _opt_arg(a.cout_uf), _opt_arg(a.esr_ohm))
+    except dyn.InvalidOperatingPoint as exc:
+        print(f"loopgain2: invalid operating point: {exc}", file=sys.stderr)
+        return None, 2
+    only_point = a.only_point
+    if only_point and only_point not in GRID_SUFFIXES:
+        print(f"loopgain2: --only-point={only_point!r} is not a grid point "
+              "(want <corner>_<temp>c_r<rlabel>, e.g. ff_-40c_rwcs)",
+              file=sys.stderr)
+        return None, 2
+    if experiment == "e2":
+        if not only_point or op == dict(dyn.LEGACY_POINT):
+            print("loopgain2: --experiment=e2 needs --only-point and a non-legacy "
+                  "operating point", file=sys.stderr)
+            return None, 2
+        if only_point != E2_P3_POINT or op != E2_P3_OP:
+            print(f"loopgain2: --experiment=e2 is DR-0015's P3 "
+                  f"({E2_P3_POINT}, 50 mA, 0.33 uF, 0 mohm), "
+                  f"got --only-point={only_point} at {dyn.op_token(op)}",
+                  file=sys.stderr)
+            return None, 2
+    return op, 0
+
+
+def cmd_write_campaign(a):
+    """Write evidence/<rid>/campaign.json (issue #218): the campaign's shape,
+    read by record_md and the row10 wrapper."""
+    only_point, experiment = a.only_point, a.experiment
+    op, rc = _validate_campaign_args(a, experiment=experiment)
+    if rc:
+        return rc
+
+    def rel(name, n=None):
+        return sha256_file(os.path.join(HERE, name), n)
+
+    grid = ("5 MOS corners x 3 temperatures x 3 resistor corners" if not only_point
+            else f"PVT point {only_point} only (issue #218 restriction)")
+    doc = {
+        "schema_version": 1,
+        "driver": "run_loopgain2.sh",
+        "issue": ("issue #218 (DR-0015 experiment E2; bench of issue #135)"
+                  if experiment == "e2" else "issue #135"),
+        "revision_note": False,
+        "grid": grid,
+        "op_display": op_display(op),
+        "op": op,
+        "points": 1 if only_point else len(GRID_SUFFIXES),
+        "decks": 3,
+        "legacy_point": op == dict(dyn.LEGACY_POINT),
+        "full_grid": not only_point,
+        "only_point": only_point or None,
+        "e2": None,
+        "producer_sha16": rel("loopgain2.py", 16),
+        "tmpl2v_sha16": rel("testbench/tb_loopgain2v_cmos5l.spice.tmpl", 16),
+        "tmpl2i_sha16": rel("testbench/tb_loopgain2i_cmos5l.spice.tmpl", 16),
+        "row10_wrapper_sha256": rel("row10_loopgain2.py"),
+        "loopgain2_sha256": rel("loopgain2.py"),
+    }
+    if experiment == "e2":
+        doc["e2"] = {
+            "brief": "DR-0015 experiment E2: the two-injection bench at points P3 and P6",
+            "p3_point": E2_P3_POINT,
+            "p3_conditions": f"ff / -40 C / res_wcs, {op_display(op)}",
+            "p6_record": "20261012-071449-6a3c1475",
+            "p6_point": "ss_125c_rbcs",
+            "p6_conditions": "ss / 125 C / res_bcs, 1 mA, 1 uF, 0 mohm (the legacy operating point)",
+        }
+    with open(a.out, "w") as fh:
+        json.dump(doc, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    return 0
+
+
+def _legacy_baseline_doc(corners_dir):
+    per_point = {}
+    for sfx in sorted(set(GRID_SUFFIXES) | set(all_suffixes(corners_dir))):
+        if sfx not in GRID_SUFFIXES:
+            per_point[sfx] = {"error": "unexpected control point"}
+            continue
+        ours = os.path.join(corners_dir, f"{CTL_PREFIX}{sfx}{SUFFIX}")
+        if not os.path.isfile(ours):
+            per_point[sfx] = {"error": "control trace missing"}
+            continue
+        hist = os.path.join(os.path.dirname(corners_dir), BASELINE_RID,
+                            f"loopgain_{sfx}{SUFFIX}")
+        if not os.path.isfile(hist):
+            per_point[sfx] = {"error": "baseline trace missing"}
+            continue
+        f1, L1 = read_loopgain_trace(ours)
+        f2, L2 = read_loopgain_trace(hist)
+        if len(f1) != len(f2) or any(not math.isclose(x, y, rel_tol=1e-9)
+                                     for x, y in zip(f1, f2)):
+            per_point[sfx] = {"error": "frequency axis differs from the baseline trace"}
+            continue
+        per_point[sfx] = {"max_abs_db_diff": max(abs(db(x) - db(y)) for x, y in zip(L1, L2))}
+    n_ok = sum(1 for v in per_point.values() if "max_abs_db_diff" in v)
+    worst = max((v["max_abs_db_diff"] for v in per_point.values() if "max_abs_db_diff" in v),
+                default=None)
+    bad = [k for k, v in per_point.items() if "error" in v]
+    doc = {"baseline_record": BASELINE_RID, "per_point": per_point,
+           "max_abs_db_diff_over_points": worst, "errors": bad,
+           "expectation": ("same design bytes, PDK pin and analysis line: the traces must "
+                           "agree to solver/reduction precision; > 1 dB fails the campaign")}
+    return doc, worst, bad, n_ok
+
+
+def _skipped_baseline_doc(corners_dir, op, why, only_point=""):
+    doc = {"skipped": True,
+           "reason": (f"this run is not the legacy 45-point campaign at the legacy operating "
+                      f"point ({why}); the gate's premise -- same design bytes, PDK pin and "
+                      f"analysis line against record {BASELINE_RID}'s 1 mA / 1 uF "
+                      f"traces -- does not hold, so it is skipped, not applied or relaxed"),
+           "reference": None, "reference_cause": ""}
+    sfx = all_suffixes(corners_dir)
+    if len(sfx) == 1 and sfx[0] in GRID_SUFFIXES and (not only_point or sfx[0] == only_point):
+        corner, temp_c, res_section = parse_suffix(sfx[0])
+        pid = dyn.point_id("loopgain", corner, temp_c, res_section[4:], op)
+        ours = os.path.join(corners_dir, f"{CTL_PREFIX}{sfx[0]}{SUFFIX}")
+        cands = sorted(glob.glob(os.path.join(HERE, "corners", "*", f"{pid}_ac.csv")))
+        if cands and os.path.isfile(ours):
+            ref = cands[-1]
+            f1, L1 = read_loopgain_trace(ours)
+            f2, L2 = read_loopgain_trace(ref)
+            n = min(len(f1), len(f2))
+            common_to = f2[-1] if len(f2) < len(f1) else f1[-1]
+            m1, m2 = am.loopgain_metrics(ours), am.loopgain_metrics(ref)
+            doc["reference"] = {
+                "record": os.path.basename(os.path.dirname(ref)),
+                "trace": os.path.relpath(ref, HERE),
+                "trace_sha256_16": sha256_file(ref, 16),
+                # None when either trace has no such crossing: informational
+                # context must never abort a completed fleet run.
+                "dpm_deg": metric_delta(m1, m2, "phase_margin_deg"),
+                "dgm_db": metric_delta(m1, m2, "gain_margin_db"),
+                "dfug_rel": metric_rel_delta(m1, m2, "unity_gain_freq_hz"),
+                "max_db_diff_common_axis": max(abs(db(x) - db(y))
+                                               for x, y in zip(L1[:n], L2[:n])),
+                "common_axis_to_hz": common_to,
+            }
+            doc["reference_cause"] = (
+                "Known cross-vintage cause, recorded by E3 (record 20261123-102238-0b610697) "
+                "and issue #313's committed replay: the fleet worker resolves several corner/"
+                "model .lib files worker-side to its own PDK vintage.")
+    return doc
+
+
+def cmd_ctl_vs_baseline(a):
+    """Write ctl-vs-baseline.json. The legacy 45-point campaign at the legacy
+    operating point is gated against the historical baseline record (exit 1
+    when not like-for-like); any other run is SKIPPED -- visibly, into the
+    JSON -- with the informational same-point comparison for single points."""
+    op, rc = _validate_campaign_args(a)
+    if rc:
+        return rc
+    corners_dir = os.path.abspath(a.corners_dir)
+    if not os.path.isdir(corners_dir):
+        raise Loopgain2Error(f"{corners_dir}: not a directory")
+    if op == dict(dyn.LEGACY_POINT) and not a.only_point:
+        n_want = len(GRID_SUFFIXES)
+        doc, worst, bad, n_ok = _legacy_baseline_doc(corners_dir)
+        with open(a.out_json, "w") as f:
+            json.dump(doc, f, indent=1)
+            f.write("\n")
+        shown = "n/a" if worst is None else f"{worst:.3g}"
+        pts = f"{n_want}" if (n_ok == n_want and not bad) else f"{n_ok}/{n_want}"
+        print(f"ctl-vs-baseline({BASELINE_RID}): max |dB diff| over {pts} points = {shown} dB",
+              file=sys.stderr)
+        if bad or n_ok != n_want or worst is None or worst > 1.0:
+            print(f"ctl-vs-baseline: NOT like-for-like (errors: {bad}; worst {worst} dB)",
+                  file=sys.stderr)
+            return 1
+        return 0
+    why = op_display(op) + (f", --only-point={a.only_point}" if a.only_point else "")
+    print("loopgain2: ctl-vs-baseline gate SKIPPED: this run is not the legacy 45-point "
+          "campaign", file=sys.stderr)
+    print(f"loopgain2:   at the legacy operating point ({why}); the skip is recorded.",
+          file=sys.stderr)
+    doc = _skipped_baseline_doc(corners_dir, op, why, only_point=a.only_point)
+    with open(a.out_json, "w") as f:
+        json.dump(doc, f, indent=1, sort_keys=True)
+        f.write("\n")
+    return 0
+
+
+def cmd_validate_probe(a):
+    """--validate probe checks over the three tt/27C val_* decks in ``dir``:
+    DC VOUT-op identity, reconstruction, and the stated tolerances."""
+    d = a.dir
+    ops = []
+    for b in ("loopgain_ctl", "loopgain2v", "loopgain2i"):
+        v = None
+        try:
+            with open(f"{d}/val_{b}.log") as fh:
+                for ln in fh:
+                    if "_VOUT_OP " in ln:
+                        v = float(ln.split()[-1])
+        except OSError as exc:
+            raise Loopgain2Error(f"validate: {exc}") from exc
+        ops.append(v)
+    print(f"validate: VOUT op per deck: {' '.join(str(v) for v in ops)}")
+    spread = (max(ops) - min(ops)) if all(v is not None for v in ops) else float("nan")
+    print(f"validate: DC VOUT op spread across the three decks: {spread:.3g} V")
+    if not (spread <= 1e-6):
+        raise Loopgain2Error(f"validate: DC operating point moved across the decks ({ops}); "
+                             "the benches are not bias-matched")
+    rec = reconstruct(f"{d}/val_loopgain2v_ac.csv", f"{d}/val_loopgain2i_ac.csv")
+    x = validate_against_control(rec, f"{d}/val_loopgain_ctl_ac.csv")
+    combined = f"{d}/val_loopgain2_ac.csv"
+    write_loopgain_trace(combined, rec["freqs"][:rec["cut"]], rec["T"][:rec["cut"]])
+    lg2m = am.loopgain_metrics(combined)
+    ctlm = am.loopgain_metrics(f"{d}/val_loopgain_ctl_ac.csv")
+    dg = rec["diag"]
+    print(f"validate: resolved to {dg['resolved_to_hz']:.3g} Hz; {dg['n_resolved_above_cut']} resolved "
+          f"samples above the cut; bound above the cut {dg['bound_db_above_cut']} dB")
+    print(f"validate: Tv-vs-control identity {x['v2ctl_max_rel_diff']:.3g} (tol {TOL_DECK_IDENTITY:g}); "
+          f"LF agreement {x['lf_agree_max_rel']:.3g} (tol {TOL_LF_AGREE:g})")
+    print(f"validate: control : PM {ctlm['phase_margin_deg']:.2f} deg, GM {ctlm['gain_margin_db']:.2f} dB, "
+          f"{ctlm['n_0db_crossings']} 0 dB crossings, UGF {ctlm['unity_gain_freq_hz']:.4g} Hz")
+    print(f"validate: Middlebrook T : PM {lg2m['phase_margin_deg']:.2f} deg, GM {lg2m['gain_margin_db']:.2f} dB, "
+          f"{lg2m['n_0db_crossings']} 0 dB crossings, UGF {lg2m['unity_gain_freq_hz']:.4g} Hz")
     return 0
 
 
@@ -833,11 +1086,6 @@ def campaign_facts(rid, sim_dir=HERE):
         raise Loopgain2Error(f"{path}: not a JSON object")
     facts.update({k: doc[k] for k in CAMPAIGN_DEFAULTS if k in doc})
     return facts, True
-
-
-def _sha16(path):
-    with open(path, "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()[:16]
 
 
 def _read_env(path):
@@ -1180,60 +1428,60 @@ def cmd_check(a):
     for corners_dir in dirs:
         rid = os.path.basename(corners_dir)
         sim_dir = os.path.dirname(os.path.dirname(corners_dir))
-        tmp = tempfile.mkdtemp()
-        out_dir = os.path.join(tmp, "combined")
-        os.makedirs(out_dir)
-        out_csv = os.path.join(tmp, "cmp.csv")
-        out_json = os.path.join(tmp, "cmp.json")
-        rc = cmd_report(argparse.Namespace(corners_dir=corners_dir, ceiling=a.ceiling,
-                                           out_csv=out_csv, out_json=out_json),
-                        out_dir=out_dir)
-        # rc != 0 means the committed record has INVALID points. An ordinary
-        # record must not: that is a check failure. The one exception is a
-        # point the record's own campaign.json DECLARES an uncertified
-        # diagnostic (the DR-0015 E2 P3 point, issue #218), which is kept
-        # with its measured numbers and verbatim error but never certified.
-        # Any other invalid point -- or an invalid point in a record that
-        # declares none -- still fails. Reproduction (every regenerated
-        # byte equals the committed byte) is gated below as before.
-        if rc != 0:
-            allowed = uncertified_diagnostic_points(rid, sim_dir)
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = os.path.join(tmp, "combined")
+            os.makedirs(out_dir)
+            out_csv = os.path.join(tmp, "cmp.csv")
+            out_json = os.path.join(tmp, "cmp.json")
+            rc = cmd_report(argparse.Namespace(corners_dir=corners_dir, ceiling=a.ceiling,
+                                               out_csv=out_csv, out_json=out_json),
+                            out_dir=out_dir)
+            # rc != 0 means the committed record has INVALID points. An ordinary
+            # record must not: that is a check failure. The one exception is a
+            # point the record's own campaign.json DECLARES an uncertified
+            # diagnostic (the DR-0015 E2 P3 point, issue #218), which is kept
+            # with its measured numbers and verbatim error but never certified.
+            # Any other invalid point -- or an invalid point in a record that
+            # declares none -- still fails. Reproduction (every regenerated
+            # byte equals the committed byte) is gated below as before.
+            if rc != 0:
+                allowed = uncertified_diagnostic_points(rid, sim_dir)
+                try:
+                    with open(out_json, encoding="utf-8") as fh:
+                        rows = json.load(fh)["rows"]
+                except (OSError, ValueError, KeyError):
+                    rows = []
+                    bad.append(f"{corners_dir}: reconstruction does not validate "
+                               "(report unreadable)")
+                for r in rows:
+                    if r.get("valid"):
+                        continue
+                    key = f"{r['corner']}_{r['temp_c']}c_r{r['res_section'][4:]}"
+                    if key not in allowed:
+                        bad.append(f"{corners_dir}: point {key} does not validate and is not a "
+                                   "declared uncertified diagnostic")
+            for fn in sorted(os.listdir(out_dir)):
+                got, want = os.path.join(out_dir, fn), os.path.join(corners_dir, fn)
+                if not os.path.isfile(want):
+                    bad.append(f"{want}: missing")
+                elif open(want, "rb").read() != open(got, "rb").read():
+                    bad.append(f"{want}: differs from regeneration")
+            stray = sorted(set(glob.glob(os.path.join(corners_dir, f"{TWO_PREFIX}*{SUFFIX}")))
+                           - {os.path.join(corners_dir, fn) for fn in os.listdir(out_dir)})
+            bad += [f"{p}: committed but not regenerated" for p in stray]
+            want_csv = os.path.join(sim_dir, "records", f"{rid}.loopgain2.csv")
+            want_json = os.path.join(sim_dir, "evidence", rid, "loopgain2-report.json")
+            for got, want in ((out_csv, want_csv), (out_json, want_json)):
+                if not os.path.isfile(want):
+                    bad.append(f"{want}: missing")
+                elif open(want, "rb").read() != open(got, "rb").read():
+                    bad.append(f"{want}: differs from regeneration")
+            want_md = os.path.join(sim_dir, "records", f"{rid}.loopgain2.md")
             try:
-                with open(out_json, encoding="utf-8") as fh:
-                    rows = json.load(fh)["rows"]
-            except (OSError, ValueError, KeyError):
-                rows = []
-                bad.append(f"{corners_dir}: reconstruction does not validate "
-                           "(report unreadable)")
-            for r in rows:
-                if r.get("valid"):
-                    continue
-                key = f"{r['corner']}_{r['temp_c']}c_r{r['res_section'][4:]}"
-                if key not in allowed:
-                    bad.append(f"{corners_dir}: point {key} does not validate and is not a "
-                               "declared uncertified diagnostic")
-        for fn in sorted(os.listdir(out_dir)):
-            got, want = os.path.join(out_dir, fn), os.path.join(corners_dir, fn)
-            if not os.path.isfile(want):
-                bad.append(f"{want}: missing")
-            elif open(want, "rb").read() != open(got, "rb").read():
-                bad.append(f"{want}: differs from regeneration")
-        stray = sorted(set(glob.glob(os.path.join(corners_dir, f"{TWO_PREFIX}*{SUFFIX}")))
-                       - {os.path.join(corners_dir, fn) for fn in os.listdir(out_dir)})
-        bad += [f"{p}: committed but not regenerated" for p in stray]
-        want_csv = os.path.join(sim_dir, "records", f"{rid}.loopgain2.csv")
-        want_json = os.path.join(sim_dir, "evidence", rid, "loopgain2-report.json")
-        for got, want in ((out_csv, want_csv), (out_json, want_json)):
-            if not os.path.isfile(want):
-                bad.append(f"{want}: missing")
-            elif open(want, "rb").read() != open(got, "rb").read():
-                bad.append(f"{want}: differs from regeneration")
-        want_md = os.path.join(sim_dir, "records", f"{rid}.loopgain2.md")
-        try:
-            if open(want_md, encoding="utf-8").read() != record_md(rid, sim_dir):
-                bad.append(f"{want_md}: differs from regeneration")
-        except OSError as exc:
-            bad.append(f"{want_md}: {exc}")
+                if open(want_md, encoding="utf-8").read() != record_md(rid, sim_dir):
+                    bad.append(f"{want_md}: differs from regeneration")
+            except OSError as exc:
+                bad.append(f"{want_md}: {exc}")
     if bad:
         print("loopgain2 check FAILED:\n  " + "\n  ".join(bad), file=sys.stderr)
         return 1
@@ -1272,6 +1520,22 @@ def main(argv=None):
     o.add_argument("--cout-uf", default=None, help="effective Cout [uF] (default: legacy 1 uF)")
     o.add_argument("--esr-ohm", default=None, help="Cout series ESR [ohm] (default: legacy 0)")
     o.add_argument("--json", action="store_true", help="emit the full JSON document (machine form)")
+    def op_flags(sp):
+        sp.add_argument("--load-ma", default=None)
+        sp.add_argument("--cout-uf", default=None)
+        sp.add_argument("--esr-ohm", default=None)
+        sp.add_argument("--only-point", default="")
+
+    w = sub.add_parser("write-campaign", help="write evidence/<rid>/campaign.json")
+    w.add_argument("--out", required=True)
+    w.add_argument("--experiment", default="", choices=["", "e2"])
+    op_flags(w)
+    cb = sub.add_parser("ctl-vs-baseline", help="write ctl-vs-baseline.json (gate or recorded skip)")
+    cb.add_argument("--corners-dir", required=True)
+    cb.add_argument("--out-json", required=True)
+    op_flags(cb)
+    vp = sub.add_parser("validate-probe", help="check the three --validate probe decks in a dir")
+    vp.add_argument("--dir", required=True)
     p = sub.add_parser("report", help="reconstruct + compare every point under a corners dir")
     p.add_argument("--corners-dir", required=True)
     p.add_argument("--ceiling", default="10g")
@@ -1291,6 +1555,12 @@ def main(argv=None):
             return cmd_check_export(a)
         if a.cmd == "op":
             return cmd_op(a)
+        if a.cmd == "write-campaign":
+            return cmd_write_campaign(a)
+        if a.cmd == "ctl-vs-baseline":
+            return cmd_ctl_vs_baseline(a)
+        if a.cmd == "validate-probe":
+            return cmd_validate_probe(a)
         if a.cmd == "report":
             return cmd_report(a)
         if a.cmd == "record-md":

@@ -10,16 +10,18 @@ its committed width, made by a testbench-local override (a substituted COPY
 of the design netlist; the committed netlists stay byte-unchanged), run
 through the same batch-fleet path as the dynamic campaign (run_ccprobe.sh).
 
-This module owns the experiment's Python-side contract, mirroring
-run_sweep.sh's Cc machinery the same way dynamic_doe.render_cout_esr mirrors
-esr_netlist_parts -- kept in Python so it is unit-tested (test_ccprobe.py):
+This module defines the experiment's Cc contract and turns a label into the
+shared width substitution (sim/tools/cc_width.py, #482 -- the one routine
+run_sweep.sh's Cc sweeps and E4 call too). Its unit tests live in
+test_ccprobe.py.
 
   * the width table CC_WIDTHS / CC_NOMINAL_W -- the test cross-checks the
     table against run_sweep.sh's own `declare -A CC_WIDTHS` literal and
     against the committed design netlist's XCc line, so the three copies of
     the contract (this module, run_sweep.sh, the design) cannot drift;
-  * subst_cc_width() -- the XCc-line substitution contract. It replaces ONLY
-    the w= token on XCc's line (l is held fixed at CC_L) and RAISES
+  * subst_cc_width() -- a thin adapter over the shared guard: the label's
+    literal width in, the XCc-line substitution out. It replaces ONLY the
+    w= token on XCc's line (l is held fixed at CC_L) and RAISES
     CcSubstitutionError when the deck text has drifted (the Python
     equivalent of run_sweep.sh subst_cc_width's exit-4 FATAL), never
     returning a silently nominal netlist -- "an override that does not reach
@@ -36,14 +38,17 @@ esr_netlist_parts -- kept in Python so it is unit-tested (test_ccprobe.py):
     PDK re-stamp this repo's tree carries today) the 1x run must reproduce
     to solver/fleet precision;
 
-and the offline reduction: per-point loopgain_metrics + classify_margins
+The offline reduction uses per-point loopgain_metrics + classify_margins
 (both from ac_metrics.py -- the committed records' own reading, not a new
 one), the 1x-vs-baseline comparisons with their stated causes, the
 crossing-count equality premise the f_ug-vs-Cc slope needs, and the
 log-log slope itself.
 
 Subcommands:
-    widths                        print the width table (label, w, @@CC_W@@ text)
+    check-contract                verify the width table and nominal design width
+    check-vout V                  screen the operating-point voltage from the simulator log
+    bench                         print the record filename tag
+    widths                        print TSV rows (label, point_id, w, @@CC_W@@ text)
     subst IN OUT LABEL            write the Cc-substituted copy of netlist IN
                                   to OUT (exit 4 = the substitution did not
                                   reach the deck: the FATAL, not a no-op)
@@ -63,17 +68,21 @@ the expected, explainable outcome of the vintage change.
 """
 import argparse
 import csv
-import hashlib
 import json
 import math
 import os
+import re
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 
 import ac_metrics as am  # noqa: E402
+import cc_width  # noqa: E402 -- the one XCc width-substitution guard (#482)
+from e1_oppoints import check_vout_op  # noqa: E402
+from file_hash import sha256_file  # noqa: E402 -- the one sha256-file helper (#362)
 
 BENCH = "loopgain_ccprobe"
 SUFFIX = "_ac.csv"
@@ -90,24 +99,66 @@ P3 = {"corner": "ff", "res": "wcs", "temp_c": -40,
 # mismatch model for cap_cmomi (sim/pdk-cmos5l.json
 # "mom_cap_no_corner_or_mismatch_model"), so a PVT corner sweep over Cc is a
 # no-op by construction and a VALUE (width) sweep is the only real one.
-CC_L = "30e-6"
-CC_NOMINAL_W = "170e-6"
+# The committed line (CC_NOMINAL_W, CC_L, XCc_TOKEN) and the substitution
+# guard live in sim/tools/cc_width.py (#482), shared with run_sweep.sh's Cc
+# sweeps and E4; only this experiment's label table is defined here.
+CC_L = cc_width.CC_L
+CC_NOMINAL_W = cc_width.CC_NOMINAL_W
 CC_WIDTHS = {"0.5x": "85e-6", "1x": "170e-6", "2x": "340e-6"}
 CC_LABELS = ("0.5x", "1x", "2x")
-# The exact XCc line prefix run_sweep.sh's sed and subst_cc_width() below
-# both expect in the design netlist (ldo_core_cmos5l.spice, inside the
-# ldo_erramp_cmos5l subckt; the erramp file holds its own copy but is not
-# the included file). Anything else -- a renamed node, a moved token, a
-# second occurrence -- must fail loudly, not substitute nothing.
-XCc_TOKEN = f"XCc OUT MZ cap_cmomi w={CC_NOMINAL_W} l={CC_L}"
+# The exact XCc line prefix the design netlist (ldo_core_cmos5l.spice, inside
+# the ldo_erramp_cmos5l subckt; the erramp file holds its own copy but is not
+# the included file) must carry exactly once. Anything else -- a renamed node,
+# a moved token, a second occurrence -- must fail loudly, not substitute
+# nothing.
+XCc_TOKEN = cc_width.XCc_TOKEN
+CcSubstitutionError = cc_width.CcSubstitutionError
 
 DESIGN_NETLIST = os.path.join(HERE, "..", "..", "design", "sg13cmos5l",
                               "netlist", "ldo_core_cmos5l.spice")
 
 
-class CcSubstitutionError(RuntimeError):
-    """The XCc line text drifted from what this contract expects: an
-    override applied to it would not reach the deck."""
+def width_table_matches_run_sweep():
+    """ccprobe.CC_WIDTHS / CC_NOMINAL_W must equal run_sweep.sh's own Cc
+    block (the shell table is the contract of record; this module mirrors it
+    so the substitution is unit-testable)."""
+    with open(os.path.join(HERE, "run_sweep.sh"), encoding="utf-8") as fh:
+        sh = fh.read()
+    m = re.search(r'^CC_NOMINAL_W="([^"]+)"', sh, re.MULTILINE)
+    if not m or m.group(1) != CC_NOMINAL_W:
+        raise ValueError(
+            f"CC_NOMINAL_W drifted: run_sweep.sh has {m and m.group(1)!r}, "
+            f"ccprobe.py has {CC_NOMINAL_W!r}")
+    block = re.search(r"declare -A CC_WIDTHS=\(([^)]*)\)", sh, re.MULTILINE)
+    if not block:
+        raise ValueError("run_sweep.sh lost its declare -A CC_WIDTHS block")
+    shell_table = dict(re.findall(r'\["([^"]+)"\]="([^"]+)"', block.group(1)))
+    if shell_table != CC_WIDTHS:
+        raise ValueError(
+            f"CC_WIDTHS drifted: run_sweep.sh has {shell_table}, "
+            f"ccprobe.py has {CC_WIDTHS}")
+
+
+def nominal_width_tracks_design_netlist():
+    """CC_NOMINAL_W must still be what the committed design netlist draws:
+    exactly one XCc line at the committed width -- the shared guard's own
+    contract, asserted at the nominal width rather than armed (the same
+    invariant run_sweep.sh's subst_cc_width enforces with its exit-4 FATAL)."""
+    with open(DESIGN_NETLIST, encoding="utf-8") as fh:
+        text = fh.read()
+    try:
+        cc_width.subst_cc_width(text, CC_NOMINAL_W)
+    except CcSubstitutionError as exc:
+        n = text.count(XCc_TOKEN)
+        if n != 1:
+            raise ValueError(
+                f"design netlist {DESIGN_NETLIST} carries {n} occurrences of "
+                f"the expected XCc prefix ({XCc_TOKEN!r}); CC_NOMINAL_W/CC_L "
+                "have drifted from the design") from exc
+        raise ValueError(
+            f"design netlist {DESIGN_NETLIST} does not carry the expected XCc "
+            f"line ({XCc_TOKEN!r}) exactly once: {exc}; CC_NOMINAL_W/CC_L "
+            "have drifted from the design") from exc
 
 
 def cc_w(label):
@@ -132,32 +183,29 @@ def cc_w_desc(label):
 
 
 def subst_cc_width(text, label):
-    """The Cc-substituted design netlist text for `label`.
-
-    Replaces ONLY the w= token of XCc's line (exactly one occurrence of
-    XCc_TOKEN expected), leaving every other device byte-identical. The 1x
-    label substitutes the nominal width, i.e. returns the input unchanged
-    (byte-identical copy -- same as run_sweep.sh's subst_cc_width). Any
-    drift (token moved, node renamed, line absent, more than one occurrence,
-    nominal width changed under us) raises CcSubstitutionError instead of
-    silently substituting nothing.
-    """
+    """The Cc-substituted design netlist text for `label`: the label's literal
+    width through the shared guard (sim/tools/cc_width.py), which replaces
+    ONLY the w= token of XCc's line, requires exactly one XCc line at the
+    committed width and raises CcSubstitutionError on any drift (token moved,
+    node renamed, line absent, more than one occurrence, nominal width changed
+    under us) instead of silently substituting nothing. The 1x label
+    substitutes the nominal width, i.e. returns the input unchanged."""
     w = cc_w(label)
-    new_token = f"XCc OUT MZ cap_cmomi w={w} l={CC_L}"
-    n = text.count(XCc_TOKEN)
-    if n == 0:
-        raise CcSubstitutionError(
-            f"Cc width substitution to {w} did not find the expected XCc line "
-            f"prefix ({XCc_TOKEN!r}); the deck text has drifted and an "
-            "override applied to it would not reach the deck")
-    if n > 1:
-        raise CcSubstitutionError(
-            f"expected exactly one XCc compensation-cap line, found {n}")
-    out = text.replace(XCc_TOKEN, new_token)
-    if w != CC_NOMINAL_W and out == text:
-        raise CcSubstitutionError(
-            f"Cc width substitution to {w} did not change the netlist")
-    return out
+    try:
+        return cc_width.subst_cc_width(text, w)
+    except CcSubstitutionError as exc:
+        # Keep E3's original diagnostics for a missing or repeated prefix.
+        # Only the shared guard decides whether the deck may be written.
+        n = text.count(XCc_TOKEN)
+        if n == 0:
+            raise CcSubstitutionError(
+                f"Cc width substitution to {w} did not find the expected XCc line "
+                f"prefix ({XCc_TOKEN!r}); the deck text has drifted and an "
+                "override applied to it would not reach the deck") from exc
+        if n > 1:
+            raise CcSubstitutionError(
+                f"expected exactly one XCc compensation-cap line, found {n}") from exc
+        raise
 
 
 def point_id(label):
@@ -213,11 +261,6 @@ METRIC_KEYS = ("unity_gain_freq_hz", "phase_margin_deg",
                "phase_margin_worst_deg", "gain_margin_db", "n_0db_crossings")
 
 
-def _sha256_16(path):
-    with open(path, "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()[:16]
-
-
 def _trace_db_series(path):
     """(freqs, dbs) of a loop-gain wrdata trace; None if unreadable."""
     try:
@@ -248,7 +291,7 @@ def _read_baseline(which, sim_dir=HERE):
     path = os.path.join(sim_dir, meta["trace"])
     if not os.path.isfile(path):
         raise RuntimeError(f"committed baseline trace missing: {path}")
-    got = _sha256_16(path)
+    got = sha256_file(path, 16)
     if got != meta["trace_sha256_16"]:
         raise RuntimeError(
             f"committed baseline trace {path} sha256/16 {got} != pinned "
@@ -842,7 +885,7 @@ def cmd_check(a):
 
 def cmd_widths(_a):
     for label in CC_LABELS:
-        print(f"{label}\t{cc_w(label)}\t{cc_w_desc(label)}")
+        print(label, point_id(label), cc_w(label), cc_w_desc(label), sep="\t")
     return 0
 
 
@@ -850,13 +893,13 @@ def cmd_subst(a):
     """Write the Cc-substituted copy of netlist IN to OUT (exit 4 = the
     substitution did not reach the deck -- the FATAL, not a no-op)."""
     try:
-        with open(a.infile, encoding="utf-8") as fh:
+        with open(a.infile, encoding="utf-8", newline="") as fh:
             text = fh.read()
         out = subst_cc_width(text, a.label)
     except CcSubstitutionError as e:
         print(f"ccprobe: subst: FATAL -- {e}", file=sys.stderr)
         return 4
-    with open(a.outfile, "w", encoding="utf-8") as fh:
+    with open(a.outfile, "w", encoding="utf-8", newline="") as fh:
         fh.write(out)
     return 0
 
@@ -866,6 +909,10 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("widths")
+    sub.add_parser("bench")
+    sub.add_parser("check-contract")
+    v = sub.add_parser("check-vout")
+    v.add_argument("vout_op")
     s = sub.add_parser("subst")
     s.add_argument("infile")
     s.add_argument("outfile")
@@ -880,6 +927,25 @@ def main():
     c = sub.add_parser("check")
     c.add_argument("--record", required=True)
     a = ap.parse_args()
+    if a.cmd == "bench":
+        print(BENCH)
+        return 0
+    if a.cmd == "check-contract":
+        try:
+            width_table_matches_run_sweep()
+            nominal_width_tracks_design_netlist()
+        except (OSError, ValueError) as exc:
+            print(f"ccprobe: {exc}", file=sys.stderr)
+            return 3
+        print("ccprobe: Cc contract re-asserted against run_sweep.sh + design netlist")
+        return 0
+    if a.cmd == "check-vout":
+        try:
+            check_vout_op(a.vout_op)
+        except ValueError as exc:
+            print(f"ccprobe: {exc}", file=sys.stderr)
+            return 1
+        return 0
     if a.cmd == "widths":
         return cmd_widths(a)
     if a.cmd == "subst":

@@ -40,11 +40,13 @@ measurements (klayout-tools #2482), which is how `row7_envelope.py` grades
 Iq-by-difference without any repo-side verdict.
 
 Since issue #317 the row-agnostic half of this bench (the 45-point grid, the
-request skeleton, the corners.lib renderer, the submit flow and the offline
-record checks) lives in `row_envelope.py`, shared with `row7_envelope.py`.
-This driver owns the measurements, thresholds, summary text and the signoff
-citation rules.  The committed records still reproduce byte for byte; in
-particular corners.lib's first line still names THIS file (see
+request skeleton, the corners.lib renderer, the submit flow, the offline
+record checks and -- since #358 -- the signoff item-5 citation resolver)
+lives in `row_envelope.py`, shared with `row5_envelope.py` and
+`row7_envelope.py`.  This driver owns the measurements, thresholds and
+summary text; its citation rules are the row id and record directory passed
+to the shared resolver.  The committed records still reproduce byte for
+byte; in particular corners.lib's first line still names THIS file (see
 row_envelope.py's header for why that must never move).
 
 Scope: SG13CMOS5L schematic-level only.  Nothing here evidences an Open row
@@ -72,7 +74,6 @@ Append-only: `submit` mints a NEW timestamped record id and refuses to touch
 an existing one.  SPICE never runs locally here -- this is a 45-point grid and
 dispatch hosts submit grids to the fleet (CLAUDE.md host rules).
 """
-import argparse
 import json
 import os
 import sys
@@ -216,55 +217,15 @@ def design_netlist_include(depth):
 # --------------------------------------------------------------------------- #
 
 def summarise_report(report, prov):
-    cs = coords(prov.get("probe", False))
-    want = {corner_id(*c): c for c in cs}
-    seen = {}
-    points = []
-    for c in report.get("corners", []):
-        cid = c.get("corner_id")
-        seen[cid] = seen.get(cid, 0) + 1
-        meas = {m["name"]: m for m in c.get("measurements", [])}
-        errs = [d for d in c.get("diagnostics", []) if d.get("severity") == "error"]
+    def dropout_field(c, meas):
         vin = meas.get("vin_1pct_loss_v", {}).get("value")
-        coord = want.get(cid)
-        points.append({
-            "corner_id": cid,
-            "mos": coord[0] if coord else None,
-            "temp_c": coord[1] if coord else None,
-            "res_section": f"res_{coord[2]}" if coord else None,
-            "corner_status": c.get("status"),
-            "error_diagnostics": len(errs),
-            "dropout_v": None if vin is None else vin - VOUT_TARGET_V,
-            **{n: meas.get(n, {}).get("value") for n in GRADED + UNGRADED},
-            **{n + "_status": meas.get(n, {}).get("status") for n in GRADED},
-        })
-    points.sort(key=lambda p: p["corner_id"])
+        return {"dropout_v": None if vin is None else vin - VOUT_TARGET_V}
 
-    status_counts = {}
-    for p in points:
-        status_counts[p["corner_status"]] = status_counts.get(p["corner_status"], 0) + 1
-    graded_ok = all(p[n + "_status"] == "pass" for p in points for n in GRADED)
+    summ, points, base = re_.summarise_corners(
+        report, prov, graded=GRADED, ungraded=UNGRADED, point_fields=dropout_field)
     resolved = [p for p in points if p["dropout_v"] is not None]
-    summ = {
-        "record_id": prov["record_id"],
-        "probe": bool(prov.get("probe", False)),
-        "n_expected": len(cs),
-        "n_corners_reported": len(points),
-        "coordinates_exactly_once": sorted(seen) == sorted(want) and set(seen.values()) <= {1},
-        "envelope_status": report.get("status"),
-        "passed": report.get("passed"),
-        "failed": report.get("failed"),
-        "errored": report.get("errored"),
-        "inconclusive": report.get("inconclusive"),
-        "corner_status_counts": dict(sorted(status_counts.items())),
-        "error_diagnostics_total": sum(p["error_diagnostics"] for p in points),
-        "measurements_with_limits": (report.get("coverage") or {}).get("measurements_with_limits"),
-        "graded_measurements": list(GRADED),
-        "all_graded_measurements_pass": graded_ok,
-        "target_dropout_v": TARGET_DROPOUT_V,
-        "vout_target_v": VOUT_TARGET_V,
-        "definitive": False,
-    }
+    summ["target_dropout_v"] = TARGET_DROPOUT_V
+    summ["vout_target_v"] = VOUT_TARGET_V
     if resolved:
         w = max(resolved, key=lambda p: p["dropout_v"])
         summ["worst_corner"] = {k: w[k] for k in ("corner_id", "mos", "temp_c", "res_section",
@@ -275,18 +236,7 @@ def summarise_report(report, prov):
         summ["series_resistance_equivalent_ohm"] = summ["margin_to_target_v"] / LOAD_A
         summ["grid_bracket_v"] = 0.005
         summ["worst_dropout_upper_bound_v"] = w["dropout_v"] + 0.005
-    summ["definitive"] = bool(
-        not summ["probe"]
-        and summ["n_corners_reported"] == len(cs) == N_EXPECTED
-        and summ["coordinates_exactly_once"]
-        and summ["envelope_status"] == "pass"
-        and summ["passed"] == N_EXPECTED
-        and not summ["failed"] and not summ["errored"] and not summ["inconclusive"]
-        and summ["error_diagnostics_total"] == 0
-        and graded_ok
-        and summ["measurements_with_limits"] == len(GRADED)
-        and len(resolved) == N_EXPECTED
-    )
+    summ["definitive"] = bool(base and len(resolved) == N_EXPECTED)
     return summ, points
 
 
@@ -356,14 +306,7 @@ def summary_md(summ, points, prov):
 
 
 def summary_files(record_dir):
-    report = json.load(open(os.path.join(record_dir, "report.json")))
-    prov = json.load(open(os.path.join(record_dir, "provenance.json")))
-    summ, points = summarise_report(report, prov)
-    return {
-        "row4-envelope.json": json.dumps({"summary": summ, "points": points},
-                                         indent=1, sort_keys=True) + "\n",
-        "row4-envelope.md": summary_md(summ, points, prov),
-    }, summ
+    return re_.summary_files(record_dir, "row4", summarise_report, summary_md)
 
 
 # --------------------------------------------------------------------------- #
@@ -388,15 +331,7 @@ def cmd_submit(a):
 
 
 def cmd_summarise(a):
-    record_dir = os.path.join(ROOT, a.record_id)
-    if not os.path.isdir(record_dir):
-        raise Error(f"no such record: {record_dir}")
-    files, summ = summary_files(record_dir)
-    bad = write_or_check(record_dir, files, check=a.check)
-    if bad:
-        raise Error("summary files stale or missing: " + ", ".join(bad))
-    print(json.dumps(summ, indent=1, sort_keys=True))
-    return 0
+    return re_.summarise_cmd(a, ROOT, summary_files)
 
 
 # --------------------------------------------------------------------------- #
@@ -411,31 +346,10 @@ def cited_record():
     optionally naming the `spec_rows` it covers. Exactly one member is a
     row4-envelope record today; a second one (another row, another bench) is
     the expected growth path and is not this script's business, so only the
-    row4-envelope member is resolved here.
+    row4-envelope member is resolved here. The parser itself is shared with
+    the row-5/row-7 drivers (row_envelope.cited_item5_record, #358).
     """
-    m = json.load(open(os.path.join(REPO, "signoff", "sg13g2-ldo.json")))
-    ent = (m.get("evidence") or {}).get("5")
-    if ent is None:
-        return None, None
-    members = ent if isinstance(ent, list) else [ent]
-    mine = [x for x in members if isinstance(x, dict)
-            and "row4-envelope/" in str(x.get("file", ""))]
-    if not mine:
-        return None, None
-    if len(mine) > 1:
-        raise Error(f"signoff item 5 cites {len(mine)} row4-envelope records; "
-                    "exactly one is expected")
-    ent = mine[0]
-    rows = ent.get("rows")
-    if rows != [ROW4_ID]:
-        raise Error(f"signoff item 5's row4-envelope citation declares rows {rows!r}, "
-                    f"not [{ROW4_ID!r}] -- the envelope grades that row and no other")
-    rel = ent.get("file", "")
-    want = os.path.relpath(ROOT, REPO).replace(os.sep, "/") + "/"
-    if not rel.startswith(want) or not rel.endswith("/report.json"):
-        raise Error(f"signoff item 5 cites {rel!r}; the row4-envelope citation must be "
-                    f"{want}<record-id>/report.json")
-    return rel[len(want):-len("/report.json")], ent.get("content_hash")
+    return re_.cited_item5_record(REPO, ROOT, ROW4_ID, "row4")
 
 
 def check_record(rid, problems):
@@ -443,15 +357,18 @@ def check_record(rid, problems):
     if not os.path.exists(os.path.join(record_dir, "provenance.json")):
         problems.append(f"{rid}: no provenance.json")
         return None
-    summ, prov = re_.check_request_and_summary(
-        record_dir, rid, problems, slug="row4",
+    report, request, prov = re_.load_record(record_dir, rid, problems)
+    if prov is None:
+        return None
+    summ = re_.check_request_and_summary(
+        record_dir, rid, problems, report=report, prov=prov, slug="row4",
         request_files_fn=request_files, template_rel=TEMPLATE,
-        summary_files_fn=summary_files)
-    re_.check_hash_pins(record_dir, rid, problems, slug="row4",
-                        tail=f"row4-envelope/{rid}/tb.spice")
-    re_.check_declared_gates(record_dir, rid, problems,
-                             measurements_fn=measurements, graded=GRADED,
-                             row_id=ROW4_ID, slug="row4")
+        summarise_report=summarise_report, summary_md=summary_md)
+    # Row 4's request asks for no ngspice_options, so there is nothing echoed
+    # to compare.
+    re_.check_report_gates(record_dir, rid, problems, report, request,
+                           slug="row4", measurements_fn=measurements,
+                           graded=GRADED, row_id=ROW4_ID, echoed_options=False)
     return summ
 
 
@@ -489,25 +406,8 @@ def cmd_check(a):
     summaries = {rid: check_record(rid, problems) for rid in rids}
 
     check_spec_rows(problems)
-    cited, pinned = cited_record()
-    if cited is None:
-        print("row4_envelope: signoff item 5 is uncited; records checked for "
-              "self-consistency only.", file=sys.stderr)
-    elif cited not in summaries:
-        problems.append(f"signoff item 5 cites record {cited}, which is not committed")
-    else:
-        summ = summaries[cited]
-        tb = sha256_file(os.path.join(ROOT, cited, "tb.spice"))
-        if pinned != "sha256:" + tb:
-            problems.append(f"signoff item 5 content_hash {pinned} != sha256:{tb} "
-                            f"(the cited record's tb.spice)")
-        problems += stale_inputs(cited)
-        if summ is None or not summ["definitive"]:
-            problems.append(f"signoff item 5 cites record {cited}, whose summary is not "
-                            "definitive; an incomplete or failing matrix must stay uncited")
-        elif summ["probe"]:
-            problems.append(f"signoff item 5 cites probe record {cited}")
-
+    cited = re_.check_item5_citation(REPO, ROOT, ROW4_ID, "row4", summaries,
+                                     problems, stale_inputs)
     for p in problems:
         print("row4_envelope: " + p, file=sys.stderr)
     if problems:
@@ -518,27 +418,7 @@ def cmd_check(a):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    sp = ap.add_subparsers(dest="cmd", required=True)
-    s = sp.add_parser("submit", help="mint a new record on the EDA batch fleet")
-    s.add_argument("--probe", action="store_true",
-                   help=f"{len(PROBE_COORDS)} coordinates only, for a capacity / "
-                        "toolchain probe; never citable")
-    s.add_argument("--dry-run", action="store_true",
-                   help="build and validate the request without submitting")
-    s.set_defaults(fn=cmd_submit)
-    c = sp.add_parser("check", help="offline: every committed record reproduces (CI)")
-    c.set_defaults(fn=cmd_check)
-    m = sp.add_parser("summarise", help="rewrite one record's summary files")
-    m.add_argument("record_id")
-    m.add_argument("--check", action="store_true")
-    m.set_defaults(fn=cmd_summarise)
-    a = ap.parse_args()
-    try:
-        return a.fn(a)
-    except Error as exc:
-        print(f"row4_envelope: {exc}", file=sys.stderr)
-        return 1
+    return re_.run_cli(__doc__, "row4", cmd_submit, cmd_check, cmd_summarise)
 
 
 if __name__ == "__main__":

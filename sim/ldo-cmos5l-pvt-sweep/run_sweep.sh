@@ -532,18 +532,6 @@ total=0
 passed=0
 failed_points=()
 
-# ESR as a series element with Cout. Prints "<cout-bottom-node> <esr-line>".
-# ESR of exactly 0 wires Cout to ground and emits a comment instead of a
-# zero-valued resistor, which ngspice versions treat differently.
-esr_netlist_parts() {
-  local esr="$1"
-  if [[ "${esr}" == "0" ]]; then
-    echo "0 * ESR=0: Cout wired directly to ground, no series resistor"
-  else
-    echo "COUT_ESR Resr COUT_ESR 0 ${esr}"
-  fi
-}
-
 gen_netlist() {
   local bench="$1" point_id="$2" mos_section="$3" res_section="$4" cap_section="$5" temp="$6" design_netlist="$7" cc_w_desc="$8"
   # Optional operating point (issue #64); defaults are the legacy 1mA / 1uF /
@@ -551,26 +539,32 @@ gen_netlist() {
   # $9 load [A], $10 effective Cout [F], $11 ESR [ohm], all in ngspice number
   # syntax. Validation/canonicalisation lives in dynamic_doe.py.
   local load_a="${9:-0.001}" cout_f="${10:-1u}" esr_ohm="${11:-0}"
-  local cout_bottom esr_line
-  read -r cout_bottom esr_line < <(esr_netlist_parts "${esr_ohm}")
   local template="${EXPERIMENT_DIR}/testbench/tb_${bench}_cmos5l.spice.tmpl"
   local netlist="${SNAPSHOTS_OUT}/${point_id}.spice"
   # One renderer for every deck (#236): sim/tools/render_deck.py, the same
   # module --check-env and the other campaign drivers call. It fails loudly
   # on any unsubstituted @@TOKEN@@, where the old sed chain here could emit
   # a literal placeholder.
+  # The Cout-ESR wiring (@@COUT_BOTTOM@@ / @@ESR_LINE@@) is
+  # sim/tools/esr_deck.py's esr_netlist_parts (issue #484), the rule
+  # loopgain2.py's op command and startup_campaign.py call as well: ESR of
+  # exactly 0 wires Cout to ground and emits this comment instead of a
+  # zero-valued resistor, which ngspice versions treat differently; any other
+  # ESR is a series Resr from the private COUT_ESR node to ground. esr_deck.py
+  # calls the renderer in its own process, so no extra process runs per deck.
   local -a tokens=(
     "PDK_ROOT=${PDK_ROOT}" "PDK=${PDK}" "OSDI_DIR=${OSDI_DIR}"
     "MOS_SECTION=${mos_section}" "RES_SECTION=${res_section}" "CAP_SECTION=${cap_section}"
     "TEMP=${temp}" "LG_AC_MAX=${LG_AC_MAX}" "CC_W=${cc_w_desc}"
     "DESIGN_NETLIST=${design_netlist}" "LOAD_A=${load_a}" "COUT_F=${cout_f}"
-    "COUT_BOTTOM=${cout_bottom}" "ESR_LINE=${esr_line}"
   )
   case "${bench}" in
     dcsweep)       tokens+=("DC_CSV=${CORNERS_OUT}/${point_id}_dc.csv") ;;
     loopgain|psrr) tokens+=("AC_CSV=${CORNERS_OUT}/${point_id}_ac.csv") ;;
   esac
-  python3 "${SIM_DIR}/tools/render_deck.py" "${template}" "${netlist}" "${tokens[@]}"
+  python3 "${SIM_DIR}/tools/esr_deck.py" "${template}" "${netlist}" "${tokens[@]}" \
+    --esr-ohm="${esr_ohm}" \
+    --esr-zero-comment="* ESR=0: Cout wired directly to ground, no series resistor"
   echo "${netlist}"
 }
 
@@ -612,22 +606,10 @@ screen_point() {
   esac
   total=$((total + 1))
 
-  # Fatal-error screen. `singular matrix` is deliberately matched only when
-  # it is NOT ngspice's recoverable `Warning: singular matrix:` form: that
-  # warning is emitted while the solver walks its own convergence-aid ladder
-  # (source stepping -> dynamic gmin stepping) and is routinely followed by
-  # `Dynamic gmin stepping completed` and a fully converged analysis. The
-  # #21/#25 runs never tripped it; this grid does, at 9 of its 135 points,
-  # because the PDK `rhigh` divider #28 introduced adds internal nodes to
-  # the DC solve. Treating a recovered warning as a failure would have
-  # discarded 9 perfectly good, fully-converged points -- so the warning is
-  # counted and disclosed in the record instead of being either fatal or
-  # silently dropped. A genuine unrecovered singular matrix (ngspice prints
-  # it without the `Warning:` prefix) still fails, as do the model-load,
-  # gmin-failure and non-convergence signatures.
+  # The shared screen accepts recoverable singular-matrix warnings. Count
+  # those below once the export passes, as in the #31 grid (9 of 135 points).
   if [[ ${rc} -ne 0 ]] \
-     || grep -qiE "Unable to find definition of model|couldn't be loaded|Unknown model type|fatal error|gmin stepping failed|no convergence|iteration limit reached" "${log}" \
-     || grep -iE "singular matrix" "${log}" | grep -qivE "^[[:space:]]*Warning:"; then
+     || ! python3 "${SCRIPT_DIR}/singular_screen.py" check-log "${log}"; then
     echo "run_sweep.sh: FAILED ${point_id} (rc=${rc}) -- see ${log}" >&2
     failed_points+=("${point_id}")
     return 1
@@ -812,11 +794,13 @@ declare -A CC_WIDTHS=( ["0.5x"]="85e-6" ["1x"]="170e-6" ["2x"]="340e-6" )
 # drew 30e-6, #25 raised it to 100e-6, #35 raised it to 170e-6 -- and the
 # substitution FATALs below if the XCc line text has drifted from what this
 # expects, rather than silently simulating the nominal netlist three times.
+# One guard for every Cc experiment (#482): sim/tools/cc_width.py, the same
+# routine ccprobe.py (E3) and e4_divider_cc.py (E4) call. It exits 4 unless
+# the committed netlist carries exactly one XCc line at the committed width
+# -- checked at 1x too, and refusing a duplicated line -- and writes nothing.
 subst_cc_width() {  # <out-netlist> <width>
   local out="$1" w="$2"
-  sed "s/XCc OUT MZ cap_cmomi w=${CC_NOMINAL_W} l=30e-6/XCc OUT MZ cap_cmomi w=${w} l=30e-6/" \
-    "${DESIGN_NETLIST}" > "${out}"
-  if [[ "${w}" != "${CC_NOMINAL_W}" ]] && diff -q "${out}" "${DESIGN_NETLIST}" >/dev/null; then
+  if ! python3 "${SIM_DIR}/tools/cc_width.py" subst "${DESIGN_NETLIST}" "${out}" --w "${w}"; then
     echo "run_sweep.sh: FATAL -- Cc width substitution to ${w} did not change ${out} (XCc line text may have drifted from what this script expects; CC_NOMINAL_W=${CC_NOMINAL_W})." >&2
     exit 4
   fi

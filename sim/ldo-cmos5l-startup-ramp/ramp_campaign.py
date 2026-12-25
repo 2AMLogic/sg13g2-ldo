@@ -86,20 +86,14 @@ def cmd_plan(a):
     if refuse_overwrite(a.rid, "plan"):
         return 2
     use_wrapper()
+    # The shared builder stages the six OSDI binaries through the runner's
+    # options.osdi_preload and writes a control-only shared preamble (issue
+    # #330): no deck-side pre_osdi (run 20261123-212200-433395a5 recorded 7
+    # jobs `error`/exit_code 4 with one on top of the runner's preload), and
+    # `set num_threads=1` is kept. Nothing here touches that preamble: it is
+    # included by every deck planned under the same run ID.
     n, g = sc.write_requests(a.rid, STAGE, ramp_points())
     sd = sc.stage_dir(a.rid, STAGE)
-    # The runner applies options.osdi_preload itself; the campaign's deck-side
-    # `pre_osdi inputs/<name>.osdi` preamble conflicts with it and fails every
-    # corner (run 20261123-212200-433395a5: 7 jobs recorded `error`/exit_code 4 in
-    # the committed envelope; the `osdi_load_failed` diagnosis is INFERRED from
-    # batch_backend.py / #313 and the same set passing without the preamble, not
-    # observed in any retained file). Replace the
-    # preamble with a comment; the bench template and evaluator are untouched.
-    # This also drops `set num_threads=1` (startup_campaign.py:188-193); harmless
-    # here because every request is a single corner (one ngspice per worker).
-    with open(os.path.join(sc.stage_dir(a.rid, STAGE), "..", "osdi-preamble.cir"), "w") as f:
-        f.write("* intentionally empty: OSDI binaries are loaded by the runner from\n"
-                "* options.osdi_preload (a deck-side pre_osdi preamble conflicts, #5766).\n")
     # --batch-set names each member after its request file stem
     plan = json.load(open(os.path.join(sd, "plan.json")))
     for grp in plan["groups"]:
@@ -227,9 +221,17 @@ def cmd_clauses(a):
     rows = list(csv.DictReader(open(rec)))
     out = ["| point | (a) start_pass/reen_pass | (b) Ipk A / bound A | (c) Vsg start/reen V | (d) T_ramp us (start/reen) | VREFR max V |",
            "|---|---|---|---|---|---|"]
-    statuses, missing = [], []
+    statuses, missing, insufficient = [], [], []
     for r in rows:
         raw = None
+        if r.get("verdict") == "insufficient":
+            # The collector rejected this row's evidence: never reopen its
+            # rawfile or grade it. Every clause is n/a (not a failure).
+            st = {k: "n/a" for k in "abcd"}
+            statuses.append(st)
+            insufficient.append(r["point"])
+            out.append(f"| `{r['point']}` | insufficient | n/a | n/a | n/a | n/a |")
+            continue
         sd = sc.stage_dir(a.rid, STAGE)
         try:
             rep = json.load(open(os.path.join(sd, r["group"], "report.json")))
@@ -255,6 +257,9 @@ def cmd_clauses(a):
                    f"| {f(vs)}/{f(vr)} {st['c']} "
                    f"| {f(tr_s)}/{f(tr_r)} {st['d']} | {f(vmax)} |")
     out.append("")
+    if insufficient:
+        out.append(f"{len(insufficient)} of {len(rows)} points were rejected by the collector "
+                   "(verdict `insufficient`): none of their clauses is evaluated.")
     if missing:
         out.append(f"Rawfile absent for {len(missing)} of {len(rows)} points (rawfiles are not "
                    "committed): clauses (b) and (d) are `n/a` (not evaluable, NOT a failure) "

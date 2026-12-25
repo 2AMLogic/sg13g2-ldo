@@ -48,7 +48,7 @@ name: CI
 #                                 from their raw reports. No PDK, no simulator.
 #   sim-append-only               sim/tools/check_append_only.py: a PR may add
 #                                 but never modify/delete/rename landed sim/
-#                                 evidence (nine protected classes; #102, #317, #319).
+#                                 evidence (ten protected classes including row 2).
 #                                 Pull requests only. No PDK, no simulator.
 #   artifact-manifests            scripts/check_artifact_manifests.py: stored-
 #                                 evidence manifests under manifests/artifacts/
@@ -82,10 +82,9 @@ name: CI
 # xschem export and diffs the result), and gating it would mean CI checks
 # nothing on an ordinary PR (a schematic edit that forgets to re-run the
 # export, or that breaks ERC, should fail loudly on the PR that introduces
-# it, not wait for a nightly job). The PDK-free tier is the last five jobs
-# above. The IHP-Open-PDK fetch (~350 MB, pinned to v0.3.0,
-# checksum-verified by 2AMLogic/klayout-tools' own fetch script) is cached
-# across runs via actions/cache to keep the steady-state cost low.
+# it, not wait for a nightly job). The IHP-Open-PDK fetch (~350 MB, pinned
+# to v0.3.0, checksum-verified by 2AMLogic/klayout-tools' own fetch script)
+# is cached across runs via actions/cache to keep the steady-state cost low.
 #
 # The ihp-sg13cmos5l PDK (the ihp-sg13cmos5l/ subtree of IHP-GmbH/IHP-Open-PDK
 # `dev`, pinned to a commit and checksum-verified by klayout-tools'
@@ -498,9 +497,10 @@ jobs:
     # Exit codes: 0 means every T1 item met (tier: T1); 3 means the report
     # ran clean and says the block is NOT yet T1 -- both are successful,
     # well-formed grading runs and neither fails this job. Anything else is
-    # an error envelope and a real failure. The honest committed state today
-    # is exit 3 with t1_met_count 8/11 (items 1, 2, 3, 4, 8, 9, 10, 11); when this block actually reaches T1
-    # the job keeps passing with exit 0 and a fuller report.
+    # an error envelope and a real failure. The honest committed state is
+    # whatever `signoff/sg13g2-ldo.t1-report.json` says (`t1_met_count` and
+    # each item's `reason`); when this block actually reaches T1 the job
+    # keeps passing with exit 0 and a fuller report.
     runs-on: ubuntu-latest
     steps:
       - name: Check out sg13g2-ldo
@@ -579,7 +579,8 @@ jobs:
     # Stdlib-only (#102). Diffs the event head against its merge base with
     # the base branch and fails if any already-landed path under
     # sim/*/{records,corners,netlist-snapshots,evidence,backend-validation,
-    # startup}/ was modified, deleted or renamed. Fails closed if the base
+    # startup,row2-envelope,row4-envelope,row5-envelope,row7-envelope}/
+    # was modified, deleted or renamed. Fails closed if the base
     # cannot be resolved, hence the full-history checkout.
     # Events: pull_request diffs the PR head against origin/<base_ref>.
     # merge_group (merge queue, 2AMLogic/2am#7605) has no github.base_ref,
@@ -601,7 +602,10 @@ jobs:
           python-version: "3.12"
 
       - name: Append-only checker tests (temporary git repos, real CLI)
-        run: python3 -m unittest discover -s sim/tools -p 'test_check_append_only.py' -v
+        # The fixture lives in sim/tools/append_only_tests/, deliberately not
+        # a package: discovery from sim/tools (the characterization-report
+        # job) does not descend into it, so this suite runs here alone (#455).
+        run: python3 -m unittest discover -s sim/tools/append_only_tests -p 'test_check_append_only.py' -v
 
       - name: Landed sim/ evidence is unmodified
         env:
@@ -662,29 +666,16 @@ jobs:
       - name: design/ netlist helper tests (fixtures only; no xschem/PDK)
         run: python3 -m unittest discover -s design -p 'test_*.py' -v
 
-      - name: Preflight output-validation tests (--check-env gate, stub simulator, no PDK)
-        run: python3 -m unittest discover -s sim/tools -p 'test_preflight.py' -v
-
-      - name: OSDI libLLVM21 helper tests (dpkg-deb diagnostic fixtures; no PDK / no network)
-        # Issue #325: drives ensure_libllvm21 from build-osdi.sh in a stub
-        # environment (PATH holding only cat, empty LLVM cache, decoy
-        # LD_LIBRARY_PATH) so the missing-dpkg-deb diagnostic stays one
-        # actionable install instruction and a populated cache still short-
-        # circuits without the extractor.
-        run: python3 -m unittest discover -s sim/tools -p 'test_build_osdi.py' -v
-
-      - name: Shared @@TOKEN@@ renderer tests (byte-identity vs the old sed chains; no PDK / no simulator)
-        # Issue #236: sim/tools/render_deck.py is the one template renderer
-        # every sweep/campaign driver calls. Its tests freeze each pre-#236
-        # site's substitution chain as data and prove, per real template,
-        # that sed and the renderer stay byte-identical -- the "decks do not
-        # move" gate, re-proven every push.
-        run: python3 -m unittest discover -s sim/tools -p 'test_render_deck.py' -v
-
-      - name: Test-main-guard checker unit tests (fixtures + negative controls; offline)
-        # Issue #247: unit tests for sim/tools/check_test_main_guard.py in
-        # the same temp-git-repo shape as test_check_append_only.py.
-        run: python3 -m unittest discover -s sim/tools -p 'test_check_test_main_guard.py' -v
+      - name: sim/tools unit tests (offline helper fixtures and negative controls; no PDK / no simulator)
+        # Issue #455: one discovery step for every top-level test_*.py under
+        # sim/tools, so a new tool fixture runs in CI without a second
+        # registration here. Suites today: test_preflight.py (--check-env
+        # gate, stub simulator), test_build_osdi.py (#325), test_render_deck.py
+        # (#236), test_file_hash.py (#362), test_pdk_pin.py (#379) and
+        # test_check_test_main_guard.py (#247). append_only_tests/ is not a
+        # package, so discovery does not descend into it: the append-only
+        # checker's own tests run in the sim-append-only job alone.
+        run: python3 -m unittest discover -s sim/tools -p 'test_*.py' -v
 
       - name: Tracked test files keep the `if __name__` guard last (offline)
         # Issue #247 (the trap #235 paid for): unittest.main() inside the
@@ -732,6 +723,9 @@ jobs:
           # Same byte-check, with the shared complete-grid contract (dc_grid.py,
           # #120) applied around the hash-pinned generator.
           python3 sim/ldo-cmos5l-pvt-sweep/item5_grid.py --check
+
+      - name: Check row-2 output accuracy records and item-5 citation offline (#509)
+        run: python3 sim/ldo-cmos5l-pvt-sweep/row2_envelope.py check
 
       - name: Row-4 graded klt sim envelope reproduces and self-verifies (#55)
         # Offline, stdlib-only: no simulator and no PDK. Re-derives every
@@ -904,6 +898,15 @@ jobs:
           test "${PIPESTATUS[0]}" -eq 0
           if grep -Eq 'skipped|KltYieldContractTests.*(skip|SKIP)' /tmp/mc-unittest.log; then
             echo "::error::monte-carlo unit tests skipped; klt yield native extension must import"
+            exit 1
+          fi
+
+      - name: Check both row-2 output limits through the pinned klt grader (#509)
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s sim/ldo-cmos5l-pvt-sweep -p 'test_row2_envelope.py' -v 2>&1 | tee /tmp/row2-unittest.log
+          if grep -Eq 'skipped|Ran 0 tests' /tmp/row2-unittest.log; then
+            echo "::error::The row-2 grader controls must run"
             exit 1
           fi
 

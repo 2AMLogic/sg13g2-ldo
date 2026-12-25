@@ -77,11 +77,21 @@ thresholds, summary text and the characterization-side selection rules.
                                             # self-verifies
     row7_envelope.py summarise <record-id>  # rewrite that record's summary files
 
+`check` binds BOTH selections this record set carries: the item-8
+characterization selection (sim/characterization/selection.json, kept fresh,
+its pair evidence included) and the signoff manifest's item-5 row7-envelope
+member -- when #318's citation lands it must name a committed, definitive,
+non-probe, STANDARD-solver-profile record whose tb.spice hashes to the
+manifest's content_hash and whose recorded inputs are fresh (the shared
+row-4 contract plus the profile rule, row_envelope.cited_item5_record
+#358; the tight-tolerance pair's tb.spice is byte-identical to the standard
+matrix's, so the profile is the only offline handle on it).  While item 5
+has no row-7 member the check passes with the citation unresolved.
+
 Append-only: `submit` mints a NEW timestamped record id and refuses to touch
 an existing one.  SPICE never runs locally here -- this is a 270-solve grid
 and dispatch hosts submit grids to the fleet (CLAUDE.md host rules).
 """
-import argparse
 import json
 import os
 import sys
@@ -162,6 +172,7 @@ corner_id = re_.corner_id
 sha256_file = re_.sha256_file
 resolve_env = re_.resolve_env
 write_or_check = re_.write_or_check
+echoed_options_match = re_.echoed_options_match
 f9 = re_.f9
 
 
@@ -236,49 +247,13 @@ def design_netlist_include(depth):
 # summary (pure: report.json + provenance.json -> bytes)
 # --------------------------------------------------------------------------- #
 
-def summarise_report(report, prov):
-    cs = coords(prov.get("probe", False))
-    want = {corner_id(*c): c for c in cs}
-    seen = {}
-    points = []
-    for c in report.get("corners", []):
-        cid = c.get("corner_id")
-        seen[cid] = seen.get(cid, 0) + 1
-        meas = {m["name"]: m for m in c.get("measurements", [])}
-        errs = [d for d in c.get("diagnostics", []) if d.get("severity") == "error"]
-        steps = c.get("steps", [])
-        coord = want.get(cid)
-        step_names = [s["name"] for s in analysis_steps()]
-        p = {
-            "corner_id": cid,
-            "mos": coord[0] if coord else None,
-            "temp_c": coord[1] if coord else None,
-            "res_section": f"res_{coord[2]}" if coord else None,
-            "corner_status": c.get("status"),
-            "error_diagnostics": len(errs),
-            "n_steps_reported": len(steps),
-            # Each expected named step exactly once and ok, each graded
-            # figure exactly once (six repeats of one step must not pass).
-            "steps_all_ok": re_.corner_shape_ok(c, step_names, GRADED),
-        }
-        for n in GRADED:
-            p[n] = meas.get(n, {}).get("value")
-            p[n + "_status"] = meas.get(n, {}).get("status")
-        points.append(p)
-    points.sort(key=lambda p: p["corner_id"])
+STEP_NAMES = [s["name"] for s in analysis_steps()]
 
-    status_counts = {}
-    for p in points:
-        status_counts[p["corner_status"]] = status_counts.get(p["corner_status"], 0) + 1
-    graded_ok = all(p[n + "_status"] == "pass" for p in points for n in GRADED)
-    # DR-0007 row 7 is a STRICT "< 30 uA"; klt sim's `max` limit is inclusive
-    # (a value of exactly 30 uA grades `pass`), so strictness is enforced here:
-    # a graded figure AT the target is not a definitive pass.
-    strictly_below = all(p[n] is not None and p[n] < TARGET_IQ_A
-                         for p in points for n in GRADED)
-    rep_names = [m.get("name") for m in report.get("measurements", [])
-                 if m.get("name") in set(GRADED)]
-    declared_once = sorted(rep_names) == sorted(GRADED)
+
+def summarise_report(report, prov):
+    summ, points, base = re_.summarise_corners(
+        report, prov, graded=GRADED, step_names=STEP_NAMES,
+        target_of=lambda n: TARGET_IQ_A)
     resolved = {n: [p for p in points if p[n] is not None] for n in GRADED}
 
     def worst(names):
@@ -293,24 +268,7 @@ def summarise_report(report, prov):
     noload_names = [n for n in GRADED if "_i0_" in n]
     fullload_names = [n for n in GRADED if "_i50m_" in n]
     w_nl, w_fl = worst(noload_names), worst(fullload_names)
-    summ = {
-        "record_id": prov["record_id"],
-        "probe": bool(prov.get("probe", False)),
-        "n_expected": len(cs),
-        "n_corners_reported": len(points),
-        "coordinates_exactly_once": sorted(seen) == sorted(want) and set(seen.values()) <= {1},
-        "envelope_status": report.get("status"),
-        "passed": report.get("passed"),
-        "failed": report.get("failed"),
-        "errored": report.get("errored"),
-        "inconclusive": report.get("inconclusive"),
-        "corner_status_counts": dict(sorted(status_counts.items())),
-        "error_diagnostics_total": sum(p["error_diagnostics"] for p in points),
-        "measurements_with_limits": (report.get("coverage") or {}).get("measurements_with_limits"),
-        "graded_measurements": list(GRADED),
-        "all_graded_measurements_pass": graded_ok,
-        "all_graded_strictly_below_target": strictly_below,
-        "graded_declarations_exactly_once": declared_once,
+    summ.update({
         "solver_profile": prov.get("solver_profile", "standard"),
         "target_iq_ua": TARGET_IQ_A * 1e6,
         "iq_definition": "|i(VIN)| - Iload per (Vin, Iload) operating point; the "
@@ -338,29 +296,14 @@ def summarise_report(report, prov):
             "(klt sim analysis_steps, klayout-tools #2482), never as an offline "
             "subtraction. The observed change under tighter tolerances is a "
             "separate, measured quantity: see the paired record's row7-pair.json",
-        "definitive": False,
-    }
+    })
     if w_nl:
         summ["worst_noload"] = w_nl
         summ["margin_noload_ua"] = TARGET_IQ_A * 1e6 - w_nl["iq_ua"]
     if w_fl:
         summ["worst_fullload"] = w_fl
         summ["margin_fullload_ua"] = TARGET_IQ_A * 1e6 - w_fl["iq_ua"]
-    summ["definitive"] = bool(
-        not summ["probe"]
-        and summ["n_corners_reported"] == len(cs) == N_EXPECTED
-        and summ["coordinates_exactly_once"]
-        and summ["envelope_status"] == "pass"
-        and summ["passed"] == N_EXPECTED
-        and not summ["failed"] and not summ["errored"] and not summ["inconclusive"]
-        and summ["error_diagnostics_total"] == 0
-        and all(p["steps_all_ok"] for p in points)
-        and graded_ok
-        and strictly_below
-        and declared_once
-        and summ["measurements_with_limits"] == len(GRADED)
-        and all(len(resolved[n]) == N_EXPECTED for n in GRADED)
-    )
+    summ["definitive"] = bool(base and all(len(resolved[n]) == N_EXPECTED for n in GRADED))
     return summ, points
 
 
@@ -443,28 +386,12 @@ def summary_md(summ, points, prov):
 
 
 def summary_files(record_dir):
-    report = json.load(open(os.path.join(record_dir, "report.json")))
-    prov = json.load(open(os.path.join(record_dir, "provenance.json")))
-    summ, points = summarise_report(report, prov)
-    return {
-        "row7-envelope.json": json.dumps({"summary": summ, "points": points},
-                                         indent=1, sort_keys=True) + "\n",
-        "row7-envelope.md": summary_md(summ, points, prov),
-    }, summ
+    return re_.summary_files(record_dir, "row7", summarise_report, summary_md)
 
 
 # --------------------------------------------------------------------------- #
 # submit / summarise / check
 # --------------------------------------------------------------------------- #
-
-def echoed_options_match(report, request):
-    """True iff the fleet report echoes, as `environment.ngspice_options`,
-    exactly the tolerances the request asked for.  The request is only an
-    ask; the report is what the engine says it ran."""
-    asked = (request.get("options") or {}).get("ngspice_options")
-    echoed = (report.get("environment") or {}).get("ngspice_options")
-    return asked is not None and echoed == asked
-
 
 def pair_summary(base_dir, tight_dir):
     """Observed change between the standard- and tight-tolerance solves of the
@@ -607,15 +534,7 @@ def cmd_submit(a):
 
 
 def cmd_summarise(a):
-    record_dir = os.path.join(ROOT, a.record_id)
-    if not os.path.isdir(record_dir):
-        raise Error(f"no such record: {record_dir}")
-    files, summ = summary_files(record_dir)
-    bad = write_or_check(record_dir, files, check=a.check)
-    if bad:
-        raise Error("summary files stale or missing: " + ", ".join(bad))
-    print(json.dumps(summ, indent=1, sort_keys=True))
-    return 0
+    return re_.summarise_cmd(a, ROOT, summary_files)
 
 
 def check_record(rid, problems):
@@ -623,34 +542,21 @@ def check_record(rid, problems):
     if not os.path.exists(os.path.join(record_dir, "provenance.json")):
         problems.append(f"{rid}: no provenance.json")
         return None
-    prov = json.load(open(os.path.join(record_dir, "provenance.json")))
+    report, request, prov = re_.load_record(record_dir, rid, problems)
+    if prov is None:
+        return None
     profile = prov.get("solver_profile", "standard")
     if profile not in PROFILES:
         problems.append(f"{rid}: unknown solver_profile {profile!r}")
         return None
-    summ, prov = re_.check_request_and_summary(
-        record_dir, rid, problems, slug="row7",
+    summ = re_.check_request_and_summary(
+        record_dir, rid, problems, report=report, prov=prov, slug="row7",
         request_files_fn=lambda subs, cs, t: request_files(subs, cs, t, profile),
-        template_rel=TEMPLATE, summary_files_fn=summary_files)
-    try:
-        with open(os.path.join(record_dir, "report.json")) as f:
-            rep = json.load(f)
-        with open(os.path.join(record_dir, "request.json")) as f:
-            req = json.load(f)
-    except (OSError, ValueError) as exc:
-        problems.append(f"{rid}: cannot compare echoed solver options: {exc}")
-    else:
-        if not echoed_options_match(rep, req):
-            problems.append(
-                f"{rid}: report.json environment.ngspice_options "
-                f"{(rep.get('environment') or {}).get('ngspice_options')!r} != "
-                f"request.json options.ngspice_options "
-                f"{(req.get('options') or {}).get('ngspice_options')!r}")
-    re_.check_hash_pins(record_dir, rid, problems, slug="row7",
-                        tail=f"row7-envelope/{rid}/tb.spice")
-    re_.check_declared_gates(record_dir, rid, problems,
-                             measurements_fn=measurements, graded=GRADED,
-                             row_id=ROW7_ID, slug="row7")
+        template_rel=TEMPLATE, summarise_report=summarise_report,
+        summary_md=summary_md)
+    re_.check_report_gates(record_dir, rid, problems, report, request,
+                           slug="row7", measurements_fn=measurements,
+                           graded=GRADED, row_id=ROW7_ID, echoed_options=True)
     if profile in TIGHT_PROFILES:
         base = prov.get("pair_of")
         if not base or not os.path.isdir(os.path.join(ROOT, base)):
@@ -670,16 +576,28 @@ def check_record(rid, problems):
     return summ
 
 
-def cited_record():
+def selected_record():
     """The record id sim/characterization/selection.json cites for row 7."""
-    sel = json.load(open(os.path.join(REPO, "sim", "characterization", "selection.json")))
-    return (sel.get("row7_envelope_evidence") or {}).get("id")
+    return re_.selected_record(REPO, "row7_envelope_evidence")
 
 
 def cited_pair_record():
     sel = json.load(open(os.path.join(REPO, "sim", "characterization", "selection.json")))
     pe = (sel.get("row7_envelope_evidence") or {}).get("pair_evidence") or {}
     return pe.get("tight_record_id")
+
+
+def cited_record():
+    """(record_id, pinned content_hash) from signoff/sg13g2-ldo.json item 5's
+    row7-envelope member, or (None, None) while item 5 cites no row-7 record
+    (#318's edit, not this driver's; `check` passes unresolved before it and
+    enforces it after). The shared row-4 contract applies
+    (row_envelope.cited_item5_record, #358) PLUS the standard-profile rule:
+    the tight-tolerance pair's tb.spice is byte-identical to the standard
+    matrix's (its tolerances live in request.json), definitive and all, so
+    cmd_check additionally refuses a citation whose provenance carries any
+    solver_profile other than 'standard'."""
+    return re_.cited_item5_record(REPO, ROOT, ROW7_ID, "row7")
 
 
 def stale_inputs(rid):
@@ -701,19 +619,19 @@ def cmd_check(a):
         else:
             with open(pf) as f:
                 pdoc = json.load(f)
-            if not pdoc.get("complete") or pdoc.get("base_record") != cited_record():
+            if not pdoc.get("complete") or pdoc.get("base_record") != selected_record():
                 problems.append(f"the cited pair {cited_pair} is incomplete or pairs "
                                 f"{pdoc.get('base_record')}, not the cited record "
-                                f"{cited_record()}")
+                                f"{selected_record()}")
             if not (summaries.get(cited_pair) or {}).get("definitive"):
                 problems.append(f"the cited pair record {cited_pair} is not a "
                                 "definitive matrix")
-    cited = cited_record()
-    if cited not in summaries:
-        problems.append(f"selection.json cites row-7 record {cited}, which is not committed")
-    else:
-        # The cited record must describe the design and PDK as they are now.
-        problems += stale_inputs(cited)
+    # The cited record must describe the design and PDK as they are now.
+    re_.check_selected_record(REPO, "row7_envelope_evidence", "row-7", summaries,
+                              problems, stale_inputs)
+    cited = re_.check_item5_citation(REPO, ROOT, ROW7_ID, "row7", summaries,
+                                     problems, stale_inputs,
+                                     require_standard_solver_profile=True)
     for p in problems:
         print("row7_envelope: " + p, file=sys.stderr)
     if problems:
@@ -721,42 +639,27 @@ def cmd_check(a):
     n_def = sum(1 for s in summaries.values() if s and s["definitive"])
     print(f"row7_envelope: OK -- {len(rids)} record(s) reproduce and self-verify "
           f"({n_def} definitive). The row stays Open; the selected record for "
-          "characterization is pinned in sim/characterization/selection.json")
+          "characterization is pinned in sim/characterization/selection.json"
+          + (f"; signoff item 5 cites {cited}" if cited else ""))
     return 0
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    sp = ap.add_subparsers(dest="cmd", required=True)
-    s = sp.add_parser("submit", help="mint a new record on the EDA batch fleet")
-    s.add_argument("--probe", action="store_true",
-                   help=f"{len(PROBE_COORDS)} coordinates only, for a capacity / "
-                        "toolchain probe; never citable")
-    s.add_argument("--dry-run", action="store_true",
-                   help="build and validate the request without submitting")
+def _extra_args(sp, s):
     s.add_argument("--profile", choices=sorted(PROFILES), default="standard",
                    help="solver-tolerance profile; a tight one makes the paired "
                         "record that measures solver sensitivity")
     s.add_argument("--pair-of", metavar="RECORD_ID",
                    help="with a tight --profile: the standard record this one "
                         "is paired with")
-    s.set_defaults(fn=cmd_submit)
     pr = sp.add_parser("pair", help="rewrite a tight record's row7-pair.json")
     pr.add_argument("record_id")
     pr.add_argument("--check", action="store_true")
     pr.set_defaults(fn=cmd_pair)
-    c = sp.add_parser("check", help="offline: every committed record reproduces (CI)")
-    c.set_defaults(fn=cmd_check)
-    m = sp.add_parser("summarise", help="rewrite one record's summary files")
-    m.add_argument("record_id")
-    m.add_argument("--check", action="store_true")
-    m.set_defaults(fn=cmd_summarise)
-    a = ap.parse_args()
-    try:
-        return a.fn(a)
-    except Error as exc:
-        print(f"row7_envelope: {exc}", file=sys.stderr)
-        return 1
+
+
+def main():
+    return re_.run_cli(__doc__, "row7", cmd_submit, cmd_check, cmd_summarise,
+                       add_extra_args=_extra_args)
 
 
 if __name__ == "__main__":

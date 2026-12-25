@@ -10,7 +10,8 @@ open-source xschem + ngspice flow.
 core schematic with a behavioral error amplifier. The SG13CMOS5L branch
 has a transistor-level amplifier, closed-loop PVT simulation records, and
 layout with committed DRC/LVS reports. The [signoff report](signoff/sg13g2-ldo.t1-report.json)
-currently grades 8 of 11 T1 evidence items as met; no T1 tier is awarded.
+currently grades 9 of 11 T1 evidence items as met. Corner verification and
+Monte Carlo coverage remain partial, so the block has yet to earn T1.
 See [DR-0007](spec/decision-records/DR-0007-target-spec-row-ratification.md)
 for per-row ratification and evidence gaps, and [WORK_PLAN.md](WORK_PLAN.md)
 for the current work queue.
@@ -48,13 +49,13 @@ The SG13G2 DRC/LVS deck in klayout-tools is a recently shipped starter deck.
 Part of this canary's job is to find what it cannot check yet and file those
 gaps upstream — never to route around them.
 
-## Target specification (1 of 10 rows ratified; 3 proposed pending keys; 6 open)
+## Target specification (1 of 10 rows ratified; 2 proposed pending keys; 7 open)
 
 Port parity: the targets below mirror the ratified gf180-ldo spec — same
 block, third PDK. Row-by-row ratification is recorded in [DR-0007](spec/decision-records/DR-0007-target-spec-row-ratification.md).
 **One row is ratified:** dropout @ 50 mA, by the two independent non-author
 review verdicts (`RATIFY-KEY: ee`, `RATIFY-KEY: market`) on pull request
-#65. Rows 2, 5 and 7 are *PROPOSED* to the two keys ("Ratified as written
+#65. Rows 2 and 7 are *PROPOSED* to the two keys ("Ratified as written
 (proposed — pending keys)", DR-0007 "Proposal note (2026-11-24)", #318); a
 proposed row is exactly as unratified as an open one until both keys post
 releasing verdicts on that PR and the operator ratifies. Every other row is
@@ -65,10 +66,10 @@ value was changed by the record.
 | Parameter | Target | Stretch | Status ([DR-0007](spec/decision-records/DR-0007-target-spec-row-ratification.md)) |
 |---|---|---|---|
 | Input | 3.3 V ±10% — confirm against SG13G2 device flavors | — | OPEN — unratified (current-limit \|Vsg\| gate from DR-0001) |
-| Output | 1.8 V ±2% (fixed) | programmable variants deferred | PROPOSED — pending keys (Monte Carlo record `20261012-093854-934dbd7`: 2000/2000 draws in window, ≥ 99.08 % at 95 % CI per population; regulator-only scope wording proposed with it — reference error excluded; not ratified) |
+| Output | 1.8 V ±2% (fixed); regulator-only DC accuracy at VIN = 3.30 V, zero external load, ideal 0.900 V reference, in each of five named populations (tt/27 °C, ss+res_bcs/−40 °C, ff+res_wcs/125 °C, sf+res_wcs/125 °C, fs+res_bcs/−40 °C) | programmable variants deferred | PROPOSED — pending keys (Monte Carlo record `20261012-093854-934dbd7`: 2000/2000 draws in window, ≥ 99.08 % at 95 % CI per population; confidence applies separately to each population; reference error excluded; not ratified) |
 | Load | 0–50 mA (no external preload assumed) | 100 mA | OPEN — unratified (no 0 mA dynamic evidence) |
 | Dropout @ 50 mA | < 300 mV worst corner | < 200 mV | RATIFIED as a shared target (stretch not ratified); branch compliance differs — see the row 4 branch note below |
-| Line / load regulation | < 5 mV/V; < 1% over full load, inside the accuracy window | — | PROPOSED — pending keys (graded `klt sim` envelope `20261123-213711-06bd6576`: 45/45 corners, worst line 0.2438 mV/V, worst load 0.0241 %; ideal reference, discrete sampling only, row-2 coupling not demonstrated; not ratified) |
+| Line / load regulation | < 5 mV/V; < 1% over full load, inside the accuracy window | — | OPEN — unratified (graded `klt sim` envelope `20261123-213711-06bd6576`: 45/45 corners, worst line 0.2438 mV/V, worst load 0.0241 %; ideal reference, discrete sampling only, the "inside the accuracy window" clause is not demonstrated: no mismatch at the sampled points; not ratified) |
 | PSRR | > 50 dB @ 1 kHz, > 20 dB @ 100 kHz | > 60 dB @ 1 kHz | OPEN — unratified (1 mA / 1 µF only; `Cc` un-cornered) |
 | Iq (excluding load) | < 30 µA at no load and at full load | < 10 µA | PROPOSED — pending keys (graded `klt sim` envelope `20261121-001957-ed6b0587`: 45/45 corners at both loads over the input window, worst 24.6675 µA full load; #190 limiter adds ≈ 3–4 µA tail worst-case per DR-0017, ≈ 28–29 µA summed, evidence goes stale on integration; not ratified) |
 | Current limit | 65–80 mA brickwall over PVT; short-survivable | — | OPEN — unratified (not implemented; statistical) |
