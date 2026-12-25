@@ -3,7 +3,7 @@
 This snapshot records the repository's Loom labels. Project priorities and next steps are in the [roadmap](docs/ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T12:46:09Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T03:45:47Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -27,7 +27,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#509**: Add a graded klt sim corner envelope for DR-0007 row 2, output accuracy (T1 item 5)
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -60,10 +60,11 @@ Issues carrying `loom:curated`.
 - **#56**: Monte Carlo: klt yield evidence for the statistical ratified spec rows (T1 item 6) *(curated)* *(held)*
 - **#190**: SG13CMOS5L: integrate ldo_ilimit_cmos5l into the core with refreshed PVT/startup/loop-gain and layout/LVS evidence *(curated)* *(held)*
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316) *(curated)*
+- **#509**: Add a graded klt sim corner envelope for DR-0007 row 2, output accuracy (T1 item 5) *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#502**: Route every PVT point screen through one shared log predicate (run_e1op.sh misses the singular-matrix check) *(hermit)* *(held)*
+_None._
 
 ## Epics
 
@@ -76,12 +77,12 @@ Issues carrying `loom:curated`.
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
 | Important | 2 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 6 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 3 |
-| Architect / Hermit proposals | 1 |
+| Curated | 4 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 1 |
 <!-- guide:plan-body:end -->

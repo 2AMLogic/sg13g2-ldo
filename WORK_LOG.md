@@ -330,7 +330,3 @@ Chronological record of recently merged pull requests and closed issues, maintai
 - **Issue #196** (closed): Bump klayout-tools pin 97b6a54977d4 → 0.8.0
 - **Issue #165** (closed): SG13CMOS5L: implement ldo_ilimit_cmos5l per DR-0017 and instantiate in core
 
-### 2026-10-25
-
-- **Issue #52** (closed): README: embed the fleet burndown chart (one line)
-
