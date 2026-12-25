@@ -1,5 +1,4 @@
-"""Tests for singular_screen.py -- the shared, single-pass singular-matrix
-log predicate the PVT drivers' point screens use (issues #383, #504).
+"""Tests for singular_screen.py -- the shared ngspice log screen used by the PVT drivers.
 Offline and stdlib-only: no simulator, no PDK, nothing submitted.
 
     python3 -m unittest sim/ldo-cmos5l-pvt-sweep/test_singular_screen.py -v
@@ -12,7 +11,8 @@ Four layers:
    is about (one unrecovered line followed by 100,000 recovered warnings),
    a mixed-case indented warning, and the readable-log requirement.
 
-2. **The CLI the drivers call** (`check-log` exit codes 0/1/2).
+2. **The CLI the drivers call.** Each failure signature and the
+   `check-log` exit codes (0 clean, 1 fatal, 2 unreadable).
 
 3. **The two-grep pipeline this replaces, kept as a live baseline.** The
    exact `grep -iE ... | grep -qivE ...` form under `pipefail` is run on
@@ -140,39 +140,39 @@ class Predicate(unittest.TestCase):
         return os.path.join(self.tmp, name)
 
     def test_recoverable_warning_line_is_clean(self):
-        self.assertFalse(ss.fatal_line(WARN_LINE))
+        self.assertIsNone(ss.fatal_reason(WARN_LINE))
         write_log(self.path(), [WARN_LINE])
         self.assertIsNone(ss.screen(self.path()))
 
     def test_indented_mixed_case_warning_is_clean(self):
         line = "   wArNiNg: singular matrix:  system is singular\n"
-        self.assertFalse(ss.fatal_line(line))
+        self.assertIsNone(ss.fatal_reason(line))
         write_log(self.path(), [line])
         self.assertIsNone(ss.screen(self.path()))
 
     def test_bare_singular_line_is_fatal(self):
-        self.assertTrue(ss.fatal_line(FATAL_LINE))
+        self.assertEqual(ss.fatal_reason(FATAL_LINE), "unrecovered singular matrix")
         write_log(self.path(), [FATAL_LINE])
-        code, message = ss.screen(self.path())
-        self.assertEqual(code, 1)
-        self.assertIn("unrecovered singular matrix", message)
-        self.assertIn(":1:", message)
-        self.assertIn("no recovery attempted", message)
+        problem = ss.screen(self.path())
+        self.assertEqual(problem.code, 1)
+        self.assertIn("unrecovered singular matrix", problem.message)
+        self.assertIn(":1:", problem.message)
+        self.assertIn("no recovery attempted", problem.message)
 
     def test_fatal_line_first_before_warning_tail_is_fatal(self):
         # The issue's third table row: one `singular matrix`, then 100,000
         # `Warning: singular matrix` lines.
         write_log(self.path(), long_mixed_lines())
-        code, message = ss.screen(self.path())
-        self.assertEqual(code, 1)
-        self.assertIn(":1:", message)
+        problem = ss.screen(self.path())
+        self.assertEqual(problem.code, 1)
+        self.assertIn(":1:", problem.message)
 
     def test_fatal_line_last_after_warning_tail_is_fatal(self):
         # Order independence: the same tail with the fatal line at the end.
         write_log(self.path(), [WARN_LINE] * N_WARNINGS + [FATAL_LINE])
-        code, message = ss.screen(self.path())
-        self.assertEqual(code, 1)
-        self.assertIn(f":{N_WARNINGS + 1}:", message)
+        problem = ss.screen(self.path())
+        self.assertEqual(problem.code, 1)
+        self.assertIn(f":{N_WARNINGS + 1}:", problem.message)
 
     def test_log_without_singular_matrix_is_clean(self):
         write_log(self.path(), ["Doing operational point\n",
@@ -184,15 +184,15 @@ class Predicate(unittest.TestCase):
         self.assertIsNone(ss.screen(self.path()))
 
     def test_missing_log_rejects(self):
-        code, message = ss.screen(self.path("never-written.log"))
-        self.assertEqual(code, 2)
-        self.assertIn("unreadable log", message)
+        problem = ss.screen(self.path("never-written.log"))
+        self.assertEqual(problem.code, 2)
+        self.assertIn("unreadable log", problem.message)
 
     def test_unreadable_log_rejects(self):
         # A directory is unreadable as a file for every user, root included.
-        code, message = ss.screen(self.tmp)
-        self.assertEqual(code, 2)
-        self.assertIn("unreadable log", message)
+        problem = ss.screen(self.tmp)
+        self.assertEqual(problem.code, 2)
+        self.assertIn("unreadable log", problem.message)
 
 
 class CLI(unittest.TestCase):
@@ -213,6 +213,22 @@ class CLI(unittest.TestCase):
         r = self.cli("check-log", self.f)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stderr, "")
+
+    def test_failure_signatures(self):
+        for signature in ("Unable to find definition of model", "couldn't be loaded",
+                          "Unknown model type", "Fatal error", "Gmin stepping failed",
+                          "No convergence", "Iteration limit reached", "No writable vector",
+                          "OSDI_LOAD_FAILED"):
+            with self.subTest(signature=signature):
+                write_log(self.f, [WARN_LINE, f"ngspice: {signature}\n"])
+                r = self.cli("check-log", self.f)
+                self.assertEqual(r.returncode, 1, r.stderr)
+                self.assertIn(f"{self.f}:2:", r.stderr)
+                self.assertIn(signature, r.stderr)
+
+    def test_singular_warning_cannot_mask_another_failure_on_the_same_line(self):
+        write_log(self.f, ["Warning: singular matrix: gmin stepping failed\n"])
+        self.assertEqual(self.cli("check-log", self.f).returncode, 1)
 
     def test_long_mixed_log_exits_one_with_the_line(self):
         write_log(self.f, long_mixed_lines())
@@ -307,6 +323,17 @@ class DriverScreens(unittest.TestCase):
         self.assertEqual(out["nfailed"], "1")
         self.assertIn(pid, out["failed"])
         self.assertEqual(out["nwarn"], "0", "a rejected point is not a warning point")
+
+    def test_main_sweep_rejects_model_and_vector_errors_with_complete_export(self):
+        pid = "dcsweep_tt_27c_typ"
+        for line in ("osdi_load_failed", "no writable vector"):
+            with self.subTest(line=line):
+                out = run_extracted_screen(
+                    "run_sweep.sh", pid, f'screen_point "{pid}" 0', [line],
+                    lambda tmp: write_trace(os.path.join(tmp, f"{pid}_dc.csv"), 3),
+                    EXPECT_ROWS_DC="3")
+                self.assertEqual(out["rc"], "1")
+                self.assertEqual(out["nfailed"], "1")
 
     def test_main_sweep_accepts_the_same_fixture_without_the_fatal_line(self):
         # Negative control: only the log's fatal line differs, so the
@@ -403,6 +430,12 @@ class DropoutLogProblem(unittest.TestCase):
     def test_warning_only_log_accepted(self):
         self.assertIsNone(self.problem([WARN_LINE]))
 
+    def test_model_failure_keeps_record_reason(self):
+        self.assertEqual(self.problem(["OSDI_LOAD_FAILED\n"]), "fatal signature in log")
+
+    def test_unreadable_log_keeps_record_reason(self):
+        self.assertEqual(dropout_campaign.log_problem(self.tmp), "unreadable log")
+
     def test_missing_log_keeps_no_log(self):
         self.assertEqual(dropout_campaign.log_problem(self.f), "no log")
 
@@ -420,7 +453,8 @@ class DriverCallSites(unittest.TestCase):
 
     def test_every_driver_calls_the_shared_predicate(self):
         for driver in DRIVERS:
-            self.assertIn('singular_screen.py" check-log', self.text(driver), driver)
+            self.assertIn('singular_screen.py" check-log',
+                          shell_function(driver, "screen_point"), driver)
 
     def test_no_driver_keeps_the_two_grep_second_stage(self):
         for driver in DRIVERS:
