@@ -174,6 +174,14 @@ class SpecTableTests(unittest.TestCase):
         self.assertEqual([n for n in sorted(dr) if dr[n]["state"] == "proposed_pending_keys"], [2, 7])
         # the qualifier is what distinguishes it; a bare "Ratified as written" is ratified
         self.assertIn("proposed", dr[2]["disposition"])
+        self.assertTrue(dr[2]["disposition"].startswith("Revised"))
+
+    def test_dr7_bare_revised_is_not_guessed_at(self):
+        text = (REPO / "spec/decision-records/DR-0007-target-spec-row-ratification.md").read_text(encoding="utf-8")
+        bad = text.replace("**Revised (proposed — pending keys)**", "**Revised**")
+        self.assertNotEqual(bad, text)
+        with self.assertRaises(G.GenError):
+            G.parse_dr7(bad)
 
     def test_dr7_parses_all_rows_once(self):
         dr = G.parse_dr7((REPO / "spec/decision-records/DR-0007-target-spec-row-ratification.md").read_text(encoding="utf-8"))

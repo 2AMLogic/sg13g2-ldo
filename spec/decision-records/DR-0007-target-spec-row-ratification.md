@@ -3,8 +3,9 @@
 - **Status**: Ratified for **row 4 only** (Dropout @ 50 mA, target as
   written; stretch not ratified). The other seven rows are **Open** and
   unratified. Rows **2** and **7** are **proposed** to the two review
-  keys as "Ratified as written (proposed — pending keys)" by the PR that
-  carries this amendment (issue #318, 2026-11-24); **no row beyond row 4 is
+  keys by the PR that carries this amendment (issue #318, 2026-11-24): row 7
+  as "Ratified as written (proposed — pending keys)" and row 2 as "Revised
+  (proposed — pending keys)"; **no row beyond row 4 is
   ratified**, and none becomes ratified by this amendment — that act is the
   two non-author review keys (`RATIFY-KEY: ee`, `RATIFY-KEY: market`)
   posting releasing verdicts on that PR, then the operator. Row 4's
@@ -89,12 +90,17 @@ Each row takes exactly one of: **Ratified as written**, **Revised**, **Open**.
 Row 4 was shown as "Ratified as written (proposed — pending keys)" when this
 record first merged (PR #61), before either review key had posted; it is
 ratified by the two key verdicts on pull request #65. The same pending-keys
-vocabulary carries the 2026-11-24 proposal (issue #318): the cells for rows
-2 and 7 read "Ratified as written (proposed — pending keys)" while the
-two keys are outstanding on that PR, and a proposed row is exactly as
-unratified as an Open one. No row is Revised: no target was
-changed, weakened, or strengthened, so the relax-after-measured-FAIL checks
-(EE Step 5, market Step 5) do not trigger. The one measured FAIL in this
+vocabulary carries the 2026-11-24 proposal (issue #318): while the two keys
+are outstanding on that PR, the cell for row 7 reads "Ratified as written
+(proposed — pending keys)" and the cell for row 2 reads "Revised (proposed —
+pending keys)", and a proposed row is exactly as unratified as an Open one.
+Row 2 is **Revised**: its ±2 % number is not edited, but the conditions now
+stated in the row make a **narrower claim** than the draft row's unqualified
+"1.8 V ±2 % (fixed)". The rationale is that the Monte Carlo record, the only
+mismatch evidence, was measured at those conditions alone; the row is not
+widened on the deterministic (no-mismatch) row-5 envelope. No target was
+relaxed after a measured FAIL (all 2000 draws are inside the window), and no
+other row's target changed. The one measured FAIL in this
 repo's history (phase margin at `res_bcs`/125 C, DR-0004) was closed by
 re-compensating the design (DR-0005), not by moving the target.
 
@@ -105,18 +111,18 @@ cannot ratify it — EE Step 2.2).
 | # | Row | Current target | Disposition | Type | Evidence / missing evidence |
 |---|---|---|---|---|---|
 | 1 | Input | 3.3 V ±10 % | **Open** | D | Device flavor is ratified (DR-0001), and the ±10 % window is the supply range used by every sweep. Missing: DR-0001's carried-forward constraint that the (unbuilt) current-limit loop holds \|Vsg\| ≤ 3.3 V at Vin = 3.63 V across PVT under a continuous short — the bare device sees 3.63 V (DR-0001 "\|Vsg\| = 3.63 V vs 3.3 V finding"). No current limiter exists, so the upper end of the row has an unresolved device-rating gate. Also no normal-regulation \|Vgs\| check is recorded. |
-| 2 | Output | 1.8 V ±2 % (fixed); regulator-only DC accuracy at VIN = 3.30 V, zero external load, ideal 0.900 V reference, in each of five named populations (tt/27 °C, ss+res_bcs/−40 °C, ff+res_wcs/125 °C, sf+res_wcs/125 °C, fs+res_bcs/−40 °C) | **Ratified as written (proposed — pending keys)** | **S** | Monte Carlo (record `sim/ldo-cmos5l-monte-carlo/records/20261012-093854-934dbd7/`): five populations x 400 draws, 2000/2000 inside 1.764–1.836 V; ≥ 99.08 % at 95 % confidence per population (≥ 98.3–98.9 % excluding the 368 recovered-solve draws); normal fit 3.27–3.78 σ from the nearest limit (Cpk 1.09–1.26); deterministic negative control detected. Attribution: MOS mismatch 83 % of variance, `rhigh` 4.540 mV σ alone, RSS ratio 1.02. Proposed scope wording (to the keys; the ±2 % number is not edited): the row is a claim of regulator-only DC accuracy at VIN = 3.30 V, zero external load, ideal 0.900 V reference, in each of five named populations (tt/27 °C, ss+res_bcs/−40 °C, ff+res_wcs/125 °C, sf+res_wcs/125 °C, fs+res_bcs/−40 °C); the confidence statement applies separately to each population, with no pooled claim; it is a **regulator-only** claim — reference error excluded and carried by the reference block's own spec, as the gf180 sibling's accuracy row scopes it. Qualifications: ideal 0.90 V reference; EN tied to VIN; five named corners stand in for global statistical sampling; no `Vin`/load variation; no post-layout evidence; supports a 99 %-class claim, not 3σ. Full hashes in "Proposed evidence (2026-11-24)". |
+| 2 | Output | 1.8 V ±2 % (fixed); regulator-only DC accuracy at VIN = 3.30 V, zero external load, ideal 0.900 V reference, in each of five named populations (tt/27 °C, ss+res_bcs/−40 °C, ff+res_wcs/125 °C, sf+res_wcs/125 °C, fs+res_bcs/−40 °C) | **Revised (proposed — pending keys)** | **S** | Revised: the ±2 % number is unchanged, the claim is narrowed to the measured conditions (see above this table). **Departure from the sibling's accuracy row**: gf180-ldo states ±2 % as ±36 mV, 3σ, over line (2.97–3.63 V), load (0–50 mA) and temperature (−40…125 °C). This row follows it only in excluding reference error. It covers one line point (3.30 V), zero load and five named corner/temperature pairs, at a 99 %-class confidence rather than 3σ, because the mismatch campaign measured no more than that. Monte Carlo (record `sim/ldo-cmos5l-monte-carlo/records/20261012-093854-934dbd7/`): five populations x 400 draws, 2000/2000 inside 1.764–1.836 V; ≥ 99.08 % at 95 % confidence per population (≥ 98.3–98.9 % excluding the 368 recovered-solve draws); normal fit 3.27–3.78 σ from the nearest limit (Cpk 1.09–1.26); deterministic negative control detected. Attribution: MOS mismatch 83 % of variance, `rhigh` 4.540 mV σ alone, RSS ratio 1.02. Proposed scope wording (to the keys; the ±2 % number is not edited): the row is a claim of regulator-only DC accuracy at VIN = 3.30 V, zero external load, ideal 0.900 V reference, in each of five named populations (tt/27 °C, ss+res_bcs/−40 °C, ff+res_wcs/125 °C, sf+res_wcs/125 °C, fs+res_bcs/−40 °C); the confidence statement applies separately to each population, with no pooled claim; it is a **regulator-only** claim — reference error excluded and carried by the reference block's own spec, as the gf180 sibling's accuracy row scopes it. Qualifications: ideal 0.90 V reference; EN tied to VIN; five named corners stand in for global statistical sampling; no `Vin`/load variation; no post-layout evidence; supports a 99 %-class claim, not 3σ. Full hashes in "Proposed evidence (2026-11-24)". |
 | 3 | Load | 0–50 mA (no external preload assumed) | **Open** | D | DC regulation at 5 load points (0–50 mA) is swept at all 45 corners (`corners/20260917-023832-7061e8f/dcsweep_*`). Missing: any dynamic evidence at 0 mA — the loop-gain and PSRR benches run at 1 mA only, so "no external preload" stability is unevidenced. Stretch (100 mA) has no evidence and is not ratified. |
 | 4 | Dropout @ 50 mA | < 300 mV worst corner | **Ratified as written** | D | Record csv `dropout_v_50ma`: 0.20–0.24 V over 45 points; binding corner ss at 125 C (0.24 V; +60 mV margin), with tt and fs at 125 C at 0.21 V and 0.22 V. Dropout is defined at the 1 % VOUT-loss point; 36/45 points sit at the sweep floor (0.20 V, `dropout_v_50ma_floor`), so those values are upper bounds — enough for a "<" row. DC and deterministic; the binding corner is the slow/hot one `spec/porting-plan.md` §1.4 anticipated. Not evidenced: the stretch (< 200 mV) — 9 hot-corner points exceed 0.20 V — so the stretch is not ratified. |
 | 5 | Line / load regulation | < 5 mV/V; < 1 % over full load, inside the accuracy window | **Open** | D | Graded `klt sim` envelope `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/`: 45/45 corners pass (the verdict is the tool's own — limits declared in `request.json`, line and load regulation graded as derived expr measurements over `analysis_steps`, never computed by repo Python). Worst line 0.243766 mV/V (`ff`/125 C/`res_wcs`) against 5 mV/V; worst load 0.0241452 % (`ff`/125 C/`res_wcs`) against 1 %. The prior gaps (line at no load only, load at 3.63 V only) are closed by construction: line is graded at Iload 0, 25 and 50 mA, load at Vin 2.97, 3.30 and 3.63 V. Qualifications: ideal 0.90 V reference; **discrete sampling only** (those three loads and three supplies, not a continuous-window claim); the row's "inside the accuracy window" coupling to row 2 is **not demonstrated** by this envelope; schematic level, corner grid only, no Monte Carlo; core without the #190 limiter. **Open** because the clause "inside the accuracy window" lacks evidence: the absolute output was sampled only at eight deterministic operating points per corner, without mismatch, and row 2's Monte Carlo covers VIN = 3.30 V at zero load only. Missing: absolute VOUT graded with mismatch at the binding supply/load conditions, with a justification that those conditions bound the claimed span (EE key, PR #360). Full hashes in "Proposed evidence (2026-11-24)". |
 | 6 | PSRR | > 50 dB @ 1 kHz, > 20 dB @ 100 kHz | **Open** | D | Record csv: 53.64–57.37 dB @ 1 kHz (worst ss/125C/res_wcs, +3.64 dB), 33.23–37.00 dB @ 100 kHz. Missing: the result rests on the un-cornered `Cc` model (record labels it `insufficient-evidence`; the `Cc` tolerance window x0.65–x1.52 narrows but does not remove this), and PSRR is measured at 1 mA, 1 uF, Vin = 3.30 V only — not at 50 mA or over the Cout window. Margin is thin (3.6 dB) and was spent to close phase margin (DR-0005). Stretch (> 60 dB) is not met by the measured data and is not ratified. |
-| 7 | Iq (excl. load) | < 30 uA at no load and at full load | **Ratified as written (proposed — pending keys)** | D | Graded `klt sim` envelope `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/`: 45/45 corners pass over the full Input-row supply window at **both** load states — six graded figures (Vin 2.97/3.30/3.63 V x Iload 0/50 mA), all carrying `limits` so the verdict is the tool's own (derived expr measurements over `analysis_steps`; never computed by repo Python). Worst no-load 24.4980 uA (`ss`/125 C/`res_bcs`; margin 5.5020 uA); worst full-load 24.6675 uA (`ff`/125 C/`res_bcs`; margin 5.3325 uA) — the previously missing full-load half. Measurement is \|i(VIN)\| − Iload, the same quantity the legacy base recorded as `iq_a` (includes the 2 uA mirror-reference leg and divider standing current). **#190 limiter disclosure (DR-0017 §5 "Iq")**: the limiter's comparator tail adds ≈ 1 uA typical, up to ≈ 3–4 uA at `VIN` = 3.63 V and `res_bcs`/125 C [C/A]; summed with the worst measured point that is ≈ 28–29 uA [C] against 30 uA — a thin margin from a conservative sum (the two worst corners need not coincide; DR-0017's sum used the then-current 24.72 uA worst point, and this envelope's worst is 24.67/24.50 uA). The PVT records go stale when the limiter is integrated and this evidence is for the present core **without** it; it must be re-run when #190 lands. Other qualifications: ideal 0.90 V reference; ideal 2 uA `IBIAS` sink (the sunk 2 uA itself flows through the core and IS included; no bias-generator current is); corner grid only, no Monte Carlo. Stretch (< 10 uA) is not met and is not proposed. Full hashes in "Proposed evidence (2026-11-24)". |
+| 7 | Iq (excl. load) | < 30 uA at no load and at full load | **Ratified as written (proposed — pending keys)** | D | Graded `klt sim` envelope `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/`: 45/45 corners pass over the full Input-row supply window at **both** load states — six graded figures (Vin 2.97/3.30/3.63 V x Iload 0/50 mA), all carrying `limits` so the verdict is the tool's own (derived expr measurements over `analysis_steps`; never computed by repo Python). Worst no-load 24.4980 uA (`ss`/125 C/`res_bcs`; margin 5.5020 uA); worst full-load 24.6675 uA (`ff`/125 C/`res_bcs`; margin 5.3325 uA) — the previously missing full-load half. Measurement is \|i(VIN)\| − Iload, the same quantity the legacy base recorded as `iq_a` (includes the 2 uA mirror-reference leg and divider standing current). **#190 limiter disclosure (DR-0017 §5 "Iq")**: the limiter's comparator tail adds ≈ 1 uA typical, up to ≈ 3–4 uA at `VIN` = 3.63 V and `res_bcs`/125 C [C/A]; summed with the worst measured point (24.67 uA) that is up to ≈ 28.7 uA [C] against 30 uA, a post-limiter margin of ≈ 1.3 uA [C] **at a coincident corner**: both worst measured points (full load 24.6675 uA, `ff`; no load 24.4980 uA, `ss`) are at `res_bcs`/125 C, `VIN` 3.63 V, the corner DR-0017 §5 names for the tail maximum. (DR-0017 §5 calls its sum, on the then-current 24.72 uA point, conservative because the worst corners need not coincide; that does not hold for this envelope.) The PVT records go stale when the limiter is integrated and this evidence is for the present core **without** it; it must be re-run when #190 lands. Other qualifications: ideal 0.90 V reference; ideal 2 uA `IBIAS` sink (the sunk 2 uA itself flows through the core and IS included; no bias-generator current is); corner grid only, no Monte Carlo. Stretch (< 10 uA) is not met and is not proposed. Full hashes in "Proposed evidence (2026-11-24)". |
 | 8 | Current limit | 65–80 mA brickwall over PVT; short-survivable | **Open** | **S** | Not implemented (record: "not implemented"). No evidence of any kind. The window is built from an on-chip sense threshold (resistor spread, mirror/sense mismatch), so the window-width claim will be statistical; the gf180 sibling's own window needed widening for resistor spread (`spec/porting-plan.md` §1.2). Gate carried from DR-0001 (row 1). Cannot be consumed by #55/#56 until a limiter exists. |
 | 9 | Startup | monotonic, controlled ramp, inside ±2 % within 3 ms of enable | **Open** | D | Not implemented: no enable input and no transient testbench exist (record: "not implemented"). |
 | 10 | Stability | 0–50 mA, C_out 0.33–4.7 uF effective, ESR 0–500 mΩ; PM ≥ 45°, GM ≥ 10 dB worst corner | **Open** | D | Record csv: PM 53.87–76.94° (worst ss/125C/res_bcs, +8.87°), GM 13.87–29.89 dB (worst ff/-40C/res_wcs, +3.87 dB) over 45 points — the 45° row was a measured FAIL at 5/45 points before DR-0005 and is now met at the grid. Missing: coverage of the row as written — only one (Cout, ESR, load) point of the 0–50 mA × 0.33–4.7 uF × 0–500 mΩ window (1 uF, 0 Ω, 1 mA) is simulated, and `Cc` is un-cornered. A plumbing-grade subset of the row, not the row. |
 
-Tally: **1** ratified (row 4), **2** proposed-ratified pending keys (rows 2,
-7), **7** Open, **0** Revised. Proposed and Open rows alike remain
+Tally: **1** ratified (row 4), **2** proposed pending keys (row 7 as written,
+row 2 Revised), **7** Open. Proposed and Open rows alike remain
 visibly unratified and must not be treated as passing requirements.
 
 Sibling precedent (EE Step 3): gf180-ldo ratified this same table via its
@@ -196,7 +202,9 @@ Surviving statistical rows, i.e. rows that need Monte Carlo to be ratified:
   row's scope wording: a **regulator-only** accuracy claim, reference error
   excluded and carried by the reference block's own spec (the harness's
   ideal `VREF` makes that the measurable quantity; the gf180 sibling's
-  accuracy row scopes it the same way). The ±2 % number is not edited.
+  accuracy row excludes reference error the same way, but claims 3σ over
+  line, load and temperature, which this row does not — see the row-2 cell).
+  The ±2 % number is not edited.
   Note the `rhigh` double-count (DR-0006) shifts the
   absolute resistance but the divider ratio is set by two identical legs.
 - **Row 8, Current limit window** — statistical by construction, but not
@@ -328,6 +336,9 @@ still do not trigger.
 
 ## Proposal note (2026-11-24)
 
+*Superseded in part: the two amendments at the end of this note give the
+current row set, labels and tally.*
+
 Issue #318's PR (child of #316, part of #5) proposes rows **2**, **5** and
 **7** to the two review keys. It changes this record and nowhere else in
 `spec/`:
@@ -383,6 +394,20 @@ Where the 2026-11-24 note above says rows 2, 5 and 7 are proposed, this
 amendment supersedes it: rows 2 and 7 are proposed (pending keys), and the
 tally is 1 ratified, 2 proposed, 7 Open. No row is ratified, and the
 ratification hold stays.
+
+### Amendment (2026-12-25): EE findings on head `aadebe2b`
+
+The EE key returned request-changes on head `aadebe2b`, with three findings:
+
+- Row **2** is relabelled **Revised** (proposed — pending keys): the stated
+  conditions narrow the claim, so "as written" was wrong. This also replaces
+  the 2026-11-24 note's "Nothing is Revised".
+- The row-2 cell now states its departure from the gf180 sibling's accuracy
+  row (line, load, temperature coverage and confidence basis).
+- The row-7 cell no longer calls the limiter sum conservative; it states the
+  ≈ 1.3 uA post-limiter margin at a coincident corner.
+
+No target number, measurement or ratification state changes.
 
 ## References
 

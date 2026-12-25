@@ -90,7 +90,7 @@ Per item:
     `detail.uncovered_rows` and lists them under `detail.unratified_rows`
     instead — exactly the item-6 pattern row 2 already follows (evidence
     against a proposed limit is provisional). Measured before/after at the
-    pinned 0.9.2 build: `t1_met_count` stays 8, item 5 stays
+    pinned 0.9.2 build: `t1_met_count` stays 9, item 5 stays
     `unmet` / `partial_coverage`, `unratified_rows` stays nine entries
     (row 4 leaves it never having been in it; rows 2, 5, 7 remain), and
     `uncovered_rows` drops from nine to seven. The citations exist so that
@@ -216,7 +216,7 @@ Per item:
     this build when the citation was added.
   - **The qualified non-gating evidence stays.** The ten-row coverage inventory
     and informational DC summaries under
-    [`sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-151824-48200fb/`](../sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-151824-48200fb/)
+    [`sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-163700-aadebe2/`](../sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-163700-aadebe2/)
     (`coverage-inventory.{json,md}`, `dc-informational-summary.csv`,
     regenerated and byte-checked by `item5_evidence.py --check` in CI) remain
     the *domain* coverage statement. The grader now expresses row coverage as

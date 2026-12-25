@@ -182,7 +182,11 @@ def parse_dr7(text: str) -> dict[int, dict]:
             raise GenError(f"DR-0007 disposition row malformed: {cells[:2]}")
         n = int(cells[0])
         disp = cells[3].replace("*", "").strip()
-        if disp.startswith("Ratified"):
+        if disp.startswith("Revised (proposed"):
+            # A changed claim still awaiting the keys. A bare "Revised" is
+            # not guessed at: it raises below.
+            state = "proposed_pending_keys"
+        elif disp.startswith("Ratified"):
             state = "ratified"
             if "proposed" in disp:
                 # "Ratified as written (proposed -- pending keys)" is the

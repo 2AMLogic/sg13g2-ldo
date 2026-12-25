@@ -55,8 +55,10 @@ Port parity: the targets below mirror the ratified gf180-ldo spec — same
 block, third PDK. Row-by-row ratification is recorded in [DR-0007](spec/decision-records/DR-0007-target-spec-row-ratification.md).
 **One row is ratified:** dropout @ 50 mA, by the two independent non-author
 review verdicts (`RATIFY-KEY: ee`, `RATIFY-KEY: market`) on pull request
-#65. Rows 2 and 7 are *PROPOSED* to the two keys ("Ratified as written
-(proposed — pending keys)", DR-0007 "Proposal note (2026-11-24)", #318); a
+#65. Rows 2 and 7 are *PROPOSED* to the two keys (row 2 as "Revised (proposed —
+pending keys)": the ±2% number is unchanged and the claim is narrowed to the
+conditions in the row; row 7 as "Ratified as written (proposed — pending
+keys)"; DR-0007 "Proposal note (2026-11-24)", #318); a
 proposed row is exactly as unratified as an open one until both keys post
 releasing verdicts on that PR and the operator ratifies. Every other row is
 *OPEN* (unratified; missing evidence named in the
