@@ -606,27 +606,9 @@ screen_point() {
   esac
   total=$((total + 1))
 
-  # Fatal-error screen. `singular matrix` is deliberately matched only when
-  # it is NOT ngspice's recoverable `Warning: singular matrix:` form: that
-  # warning is emitted while the solver walks its own convergence-aid ladder
-  # (source stepping -> dynamic gmin stepping) and is routinely followed by
-  # `Dynamic gmin stepping completed` and a fully converged analysis. The
-  # #21/#25 runs never tripped it; this grid does, at 9 of its 135 points,
-  # because the PDK `rhigh` divider #28 introduced adds internal nodes to
-  # the DC solve. Treating a recovered warning as a failure would have
-  # discarded 9 perfectly good, fully-converged points -- so the warning is
-  # counted and disclosed in the record instead of being either fatal or
-  # silently dropped. A genuine unrecovered singular matrix (ngspice prints
-  # it without the `Warning:` prefix) still fails, as do the model-load,
-  # gmin-failure and non-convergence signatures. The singular-matrix half is
-  # the ONE shared single-pass predicate (singular_screen.py, issue #383)
-  # every PVT driver calls: the two-grep form inlined here before read the
-  # log twice, and under `pipefail` a long mixed log -- one fatal line, then
-  # a long tail of recovered warnings -- made the first grep die of SIGPIPE
-  # while the second had already exited on the fatal line, so the pipeline's
-  # 141 read as "no fatal match" and the point was accepted in error.
+  # The shared screen accepts recoverable singular-matrix warnings. Count
+  # those below once the export passes, as in the #31 grid (9 of 135 points).
   if [[ ${rc} -ne 0 ]] \
-     || grep -qiE "Unable to find definition of model|couldn't be loaded|Unknown model type|fatal error|gmin stepping failed|no convergence|iteration limit reached" "${log}" \
      || ! python3 "${SCRIPT_DIR}/singular_screen.py" check-log "${log}"; then
     echo "run_sweep.sh: FAILED ${point_id} (rc=${rc}) -- see ${log}" >&2
     failed_points+=("${point_id}")

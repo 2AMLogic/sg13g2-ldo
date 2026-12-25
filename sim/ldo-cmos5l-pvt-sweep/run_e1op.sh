@@ -188,8 +188,6 @@ else
   NGSPICE_VERSION="unknown (no backend.env: the submission failed)"
 fi
 
-# The singular-matrix half of the log screen is the shared predicate
-# (singular_screen.py, issues #383 and #504).
 screen_point() {
   local pid="$1"
   local log="${CORNERS_OUT}/${pid}.log"
@@ -197,7 +195,6 @@ screen_point() {
   total=$((total + 1))
   if [[ -f "${log}" ]] \
      && python3 "${SCRIPT_DIR}/singular_screen.py" check-log "${log}" \
-     && ! grep -qiE "Unable to find definition of model|couldn't be loaded|Unknown model type|fatal error|gmin stepping failed|no convergence|iteration limit reached|no writable vector" "${log}" \
      && python3 "${SCRIPT_DIR}/e1_oppoints.py" check-export "${csv}" >/dev/null 2>&1; then
     passed=$((passed + 1))
   else

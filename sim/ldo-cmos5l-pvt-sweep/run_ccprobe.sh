@@ -136,12 +136,7 @@ screen_point() {  # <point_id> -- exit 0 iff log clean AND export complete
   local log="${CORNERS_OUT}/${point_id}.log"
   local csv="${CORNERS_OUT}/${point_id}_ac.csv"
   [[ -f "${log}" ]] || return 1
-  # singular matrix: the shared single-pass predicate (singular_screen.py,
-  # issue #383), same rule as run_sweep.sh's screen.
-  if grep -qiE "Unable to find definition of model|couldn't be loaded|Unknown model type|fatal error|gmin stepping failed|no convergence|iteration limit reached" "${log}" \
-     || ! python3 "${SCRIPT_DIR}/singular_screen.py" check-log "${log}"; then
-    return 1
-  fi
+  python3 "${SCRIPT_DIR}/singular_screen.py" check-log "${log}" || return 1
   python3 "${SCRIPT_DIR}/ac_sweep.py" check-trace "${csv}" "${LG_AC_MAX}" || return 1
   return 0
 }

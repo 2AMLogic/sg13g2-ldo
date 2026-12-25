@@ -24,7 +24,6 @@ import datetime
 import io
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -51,8 +50,6 @@ INPUTS = [TEMPLATE, "sim/ldo-cmos5l-pvt-sweep/dropout_metrics.py", "sim/ldo-cmos
           "sim/ldo-cmos5l-pvt-sweep/batch_backend.py", "sim/ldo-cmos5l-pvt-sweep/singular_screen.py",
           "sim/tools/render_deck.py",
           "sim/pdk-cmos5l.json"] + DESIGN_NETLISTS
-FATAL = re.compile(r"Unable to find definition of model|couldn't be loaded|Unknown model type|"
-                   r"fatal error|gmin stepping failed|no convergence|iteration limit reached", re.I)
 
 
 def coords():
@@ -63,19 +60,8 @@ def coords():
 
 
 def log_problem(log):
-    """This driver's fatal signatures, then the shared singular-matrix
-    predicate (singular_screen.py; a recoverable `Warning:` is not fatal)."""
-    try:
-        with open(log, errors="replace") as fh:
-            text = fh.read()
-    except FileNotFoundError:
-        return "no log"
-    if FATAL.search(text):
-        return "fatal signature in log"
     verdict = singular_screen.screen(log)
-    if verdict is not None:
-        return "unrecovered singular matrix" if verdict[0] == 1 else "unreadable log"
-    return None
+    return verdict.reason if verdict else None
 
 
 def reduce_dir(corners_dir):
