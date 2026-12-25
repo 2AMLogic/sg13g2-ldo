@@ -473,7 +473,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:3e4988933aa3a4ecd057ce0de0f5bbb33316ea272d0aeee9c0da6e9de91c0589",
+        "content_hash": "sha256:05b12eb3c0a409d10247d27641e63558c63eee48882ba6c29865cc8cf8c446ff",
         "input_verified": null,
         "exit_status": 0,
         "attestation": {
@@ -496,7 +496,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:72828166d8f3f5e839c48dd2aa77e151f64bc4f7104d6f6fac9c21f1f1d34e0f",
+        "content_hash": "sha256:e3d77683821becb39ab0bb1c449e1de6a4c0541063085dae51428a653e79875b",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -505,15 +505,15 @@
             "path": "signoff/evidence/item9-testbenches.inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:72828166d8f3f5e839c48dd2aa77e151f64bc4f7104d6f6fac9c21f1f1d34e0f",
+          "content_hash": "sha256:e3d77683821becb39ab0bb1c449e1de6a4c0541063085dae51428a653e79875b",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 148/148 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 151/151 attestation checks passed (klt signoff --attest)",
           "source": "signoff/evidence/item9-testbenches.inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 148,
-            "passed_count": 148
+            "check_count": 151,
+            "passed_count": 151
           }
         }
       }

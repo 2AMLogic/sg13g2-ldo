@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Shared machinery for the graded `klt sim` row-envelope benches (issue #317).
 
-`row4_envelope.py` (DR-0007 row 4, ratified) and `row7_envelope.py`
-(DR-0007 row 7, Open) are two drivers over one bench pattern:
+The drivers for DR-0007 rows 2, 4, 5 and 7 share one bench pattern:
 
   * mint an append-only timestamped record directory,
   * build a `klt sim` request whose per-row `limits` are declared INSIDE the
@@ -187,6 +186,36 @@ def request_files(subs, cs, template_text, header_lines, request_obj_fn):
     }
 
 
+# Rows 2 and 5 grade the same eight solves. Preserve the order of the
+# original row-5 request, including the two mid-supply points in the middle.
+VOUT_SUPPLIES = [("v2v97", 2.97), ("v3v30", 3.30), ("v3v63", 3.63)]
+VOUT_LOADS = [("i0", 0.0), ("i25m", 0.025), ("i50m", 0.050)]
+VOUT_OPTIONS = {"reltol": 1e-9, "abstol": 1e-15}
+
+
+def vout_operating_points():
+    return [(vin, load) for vin in VOUT_SUPPLIES for load in VOUT_LOADS
+            if (vin, load) != (VOUT_SUPPLIES[1], VOUT_LOADS[1])]
+
+
+def vout_steps(**gate):
+    """Reset both sources at each bias. Only row 2 grades VOUT directly."""
+    return [{
+        "name": f"{vn}_{ln}",
+        "analysis": {"kind": "op", "args": ""},
+        "alter": {"Vin": vv, "Iload": lv},
+        "measurements": [{"name": "vout_v", "expr": "v(vout)", "unit": "V", **gate}],
+    } for (vn, vv), (ln, lv) in vout_operating_points()]
+
+
+def vout_request(osdi_dir, cs, steps, derived, *, timeout_s):
+    return request_skeleton(
+        cs, "analysis_steps", steps, derived, osdi_dir,
+        extra_options={"ngspice_options": dict(VOUT_OPTIONS),
+                       "ngspice_init": ["set numdgt=12"]},
+        timeout_s=timeout_s)
+
+
 def design_netlist_include(depth, design_netlist):
     """The repo-relative `.include` target for a request dir `depth` levels
     below the repo root (row4-envelope/<record-id>/ is 4)."""
@@ -301,15 +330,16 @@ def echoed_options_match(report, request):
 
 
 def summarise_corners(report, prov, *, graded, ungraded=(), step_names=None,
-                      target_of=None, point_fields=None):
+                      target_of=None, window=None, point_fields=None):
     """The row-agnostic half of `summarise_report`: harvest per-corner points,
     build the 15 common summary keys and the base `definitive` conjunction.
 
     graded/ungraded: measurement names carried on every point (graded ones
     also get a `_status`). step_names: when given, points carry
     `n_steps_reported` / `steps_all_ok` and the summary gains
-    `all_graded_strictly_below_target` / `graded_declarations_exactly_once`
-    (needs `target_of(name)`), which then join `definitive`. point_fields:
+    `graded_declarations_exactly_once` and a value check. Supply either
+    `target_of(name)` for strict upper targets or `window` for an inclusive
+    min/max interval. Both checks join `definitive`. point_fields:
     optional fn(corner, meas) -> dict of row-specific point fields.
     Returns (summ, points, base_definitive); the driver adds its row-specific
     keys and ANDs any extra gate into `definitive`."""
@@ -379,18 +409,24 @@ def summarise_corners(report, prov, *, graded, ungraded=(), step_names=None,
         and summ["measurements_with_limits"] == len(graded)
     )
     if step_names is not None:
-        # DR-0007 rows are STRICT "<"; klt sim's `max` limit is inclusive
-        # (a value exactly at target grades `pass`), so strictness is
-        # enforced here: a graded figure AT the target is not definitive.
-        strictly_below = all(p[n] is not None and p[n] < target_of(n)
-                             for p in points for n in graded)
+        if (window is None) == (target_of is None):
+            raise ValueError("step measurements need exactly one of target_of or window")
+        if window is not None:
+            values_ok = all(isinstance(p[n], (int, float))
+                            and window["min"] <= p[n] <= window["max"]
+                            for p in points for n in graded)
+            summ["all_graded_within_window"] = values_ok
+        else:
+            # Rows 5 and 7 are strict even though klt's max is inclusive.
+            values_ok = all(p[n] is not None and p[n] < target_of(n)
+                            for p in points for n in graded)
+            summ["all_graded_strictly_below_target"] = values_ok
         rep_names = [m.get("name") for m in report.get("measurements", [])
                      if m.get("name") in set(graded)]
         declared_once = sorted(rep_names) == sorted(graded)
-        summ["all_graded_strictly_below_target"] = strictly_below
         summ["graded_declarations_exactly_once"] = declared_once
         base = bool(base and all(p["steps_all_ok"] for p in points)
-                    and strictly_below and declared_once)
+                    and values_ok and declared_once)
     return summ, points, base
 
 
@@ -640,6 +676,20 @@ def corner_shape_ok(corner, step_names, graded):
     return all(mnames.count(n) == 1 for n in graded)
 
 
+def declared_measurements(request):
+    """Top-level figures plus gated step figures, named as in klt's rollup.
+
+    Rows 5 and 7 leave raw step measurements ungraded and untagged.
+    Include a step claiming either field so it cannot escape inspection.
+    """
+    out = list(request.get("measurements", []))
+    for step in request.get("analysis_steps", []):
+        for m in step.get("measurements", []):
+            if "limits" in m or "spec_row" in m:
+                out.append({**m, "name": f"{step['name']}.{m['name']}"})
+    return out
+
+
 def check_declared_gates(rid, problems, report, request, *, measurements_fn,
                          graded, row_id, slug):
     """Step 4: the request the envelope was graded against still declares the
@@ -649,8 +699,10 @@ def check_declared_gates(rid, problems, report, request, *, measurements_fn,
     # Exactly once (review of #322): a dict comprehension below would collapse
     # a repeated declaration, and a report with a graded declaration removed
     # would simply never reach the per-measurement loop. Compare NAME LISTS.
-    want_names = [m["name"] for m in measurements_fn()]
-    req_names = [m["name"] for m in request["measurements"]]
+    wanted = measurements_fn()
+    requested = declared_measurements(request)
+    want_names = [m["name"] for m in wanted]
+    req_names = [m["name"] for m in requested]
     if sorted(req_names) != sorted(want_names):
         problems.append(f"{rid}: request declares measurements {sorted(req_names)}, "
                         f"expected each of {sorted(want_names)} exactly once")
@@ -660,12 +712,12 @@ def check_declared_gates(rid, problems, report, request, *, measurements_fn,
         problems.append(f"{rid}: envelope declares graded measurements "
                         f"{sorted(rep_names)}, expected each of {sorted(graded)} "
                         "exactly once -- the fleet graded something else")
-    declared = {m["name"]: m.get("limits") for m in request["measurements"]}
-    expect = {m["name"]: m.get("limits") for m in measurements_fn()}
+    declared = {m["name"]: m.get("limits") for m in requested}
+    expect = {m["name"]: m.get("limits") for m in wanted}
     if declared != expect:
         problems.append(f"{rid}: request limits {declared} != the row gates {expect}")
-    tagged = {m["name"]: m.get("spec_row") for m in request["measurements"]}
-    want_tags = {m["name"]: m.get("spec_row") for m in measurements_fn()}
+    tagged = {m["name"]: m.get("spec_row") for m in requested}
+    want_tags = {m["name"]: m.get("spec_row") for m in wanted}
     if tagged != want_tags:
         problems.append(f"{rid}: request spec_row tags {tagged} != {want_tags}")
     for m in report.get("measurements", []):
@@ -697,7 +749,7 @@ def check_report_gates(record_dir, rid, problems, report, request, *, slug,
         need no request, so a missing request never hides a changed hash.
       * Report and request both readable: the echoed solver options first
         (`echoed_options` -- True for a driver whose request asks for
-        `ngspice_options`, rows 5 and 7; row 4 asks for none), then the hash
+        `ngspice_options`, rows 2, 5 and 7; row 4 asks for none), then the hash
         pins, then the declared gates. That is the diagnostic order.
 
     `report` / `request` are the parsed documents load_record returned (None:
@@ -714,6 +766,26 @@ def check_report_gates(record_dir, rid, problems, report, request, *, slug,
         check_declared_gates(rid, problems, report, request,
                              measurements_fn=measurements_fn, graded=graded,
                              row_id=row_id, slug=slug)
+
+
+def check_vout_record(root, rid, problems, *, slug, request_files_fn, template_rel,
+                      summarise_report, summary_md, measurements_fn, graded, row_id):
+    """Reproduce and verify a row-2 or row-5 record from one read of each file."""
+    record_dir = os.path.join(root, rid)
+    if not os.path.exists(os.path.join(record_dir, "provenance.json")):
+        problems.append(f"{rid}: no provenance.json")
+        return None
+    report, request, prov = load_record(record_dir, rid, problems)
+    if prov is None:
+        return None
+    summ = check_request_and_summary(
+        record_dir, rid, problems, report=report, prov=prov, slug=slug,
+        request_files_fn=request_files_fn, template_rel=template_rel,
+        summarise_report=summarise_report, summary_md=summary_md)
+    check_report_gates(record_dir, rid, problems, report, request, slug=slug,
+                       measurements_fn=measurements_fn, graded=graded,
+                       row_id=row_id, echoed_options=True)
+    return summ
 
 
 def stale_inputs(repo, root, rid, inputs):

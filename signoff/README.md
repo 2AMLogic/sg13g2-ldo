@@ -144,7 +144,8 @@ Per item:
     (the item-7 pex citation is the post-layout leg of this same row; it is
     a separate artifact, not part of this record). A passing corner matrix
     is not a post-layout result and not a statistical one (item 6).
-  - **Anti-rot.** `python3 sim/ldo-cmos5l-pvt-sweep/row4_envelope.py check`,
+  - **Anti-rot.** `python3 sim/ldo-cmos5l-pvt-sweep/row2_envelope.py check`,
+    `python3 sim/ldo-cmos5l-pvt-sweep/row4_envelope.py check`,
     `python3 sim/ldo-cmos5l-pvt-sweep/row5_envelope.py check` and
     `python3 sim/ldo-cmos5l-pvt-sweep/row7_envelope.py check`
     (CI, offline, stdlib-only, no PDK and no simulator) re-derive every
@@ -171,7 +172,9 @@ Per item:
     and enforce the contract the moment the citation exists. The row-5/row-7
     checks also keep their `sim/characterization/selection.json` selections
     (item 8, row 7's pair evidence included) pinned and fresh.
-    `test_row4_envelope.py`, `test_row5_envelope.py` and
+    Row 2 has no item-5 citation. Its check also verifies both inclusive
+    limits and the row tag on each of the eight operating points.
+    `test_row2_envelope.py`, `test_row4_envelope.py`, `test_row5_envelope.py` and
     `test_row7_envelope.py` carry the negative controls (dropped corner,
     duplicated coordinate, a corner that reported values but errored, an
     unreached `.meas`, an ungraded matrix, a relaxed limit, a tampered
@@ -469,12 +472,13 @@ python3 sim/characterization/generate.py --check  # what CI runs
 Item 5's own evidence is **not** regenerated here: its records are
 append-only `klt sim` runs on the EDA batch fleet
 (`python3 sim/ldo-cmos5l-pvt-sweep/row4_envelope.py submit`, and the
-row-5/row-7 drivers likewise; see those directories' READMEs). What CI
+row-2/row-5/row-7 drivers likewise; see those directories' READMEs). What CI
 re-checks offline, and what you should run after touching the design
 netlists, any row template or the manifest's `spec_rows` / item-5 citation,
 is:
 
 ```bash
+python3 sim/ldo-cmos5l-pvt-sweep/row2_envelope.py check
 python3 sim/ldo-cmos5l-pvt-sweep/row4_envelope.py check
 python3 sim/ldo-cmos5l-pvt-sweep/row5_envelope.py check
 python3 sim/ldo-cmos5l-pvt-sweep/row7_envelope.py check

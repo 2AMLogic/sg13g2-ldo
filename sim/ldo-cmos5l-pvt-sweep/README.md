@@ -1283,6 +1283,32 @@ What this is **not**:
   affects future records only, existing records are unchanged.
 
 
+## Row 2 output accuracy (`row2_envelope.py`, issue #509)
+
+Run from the repository root on a batch-enabled worker with the pinned
+SG13CMOS5L PDK and its six OSDI models. Only `submit` needs the fleet.
+
+```sh
+python3 sim/ldo-cmos5l-pvt-sweep/row2_envelope.py submit
+python3 sim/ldo-cmos5l-pvt-sweep/row2_envelope.py check
+```
+
+The 45 corners each use the same eight operating points as row 5.
+Vin is 2.97 and 3.63 V at 0, 25 and 50 mA, and 3.30 V at 0 and
+50 mA. Each step declares `spec_row: dr0007-row2-output` and both
+limits on `vout_v`. The tool grades the inclusive 1.764–1.836 V window.
+The summary in `row2-envelope/<record-id>/` gives the lowest and highest
+outputs, the corresponding biases and corners, and the two margins.
+Keep the entire record append-only. A two-corner `submit --probe` run
+cannot support a citation.
+
+The enabled schematic core has no limiter. The ideal 0.90 V reference
+excludes reference error from this measurement. This discrete grid leaves
+accuracy between samples and mismatch untested. Item 6 covers Monte Carlo.
+Row 2 stays Open. The offline check verifies every committed record and
+enforces the shared citation checks if item 5 names one. A count of zero
+records means the batch evidence is still outstanding.
+
 ## Row-4 graded `klt sim` corner-matrix envelope (`row4_envelope.py`, issue #55)
 
 Everything else under this directory computes its verdict **outside** `klt`:

@@ -150,7 +150,7 @@ This is mechanically enforced on pull requests by
 PR head against its merge base and rejects any path that already existed at
 the merge base and was modified, deleted, type-changed, renamed away, or
 overwritten. New files and new record IDs always pass. The protected set is
-exactly these nine classes:
+the following ten classes.
 
 - `sim/*/records/**`
 - `sim/*/corners/**`
@@ -158,6 +158,7 @@ exactly these nine classes:
 - `sim/*/evidence/**`
 - `sim/*/backend-validation/**`
 - `sim/*/startup/**`
+- `sim/*/row2-envelope/**`
 - `sim/*/row4-envelope/**`
 - `sim/*/row7-envelope/**`
 - `sim/*/row5-envelope/**`
