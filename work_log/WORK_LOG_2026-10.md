@@ -2,6 +2,10 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-25
+
+- **Issue #52** (closed): README: embed the fleet burndown chart (one line)
+
 ### 2026-10-24
 
 - **PR #113**: docs: clarify row 4 branch status (#71)
