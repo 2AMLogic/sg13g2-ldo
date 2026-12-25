@@ -73,21 +73,17 @@ DESIGN_NETLIST = "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice"
 ROOT = os.path.join(HERE, "row5-envelope")
 
 # (name, volts); (name, amps)
-VIN_LO = ("v2v97", 2.97)
-VIN_MID = ("v3v30", 3.30)
-VIN_HI = ("v3v63", 3.63)
-LINE_LOADS = [("i0", 0.0), ("i25m", 0.025), ("i50m", 0.050)]
-LOAD_LO = ("i0", 0.0)
-LOAD_HI = ("i50m", 0.050)
-LOAD_VINS = [VIN_LO, VIN_MID, VIN_HI]
+LOAD_VINS = re_.VOUT_SUPPLIES
+VIN_LO, VIN_MID, VIN_HI = LOAD_VINS
+LINE_LOADS = re_.VOUT_LOADS
+LOAD_LO, LOAD_HI = LINE_LOADS[0], LINE_LOADS[-1]
 VIN_SPAN_V = 3.63 - 2.97
 
 TARGET_LINE_MV_PER_V = 5.0
 TARGET_LOAD_PCT = 1.0
 ROW5_ID = "dr0007-row5-line-load-regulation"
 
-NGSPICE_OPTIONS = {"reltol": 1e-9, "abstol": 1e-15}
-NGSPICE_INIT = ["set numdgt=12"]
+NGSPICE_OPTIONS = re_.VOUT_OPTIONS
 
 MOS = re_.MOS
 RES = re_.RES
@@ -109,13 +105,8 @@ HEADER_LINES = [
 ]
 
 
-def _operating_points():
-    pts = [(VIN_LO, ln) for ln in LINE_LOADS] + [(VIN_HI, ln) for ln in LINE_LOADS]
-    pts.insert(3, (VIN_MID, LOAD_LO))
-    pts.insert(4, (VIN_MID, LOAD_HI))
-    return pts
-
-
+_operating_points = re_.vout_operating_points
+analysis_steps = re_.vout_steps
 STEP_NAMES = sorted(f"{vn}_{ln}" for (vn, _), (ln, _) in _operating_points())
 LINE_GRADED = [f"line_{ln}_mvpv" for ln, _ in LINE_LOADS]
 LOAD_GRADED = [f"load_{vn}_pct" for vn, _ in LOAD_VINS]
@@ -131,23 +122,6 @@ echoed_options_match = re_.echoed_options_match
 
 def records(root=None):
     return re_.records(root or ROOT)
-
-
-def analysis_steps():
-    """Eight named operating points; each step ALTERs both sources so the
-    cumulative-alter semantics land every step at exactly its own bias."""
-    steps = []
-    for (vn, vv), (ln, lv) in _operating_points():
-        steps.append({
-            "name": f"{vn}_{ln}",
-            "analysis": {"kind": "op", "args": ""},
-            "alter": {"Vin": vv, "Iload": lv},
-            "measurements": [
-                # Reported, deliberately ungraded and untagged.
-                {"name": "vout_v", "expr": "v(vout)", "unit": "V"},
-            ],
-        })
-    return steps
 
 
 def measurements():
@@ -180,11 +154,7 @@ def target_of(name):
 
 
 def request_obj(osdi_dir, cs):
-    return re_.request_skeleton(
-        cs, "analysis_steps", analysis_steps(), measurements(), osdi_dir,
-        extra_options={"ngspice_options": dict(NGSPICE_OPTIONS),
-                       "ngspice_init": list(NGSPICE_INIT)},
-        timeout_s=900)
+    return re_.vout_request(osdi_dir, cs, analysis_steps(), measurements(), timeout_s=900)
 
 
 def request_files(subs, cs, template_text):
@@ -328,21 +298,10 @@ def cmd_summarise(a):
 
 
 def check_record(rid, problems):
-    record_dir = os.path.join(ROOT, rid)
-    if not os.path.exists(os.path.join(record_dir, "provenance.json")):
-        problems.append(f"{rid}: no provenance.json")
-        return None
-    report, request, prov = re_.load_record(record_dir, rid, problems)
-    if prov is None:
-        return None
-    summ = re_.check_request_and_summary(
-        record_dir, rid, problems, report=report, prov=prov, slug="row5",
-        request_files_fn=request_files, template_rel=TEMPLATE,
-        summarise_report=summarise_report, summary_md=summary_md)
-    re_.check_report_gates(record_dir, rid, problems, report, request,
-                           slug="row5", measurements_fn=measurements,
-                           graded=GRADED, row_id=ROW5_ID, echoed_options=True)
-    return summ
+    return re_.check_vout_record(
+        ROOT, rid, problems, slug="row5", request_files_fn=request_files,
+        template_rel=TEMPLATE, summarise_report=summarise_report, summary_md=summary_md,
+        measurements_fn=measurements, graded=GRADED, row_id=ROW5_ID)
 
 
 def selected_record():

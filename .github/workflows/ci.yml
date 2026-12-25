@@ -48,7 +48,7 @@ name: CI
 #                                 from their raw reports. No PDK, no simulator.
 #   sim-append-only               sim/tools/check_append_only.py: a PR may add
 #                                 but never modify/delete/rename landed sim/
-#                                 evidence (nine protected classes; #102, #317, #319).
+#                                 evidence (ten protected classes including row 2).
 #                                 Pull requests only. No PDK, no simulator.
 #   artifact-manifests            scripts/check_artifact_manifests.py: stored-
 #                                 evidence manifests under manifests/artifacts/
@@ -579,7 +579,8 @@ jobs:
     # Stdlib-only (#102). Diffs the event head against its merge base with
     # the base branch and fails if any already-landed path under
     # sim/*/{records,corners,netlist-snapshots,evidence,backend-validation,
-    # startup}/ was modified, deleted or renamed. Fails closed if the base
+    # startup,row2-envelope,row4-envelope,row5-envelope,row7-envelope}/
+    # was modified, deleted or renamed. Fails closed if the base
     # cannot be resolved, hence the full-history checkout.
     # Events: pull_request diffs the PR head against origin/<base_ref>.
     # merge_group (merge queue, 2AMLogic/2am#7605) has no github.base_ref,
@@ -722,6 +723,9 @@ jobs:
           # Same byte-check, with the shared complete-grid contract (dc_grid.py,
           # #120) applied around the hash-pinned generator.
           python3 sim/ldo-cmos5l-pvt-sweep/item5_grid.py --check
+
+      - name: Check row-2 output accuracy records and item-5 citation offline (#509)
+        run: python3 sim/ldo-cmos5l-pvt-sweep/row2_envelope.py check
 
       - name: Row-4 graded klt sim envelope reproduces and self-verifies (#55)
         # Offline, stdlib-only: no simulator and no PDK. Re-derives every
@@ -894,6 +898,15 @@ jobs:
           test "${PIPESTATUS[0]}" -eq 0
           if grep -Eq 'skipped|KltYieldContractTests.*(skip|SKIP)' /tmp/mc-unittest.log; then
             echo "::error::monte-carlo unit tests skipped; klt yield native extension must import"
+            exit 1
+          fi
+
+      - name: Check both row-2 output limits through the pinned klt grader (#509)
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s sim/ldo-cmos5l-pvt-sweep -p 'test_row2_envelope.py' -v 2>&1 | tee /tmp/row2-unittest.log
+          if grep -Eq 'skipped|Ran 0 tests' /tmp/row2-unittest.log; then
+            echo "::error::The row-2 grader controls must run"
             exit 1
           fi
 

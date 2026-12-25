@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 148/148 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 151/151 attestation checks passed (klt signoff --attest)",
   "source": "signoff/evidence/item9-testbenches.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 148,
-    "passed_count": 148,
+    "check_count": 151,
+    "passed_count": 151,
     "checks": [
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:8265568a69f781e138b28c836688f9f9c5a23ac56c78e4972347211393955475"
+        "content_hash": "sha256:c9c5224060964b0302925ab0ab124ea9f7b6d493fa4ff320d0f8ff6fdcf30d21"
       },
       {
         "check": "present",
@@ -416,7 +416,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/README.md",
         "passed": true,
-        "content_hash": "sha256:c3001ec54cb62ec4e4efd0f470c8db97c7d1d02828a44601788f30ae15c8006d"
+        "content_hash": "sha256:e0d58e9afd24e9c0c1ea34657295555551b21c9f5ed0cc90cd0648acfacc3396"
       },
       {
         "check": "present",
@@ -472,7 +472,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/item5_citation_fixture.py",
         "passed": true,
-        "content_hash": "sha256:389250f684ff47e40331acff52c55be842c4f9580d7f3868b8fec8f9532d4dc4"
+        "content_hash": "sha256:28ec0f34c8531cdf6da1b68862ac4e7a914b87965a5369f539490e97f1ed4b83"
       },
       {
         "check": "present",
@@ -491,6 +491,13 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "sim/ldo-cmos5l-pvt-sweep/row2_envelope.py",
+        "passed": true,
+        "content_hash": "sha256:72a9b2f7fa67d3eb2ee4fc489fcdf345a4187476901fe4ad69ec5cc7644af506"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/row4_envelope.py",
         "passed": true,
         "content_hash": "sha256:f75daca5c8bc0ce4e4b213106d931a43b37884707f0b71250b4dc149050a5401"
@@ -500,7 +507,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/row5_envelope.py",
         "passed": true,
-        "content_hash": "sha256:408048e933a6fa72c0bd199e8729e49da3d1a52be4b83a8cdf76341a9936976b"
+        "content_hash": "sha256:9e6dff36d810e40744c60a401689b2cef95d6ef482a4cf2dc18630b4d303d77f"
       },
       {
         "check": "present",
@@ -514,7 +521,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/row_envelope.py",
         "passed": true,
-        "content_hash": "sha256:f9a705c177efd4a0e989135e8904b0a499a5bf12686fc26246d073b151fc3f62"
+        "content_hash": "sha256:dc84ed935671d6244ab87f57a9c99ad045bb60b5fa04dd19afab047f25639c44"
       },
       {
         "check": "present",
@@ -631,6 +638,13 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "sim/ldo-cmos5l-pvt-sweep/test_row2_envelope.py",
+        "passed": true,
+        "content_hash": "sha256:f1930a1e55cb8871bc919fb7c1d8465466dd8780f81ac8000522c0a272ddf6d2"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/test_row4_envelope.py",
         "passed": true,
         "content_hash": "sha256:938964e4b482a24f7b6e53666f0047321da1aa5e02a6fcd67107f5dad93429aa"
@@ -739,6 +753,13 @@
         "path": "sim/ldo-cmos5l-pvt-sweep/testbench/tb_psrr_cmos5l.spice.tmpl",
         "passed": true,
         "content_hash": "sha256:fc3762d4b8feb011d78b62451e76ef7d5a074833a2e956e04741d2e0a79c177f"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/ldo-cmos5l-pvt-sweep/testbench/tb_row2_envelope_cmos5l.spice.tmpl",
+        "passed": true,
+        "content_hash": "sha256:b0f5f6b9ab611202c1bcf0de50d8f166bccbb6e156cf21b91dbccb56075fd983"
       },
       {
         "check": "present",
@@ -1069,7 +1090,7 @@
         "path": "signoff/evidence/item9-testbenches.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:72828166d8f3f5e839c48dd2aa77e151f64bc4f7104d6f6fac9c21f1f1d34e0f"
+      "content_hash": "sha256:e3d77683821becb39ab0bb1c449e1de6a4c0541063085dae51428a653e79875b"
     }
   }
 }

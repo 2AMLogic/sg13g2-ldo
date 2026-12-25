@@ -18,7 +18,7 @@ import unittest
 CHECKER = pathlib.Path(__file__).resolve().parent.parent / "check_append_only.py"
 ALLOW = "sim/tools/append_only_allowlist.json"
 CLASSES = ("records", "corners", "netlist-snapshots", "evidence",
-           "backend-validation", "startup")
+           "backend-validation", "startup", "row2-envelope")
 EV = "sim/ldo-cmos5l-pvt-sweep/evidence/20261010-025634-60a3e81"
 
 
@@ -339,7 +339,7 @@ class Cases(Repo):
         rc, out = self.run_check()
         self.assertEqual(rc, 2, out)
 
-    def test_protected_set_is_exactly_nine_globs(self):
+    def test_protected_set_is_exactly_ten_globs(self):
         sys.path.insert(0, str(CHECKER.parent))
         try:
             import check_append_only as m
@@ -350,7 +350,9 @@ class Cases(Repo):
             "sim/*/netlist-snapshots/**", "sim/*/evidence/**",
             "sim/*/backend-validation/**", "sim/*/startup/**",
             "sim/*/row4-envelope/**", "sim/*/row7-envelope/**",
-            "sim/*/row5-envelope/**"]))
+            "sim/*/row5-envelope/**", "sim/*/row2-envelope/**"]))
+        self.assertTrue(m.is_protected(
+            "sim/ldo-cmos5l-pvt-sweep/row2-envelope/20261225-000000-x/report.json"))
         self.assertTrue(m.is_protected(
             "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-x/report.json"))
         self.assertTrue(m.is_protected(
