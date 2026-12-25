@@ -350,6 +350,20 @@ class GeneratedReportTests(unittest.TestCase):
             self.assertEqual((REPO / "sim/characterization" / name).read_bytes(), data, name)
 
 
+class Row2MismatchGapTests(unittest.TestCase):
+    def test_row2_gap_names_the_mc_record_cited_under_item6(self):
+        manifest = json.loads((REPO / "signoff/sg13g2-ldo.json").read_text())
+        cited = {c["file"].split("/records/")[1].split("/")[0]
+                 for c in manifest["evidence"]["6"]}
+        report = json.loads((REPO / "sim/characterization/characterization-report.json").read_text())
+        row = next(r for r in report["rows"] if r["id"] == 2)
+        gaps = " ".join(row["coverage"]["gaps"])
+        self.assertNotIn("Monte Carlo missing", gaps)
+        for rid in cited:
+            self.assertIn(rid, gaps)
+        self.assertIn("supplies no mismatch coverage", gaps)
+
+
 class PerRowGraderTests(unittest.TestCase):
     """Direct per-row unit tests (#224): rows 9 and 10 are gradable without
     the full aggregate build, against a context built from the committed

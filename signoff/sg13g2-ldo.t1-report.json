@@ -489,7 +489,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:67f7df92e16227bd6f539cb6830700083580c2b73861f9f161a284ec1b2fd77c",
+        "content_hash": "sha256:ed22aac4c50d8e6d489efc490af0291327da240216fb7d72030c4be8676d5f88",
         "input_verified": null,
         "exit_status": 0,
         "attestation": {

@@ -216,7 +216,7 @@ Per item:
     this build when the citation was added.
   - **The qualified non-gating evidence stays.** The ten-row coverage inventory
     and informational DC summaries under
-    [`sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-163700-aadebe2/`](../sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-163700-aadebe2/)
+    [`sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/`](../sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/)
     (`coverage-inventory.{json,md}`, `dc-informational-summary.csv`,
     regenerated and byte-checked by `item5_evidence.py --check` in CI) remain
     the *domain* coverage statement. The grader now expresses row coverage as

@@ -1250,7 +1250,7 @@ The one exception is the output location. When a hashed input changes without a
 new sweep (DR-0007 on #318), the derivation is written to a new directory,
 `evidence/<record-id>/<evidence-id>/` (`EVIDENCE_ID` in `item5_evidence.py`),
 and `sim/characterization/selection.json` selects it. Current:
-`evidence/20261011-070111-5391c68/20261225-163700-aadebe2/`. Earlier outputs
+`evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/`. Earlier outputs
 are left unchanged.
 
 Outputs: `evidence/20261010-025634-60a3e81/{coverage-inventory.json,

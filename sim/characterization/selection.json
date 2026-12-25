@@ -44,12 +44,12 @@
     "policy": "Informational current-design DC summaries (item-5 derivation, issue #55) for the SAME circuit record id as above. Both files are pinned; the inventory must name the pinned PVT csv and record md, the pinned design netlists and the pinned generator bytes, and every raw DC grid it lists must match its recorded hash. The summary must cover exactly the 45 corners once each, with finite values and True/False validity fields, and must agree with the pinned PVT csv where they overlap. Any violation is a hard generator error; invalid points are counted, never dropped. These are informational measurements of Open rows 5 and 7, not item-5 grading evidence.",
     "files": {
       "summary_csv": {
-        "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-163700-aadebe2/dc-informational-summary.csv",
+        "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv",
         "sha256": "e6e16b6107569201961f8daac844a3d356f44d81a43cbe77e56c9d01ed279641"
       },
       "coverage_inventory_json": {
-        "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-163700-aadebe2/coverage-inventory.json",
-        "sha256": "14a3a2fb78de3fa60eab52787826b67328d64e07be7de2b3b3f4efac263ca9f7"
+        "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/coverage-inventory.json",
+        "sha256": "c3fdc469a5276b74509989f82666c050e69f31bedea6127bb9dfcafd267962ec"
       }
     }
   },
