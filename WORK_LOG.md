@@ -9,6 +9,17 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #514**: chore(loom): resync installed Loom to v0.20.186
+
+### 2026-12-25
+
+- **PR #513**: chore(loom): resync installed Loom to v0.20.184
+- **PR #512**: feat: grade the row 2 output window at all eight regulation biases
+- **PR #510**: fix(sim): share ngspice failure signatures across PVT point screens
+- **Issue #502** (closed): Route every PVT point screen through one shared log predicate (run_e1op.sh misses the singular-matrix check)
+
 ### 2026-12-24
 
 - **PR #507**: chore(loom): resync installed Loom to v0.20.176
