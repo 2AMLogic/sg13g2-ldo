@@ -18,7 +18,7 @@
 - Circuit record (explicitly selected, hash-pinned): `ldo-cmos5l-pvt-sweep` / `20261011-070111-5391c68`
 - Bare-device context record: `20260909-220347-ed18110` (never used as a closed-loop measurement)
 - Startup campaign (explicitly selected, hash-pinned, proposed methodology): `20261011-070146-0c95530` stage `grid`
-- Selection file: `sim/characterization/selection.json` sha256 `effa0873954b941ec1e29f9bdbbbc308d5921f0c8c0d0de91ce0f0c213ed0ac4`
+- Selection file: `sim/characterization/selection.json` sha256 `8a6b935a2269c15c1b754b8bc7350c1f5a56fbb37c315436bc1d1408584225dc`
 - Design freshness: **current**
 
 | Role | Path | sha256 | Pinned |
@@ -27,11 +27,11 @@
 | circuit_cc_tolerance_csv | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.cc-tolerance.csv` | `e5a6b19d220a655e2517e08e67ff1f2beb4cdd25bcc78e0a37bf4ea24d6a0320` | yes |
 | circuit_pvt_csv | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` | `b7a41cfeccfe3100758daf0ef8de87ea765ef4d77a1c987aba4d57f373eb6e6d` | yes |
 | circuit_record_md | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.md` | `1c63b44f4ea0032ce4dc6317ceae8a93eac919b6dbda09eb1a19baaec9077e9b` | yes |
-| dc_coverage_inventory_json | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/coverage-inventory.json` | `87fb438c820002e11d5eca42507d89b670e75c50c59adeb6668a1a5aebcac0a5` | yes |
-| dc_informational_summary_csv | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` | `e6e16b6107569201961f8daac844a3d356f44d81a43cbe77e56c9d01ed279641` | yes |
+| dc_coverage_inventory_json | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/coverage-inventory.json` | `c3fdc469a5276b74509989f82666c050e69f31bedea6127bb9dfcafd267962ec` | yes |
+| dc_informational_summary_csv | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv` | `e6e16b6107569201961f8daac844a3d356f44d81a43cbe77e56c9d01ed279641` | yes |
 | design_netlist_freshness | `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice` | `08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57` | yes |
 | design_netlist_freshness | `design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice` | `75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4` | yes |
-| ratification_record | `spec/decision-records/DR-0007-target-spec-row-ratification.md` | `74496ee0800de6de36ff2f045796a7c2f802f6d647439255df5a8c8e69451556` | recorded |
+| ratification_record | `spec/decision-records/DR-0007-target-spec-row-ratification.md` | `f4714277a840544ea5794c869a7707871b8b4e08fe74de95162280b101590a63` | recorded |
 | row10_classification_csv | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv` | `59f7ef734078ded1fadb74460674cccb0685b2369c867c873bb4a331e375d17f` | yes |
 | row10_classification_json | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.json` | `5b41ddab09eb2db87e9abe55fd5cd9757742020db35405b62a36733d0818ae9e` | yes |
 | row10_classifier_source | `sim/ldo-cmos5l-pvt-sweep/ac_metrics.py` | `6e96859b839bcb19aaa702eb20a593bfc8914b7b388a8783298e416e65fefd5e` | yes |
@@ -60,20 +60,20 @@
 | startup_grid_csv | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv` | `bc4ea61162a51f3b7ecbefad4c82663f6928139d64f3ba09875c22fe7d2df3d1` | yes |
 | startup_manifest_json | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.manifest.json` | `3ec537f955f03dbd081870a068d01825106a886cd0f5ac0698289932cf5a7c95` | yes |
 | startup_record_md | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.md` | `908c108fd44b729846b51c0d9a75b35daf3dee4d7bc4c9fab3f091d8a06b307c` | yes |
-| superseded_evidence_statement | `sim/ldo-cmos5l-pvt-sweep/README.md` | `e0d58e9afd24e9c0c1ea34657295555551b21c9f5ed0cc90cd0648acfacc3396` | recorded |
-| target_table | `README.md` | `0350ed4395638ea740f8cdbe6b0ada2e5730fa1410eb545cab682f48d7ebcc56` | recorded |
+| superseded_evidence_statement | `sim/ldo-cmos5l-pvt-sweep/README.md` | `41bd49b7599d4111975067cd20c205bec80f1102f389d0ac31539fd8b08c39d4` | recorded |
+| target_table | `README.md` | `1cc2e0d5cabcf166dfd12cb5b3c4bb0b0ce8c05444b82e673dd35376f97b45bc` | recorded |
 
 ## Per-row summary
 
 | # | Parameter | Target | Ratification | Verdict | Coverage | Evidence |
 |---|---|---|---|---|---|---|
 | 1 | Input | 3.3 V ±10% — confirm against SG13G2 device flavors | open_unratified (deterministic) | **not_measured** | none | bare_device_only |
-| 2 | Output | 1.8 V ±2% (fixed) | open_unratified (statistical) | **pass_partial_coverage** | partial | current |
+| 2 | Output | 1.8 V ±2% (fixed); regulator-only DC accuracy at VIN = 3.30 V, zero external load, ideal 0.900 V reference, in each of five named populations (tt/27 °C, ss+res_bcs/−40 °C, ff+res_wcs/125 °C, sf+res_wcs/125 °C, fs+res_bcs/−40 °C) | proposed_pending_keys (statistical) | **pass_partial_coverage** | partial | current |
 | 3 | Load | 0–50 mA (no external preload assumed) | open_unratified (deterministic) | **pass_partial_coverage** | partial | current |
 | 4 | Dropout @ 50 mA | < 300 mV worst corner | ratified (deterministic) | **pass_full_coverage** | full | current |
 | 5 | Line / load regulation | < 5 mV/V; < 1% over full load, inside the accuracy window | open_unratified (deterministic) | **pass_partial_coverage** | partial | current |
 | 6 | PSRR | > 50 dB @ 1 kHz, > 20 dB @ 100 kHz | open_unratified (deterministic) | **pass_partial_coverage** | partial | current |
-| 7 | Iq (excluding load) | < 30 µA at no load and at full load | open_unratified (deterministic) | **pass_full_coverage** | full | current |
+| 7 | Iq (excluding load) | < 30 µA at no load and at full load | proposed_pending_keys (deterministic) | **pass_full_coverage** | full | current |
 | 8 | Current limit | 65–80 mA brickwall over PVT; short-survivable | open_unratified (statistical) | **not_implemented** | none | none |
 | 9 | Startup | monotonic, controlled ramp, inside ±2% within 3 ms of enable | open_unratified (deterministic) | **fail** | partial | current |
 | 10 | Stability | 0–50 mA, C_out 0.33–4.7 µF effective, ESR 0–500 mΩ; PM ≥ 45°, GM ≥ 10 dB worst corner | open_unratified (deterministic) | **ambiguous** | partial | current |
@@ -96,11 +96,12 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
 
 ### 2. Output -- pass_partial_coverage
 
-- Target: 1.8 V ±2% (fixed); stretch: programmable variants deferred
-- Ratification: open_unratified (README: OPEN — unratified (statistical; Monte Carlo missing); DR-0007: Open, statistical)
+- Target: 1.8 V ±2% (fixed); regulator-only DC accuracy at VIN = 3.30 V, zero external load, ideal 0.900 V reference, in each of five named populations (tt/27 °C, ss+res_bcs/−40 °C, ff+res_wcs/125 °C, sf+res_wcs/125 °C, fs+res_bcs/−40 °C); stretch: programmable variants deferred
+- Ratification: proposed_pending_keys (README: PROPOSED — pending keys (Monte Carlo record `20261012-093854-934dbd7`: 2000/2000 draws in window, ≥ 99.08 % at 95 % CI per population, a figure that depends on counting 368/2000 gmin-recovered draws (190/400 in the binding `fs_rbcs` population, including the closest draw, 1.31 mV inside the limit); clean draws alone give ≥ 98.26 %, under the campaign's 0.99 planning target; confidence applies separately to each population; reference error excluded; not ratified); DR-0007: Revised (proposed — pending keys), statistical)
 - Stretch: programmable variants deferred; no evidence
 - Coverage of the row as written: partial. Gaps:
-  - corner grid only: error-amp offset and divider mismatch are statistical and unexercised (Monte Carlo missing, #56)
+  - the graded metric here is the corner grid only; mismatch evidence exists but is not graded by this report: Monte Carlo record 20261012-093854-934dbd7 (cited under T1 item 6) samples PDK MOS and rhigh mismatch in five named corner/temperature populations x 400 draws at Vin 3.30 V, zero load, ideal 0.900 V reference, 2000/2000 inside 1.764-1.836 V, >= 99.08 % per population at 95 % confidence (>= 98.26 % on clean draws alone: 368/2000 are recovered solves)
+  - that record supplies no mismatch coverage of Vin or load variation, global/process statistical sampling, Cc, post-layout effects or a 3-sigma yield
   - ideal 0.90 V reference: measures the regulator only, excluding reference error
 
 - **VOUT no load, lower bound 1.8 V -2 %** (V): pass; bound ge 1.764 V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
@@ -148,7 +149,7 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
 ### 5. Line / load regulation -- pass_partial_coverage
 
 - Target: < 5 mV/V; < 1% over full load, inside the accuracy window; stretch: —
-- Ratification: open_unratified (README: OPEN — unratified (informational loaded line / multi-Vin load regulation measured at discrete points; not ratified); DR-0007: Open, deterministic)
+- Ratification: open_unratified (README: OPEN — unratified (graded `klt sim` envelope `20261123-213711-06bd6576`: 45/45 corners, worst line 0.2438 mV/V, worst load 0.0241 %; ideal reference, discrete sampling only, the "inside the accuracy window" clause is not demonstrated: no mismatch at the sampled points; not ratified); DR-0007: Open, deterministic)
 - Coverage of the row as written: partial. Gaps:
   - line regulation sampled at 5 discrete loads (0, 12.5, 25, 37.5, 50 mA) over Vin 2.97-3.63 V; load regulation sampled at 3 discrete supplies (2.97, 3.30, 3.63 V) -- not continuous coverage of the window
   - 'inside the accuracy window' (coupling with the statistical VOUT row, #56) not covered for either metric
@@ -165,49 +166,49 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
 - **line regulation at 0 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
   - worst case 0.245772727 at ff/125C/res_wcs
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_0mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv` column `line_reg_mv_per_v_0mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **line regulation at 12.5 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
   - worst case 0.179454545 at ff/125C/res_typ (first of 3 points at this value)
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_12p5mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv` column `line_reg_mv_per_v_12p5mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **line regulation at 25 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
   - worst case 0.176318182 at ff/125C/res_typ (first of 3 points at this value)
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_25mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv` column `line_reg_mv_per_v_25mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **line regulation at 37.5 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
   - worst case 0.176 at fs/125C/res_typ (first of 3 points at this value)
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_37p5mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv` column `line_reg_mv_per_v_37p5mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **line regulation at 50 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
   - worst case 0.177863636 at fs/125C/res_typ (first of 3 points at this value)
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_50mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv` column `line_reg_mv_per_v_50mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **load regulation 0-50 mA at Vin = 2.97 V** (%): pass; bound lt 1.0 %; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
   - worst case 0.0228476479 at ff/125C/res_wcs
   - conditions: load regulation (V(0 mA) - V(50 mA)) / V(0 mA) at the labelled fixed Vin; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `load_reg_pct_vin2p97`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv` column `load_reg_pct_vin2p97`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **load regulation 0-50 mA at Vin = 3.30 V** (%): pass; bound lt 1.0 %; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
   - worst case 0.0237136088 at ff/125C/res_wcs
   - conditions: load regulation (V(0 mA) - V(50 mA)) / V(0 mA) at the labelled fixed Vin; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `load_reg_pct_vin3p30`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv` column `load_reg_pct_vin3p30`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **load regulation 0-50 mA at Vin = 3.63 V** (%): pass; bound lt 1.0 %; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
   - worst case 0.0253756587 at ff/125C/res_wcs
   - conditions: load regulation (V(0 mA) - V(50 mA)) / V(0 mA) at the labelled fixed Vin; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `load_reg_pct_vin3p63`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/20261225-171232-2ecaed2/dc-informational-summary.csv` column `load_reg_pct_vin3p63`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **graded `klt sim` envelope: line regulation at 0 / 25 / 50 mA (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 135/135 pass, 0 fail, 0 ambiguous, 0 censored upper bound
@@ -243,7 +244,7 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
 ### 7. Iq (excluding load) -- pass_full_coverage
 
 - Target: < 30 µA at no load and at full load; stretch: < 10 µA
-- Ratification: open_unratified (README: OPEN — unratified (graded `klt sim` envelope at both loads over the input window, #317; not ratified); DR-0007: Open, deterministic)
+- Ratification: proposed_pending_keys (README: PROPOSED — pending keys (graded `klt sim` envelope `20261121-001957-ed6b0587`: 45/45 corners at both loads over the input window, worst 24.6675 µA full load; #190 limiter adds ≈ 3–4 µA tail worst-case per DR-0017, ≈ 28–29 µA summed, evidence goes stale on integration; not ratified); DR-0007: Ratified as written (proposed — pending keys), deterministic)
 - Stretch: stretch < 10 uA not met: max observed no-load Iq 24.72 uA, max graded no-load 24.5 uA, max graded full-load 24.67 uA.
 - Note: ideal 0.90 V reference: no on-chip reference-generator current is included
 - Note: ideal 2 uA IBIAS sink: no on-chip bias-generator current is included (the sunk 2 uA itself flows through the core and IS included)

@@ -416,7 +416,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/README.md",
         "passed": true,
-        "content_hash": "sha256:e0d58e9afd24e9c0c1ea34657295555551b21c9f5ed0cc90cd0648acfacc3396"
+        "content_hash": "sha256:41bd49b7599d4111975067cd20c205bec80f1102f389d0ac31539fd8b08c39d4"
       },
       {
         "check": "present",
@@ -472,7 +472,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/item5_citation_fixture.py",
         "passed": true,
-        "content_hash": "sha256:28ec0f34c8531cdf6da1b68862ac4e7a914b87965a5369f539490e97f1ed4b83"
+        "content_hash": "sha256:0020061ae99c5a5ec7915f268f0d24aa56ad26ad79ba2079af664c7f35a47009"
       },
       {
         "check": "present",

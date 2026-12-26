@@ -66,6 +66,9 @@ class Item5CitationFixture:
         self._repo, self._root = self.EV.REPO, self.EV.ROOT
         self.EV.REPO, self.EV.ROOT = self.repo, self.root
         self.stderr = ""
+        # The committed manifest may already cite this row's record (#318);
+        # each test adds the citation it controls to the scratch copy.
+        self.drop_row_members()
 
     def tearDown(self):
         self.EV.REPO, self.EV.ROOT = self._repo, self._root

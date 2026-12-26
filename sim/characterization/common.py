@@ -21,7 +21,9 @@ ENVELOPE_JSON = "characterization-envelope.json"
 # A mismatch stops generation so the thresholds can be reviewed.
 EXPECTED_ROWS = [
     ("Input", "3.3 V ±10% — confirm against SG13G2 device flavors"),
-    ("Output", "1.8 V ±2% (fixed)"),
+    ("Output", "1.8 V ±2% (fixed); regulator-only DC accuracy at VIN = 3.30 V, zero external load, "
+               "ideal 0.900 V reference, in each of five named populations (tt/27 °C, ss+res_bcs/−40 °C, "
+               "ff+res_wcs/125 °C, sf+res_wcs/125 °C, fs+res_bcs/−40 °C)"),
     ("Load", "0–50 mA (no external preload assumed)"),
     ("Dropout @ 50 mA", "< 300 mV worst corner"),
     ("Line / load regulation", "< 5 mV/V; < 1% over full load, inside the accuracy window"),
