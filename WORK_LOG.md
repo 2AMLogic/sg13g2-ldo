@@ -11,7 +11,10 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ### 2026-12-26
 
+- **PR #517**: chore(loom): resync installed Loom to v0.20.187
+- **PR #516**: evidence(sim): record the row 2 output-accuracy corner envelope (klt sim pass, 45/45)
 - **PR #514**: chore(loom): resync installed Loom to v0.20.186
+- **Issue #509** (closed): Add a graded klt sim corner envelope for DR-0007 row 2, output accuracy (T1 item 5)
 
 ### 2026-12-25
 
@@ -333,11 +336,4 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 - **PR #205**: ci: re-run committed klt yield verdicts in monte-carlo-record
 - **Issue #204** (closed): CI: re-run committed klt yield verdicts now that klayout-tools[yield] installs from PyPI
-
-### 2026-10-27
-
-- **PR #197**: build: bump klayout-tools pins to 0.8.0 and regenerate evidence
-- **PR #179**: feat(sg13cmos5l): add ldo_ilimit_cmos5l current limiter (candidate sizing) and nominal smoke record
-- **Issue #196** (closed): Bump klayout-tools pin 97b6a54977d4 → 0.8.0
-- **Issue #165** (closed): SG13CMOS5L: implement ldo_ilimit_cmos5l per DR-0017 and instantiate in core
 
