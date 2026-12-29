@@ -9,6 +9,16 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #524**: chore(loom): resync installed Loom to v0.20.200
+
+### 2026-12-28
+
+- **PR #523**: chore(loom): resync installed Loom to v0.20.199
+- **Issue #522** (closed as not planned): SG13CMOS5L records use an rhigh model that does not match the recorded PDK commit
+- **PR #521**: chore(loom): resync installed Loom to v0.20.196
+
 ### 2026-12-26
 
 - **PR #517**: chore(loom): resync installed Loom to v0.20.187
