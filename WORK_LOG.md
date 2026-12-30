@@ -11,6 +11,8 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ### 2026-12-29
 
+- **PR #526**: chore(loom): resync installed Loom to v0.20.203
+- **Issue #56** (closed as not planned): Monte Carlo: klt yield evidence for the statistical ratified spec rows (T1 item 6)
 - **PR #524**: chore(loom): resync installed Loom to v0.20.200
 
 ### 2026-12-28
