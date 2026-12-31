@@ -51,16 +51,24 @@ With the maximum timestep divided by 4 the binding peaks are 2.9486 V
 (startup, 250 ns), 2.4612 V (residual, 25 ns) and 2.4670 V (short, 250 ns):
 the verdict holds.
 
-**4.7 uF switched short (incomplete).** Record
-[`records/20261231-195116-a0842a9/`](records/20261231-195116-a0842a9/), pinned PDK: the repaired core at a 1 us
-maximum step peaks at 2.4672 V (application 2.1550, hold 2.4672, release
-2.4670), pass. Both other cases are `missing` in this record. The
-[control job](records/20261231-195116-a0842a9/requests/short-extension/g000_short_control/klt-sim.stderr)
-launched before the waiting client was interrupted. The
-[250 ns job](records/20261231-195116-a0842a9/requests/short-extension/g001_short_new/klt-sim.stderr)
-encountered a capacity refusal and its final launch state is unknown.
-Check the job IDs in those logs on the fleet before repeating the runs.
-The table and timestep check above cover 1 uF for the switched short.
+**4.7 uF switched short.** Record
+[`records/20261231-214600-d00edbe/`](records/20261231-214600-d00edbe/),
+pinned PDK, FF / res_wcs / 125 C / 3.63 V, 36 ohm, zero ESR. Pass-device peak
+`|VSG|` (V):
+
+| Core | Max step | Application | Hold | Release | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| repaired | 1 us | 2.154966 | 2.467223 | 2.467001 | pass |
+| repaired | 250 ns | 2.154966 | 2.467055 | 2.467002 | pass |
+| unmodified control | 1 us | 2.962998 | 3.624312 | 3.623931 | fail |
+
+The clamp devices peak at 0.822408 V in the two repaired cases. The table and
+timestep check above cover 1 uF for the switched short; this record covers
+4.7 uF. The earlier partial record
+[`records/20261231-195116-a0842a9/`](records/20261231-195116-a0842a9/) is kept
+unchanged: its control and 250 ns cases are `missing` (client interrupted), and
+the `peak_v` 0.0 in its control summary is the reducer's initial value, not a
+measurement.
 
 ## Regulation
 

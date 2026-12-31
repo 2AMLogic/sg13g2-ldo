@@ -51,14 +51,12 @@ each clamp device for every case.
   PSRR at 1 kHz 53.65 from 53.64 dB). Row 9 startup stays failing as before
   (0 of 135 pass, on both cores).
 
-## Not covered
+The switched short at the worst extension point (4.7 uF, record
+`20261231-214600-d00edbe`) peaks at 2.4672 V on the repaired core at a 1 us
+maximum step and 2.4671 V at 250 ns (application, hold and release all under
+3.3 V). The unmodified control peaks at 3.6243 V there.
 
-The switched short at the worst extension point (4.7 uF) has a fleet record
-for the repaired core at a 1 us maximum step only (2.4672 V, record
-`20261231-195116-a0842a9`). Its unmodified-control and 250 ns cases are
-`missing` there. Collection lacks a final report for either case. The control
-job launched, and the 250 ns job encountered a capacity refusal before the
-submitting client was interrupted.
+## Not covered
 
 `XMn3`'s drain and the enable devices keep their earlier stress posture
 (DR-0008 addendum). Row 8 (current limit, short survival) and row 9 (startup)
