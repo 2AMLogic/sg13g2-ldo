@@ -158,6 +158,31 @@ class SpecTableTests(unittest.TestCase):
         with self.assertRaises(G.GenError):
             G.parse_readme(bad)
 
+    def test_proposed_status_is_third_state_not_ratified(self):
+        # A row the keys have not released yet reads PROPOSED, never RATIFIED:
+        # it must parse, and it must not count as ratified.
+        proposed = [r for r in G.parse_readme(self.readme)
+                    if r["ratification"] == "proposed_pending_keys"]
+        self.assertEqual(len(proposed), 2)
+        ratified = [r for r in G.parse_readme(self.readme)
+                    if r["ratification"] == "ratified"]
+        self.assertEqual([r["id"] for r in ratified], [4])
+
+    def test_dr7_proposed_disposition_is_not_ratified(self):
+        dr = G.parse_dr7((REPO / "spec/decision-records/DR-0007-target-spec-row-ratification.md").read_text(encoding="utf-8"))
+        self.assertEqual([n for n in sorted(dr) if dr[n]["state"] == "ratified"], [4])
+        self.assertEqual([n for n in sorted(dr) if dr[n]["state"] == "proposed_pending_keys"], [2, 7])
+        # the qualifier is what distinguishes it; a bare "Ratified as written" is ratified
+        self.assertIn("proposed", dr[2]["disposition"])
+        self.assertTrue(dr[2]["disposition"].startswith("Revised"))
+
+    def test_dr7_bare_revised_is_not_guessed_at(self):
+        text = (REPO / "spec/decision-records/DR-0007-target-spec-row-ratification.md").read_text(encoding="utf-8")
+        bad = text.replace("**Revised (proposed — pending keys)**", "**Revised**")
+        self.assertNotEqual(bad, text)
+        with self.assertRaises(G.GenError):
+            G.parse_dr7(bad)
+
     def test_dr7_parses_all_rows_once(self):
         dr = G.parse_dr7((REPO / "spec/decision-records/DR-0007-target-spec-row-ratification.md").read_text(encoding="utf-8"))
         self.assertEqual(sorted(dr), list(range(1, 11)))
@@ -183,7 +208,10 @@ class GeneratedReportTests(unittest.TestCase):
         self.assertEqual(v[9], "fail")              # measured startup failures, not an absence claim
         self.assertEqual(v[10], "ambiguous")        # DR-0014: no committed trace bounds the sweep ceiling
         self.assertEqual(self.rows[4]["ratification"]["state"], "ratified")
-        self.assertEqual(self.rows[2]["ratification"]["state"], "open_unratified")
+        self.assertEqual(self.rows[2]["ratification"]["state"], "proposed_pending_keys")
+        self.assertEqual(self.report["summary"]["ratified_rows"], [4])
+        self.assertEqual(self.report["summary"]["proposed_pending_keys_rows"], [2, 7])
+        self.assertNotIn(2, self.report["summary"]["open_unratified_rows"])
 
     def test_row9_reports_measured_startup_failures(self):
         r = self.rows[9]
@@ -252,7 +280,7 @@ class GeneratedReportTests(unittest.TestCase):
         self.assertIn("observed solver sensitivity", fl["note"].lower())
         self.assertNotIn("noise bound", fl["note"].lower())
         self.assertIn("NOT used", fl["note"])
-        self.assertEqual(self.rows[7]["ratification"]["state"], "open_unratified")
+        self.assertEqual(self.rows[7]["ratification"]["state"], "proposed_pending_keys")
         self.assertEqual(self.rows[7]["coverage"]["state"], "full")
         self.assertEqual(self.rows[7]["verdict"], "pass_full_coverage")
         notes = " ".join(self.rows[7]["notes"])
@@ -320,6 +348,20 @@ class GeneratedReportTests(unittest.TestCase):
         files = G.render_bytes(self.report, self.env, self.md)
         for name, data in files.items():
             self.assertEqual((REPO / "sim/characterization" / name).read_bytes(), data, name)
+
+
+class Row2MismatchGapTests(unittest.TestCase):
+    def test_row2_gap_names_the_mc_record_cited_under_item6(self):
+        manifest = json.loads((REPO / "signoff/sg13g2-ldo.json").read_text())
+        cited = {c["file"].split("/records/")[1].split("/")[0]
+                 for c in manifest["evidence"]["6"]}
+        report = json.loads((REPO / "sim/characterization/characterization-report.json").read_text())
+        row = next(r for r in report["rows"] if r["id"] == 2)
+        gaps = " ".join(row["coverage"]["gaps"])
+        self.assertNotIn("Monte Carlo missing", gaps)
+        for rid in cited:
+            self.assertIn(rid, gaps)
+        self.assertIn("supplies no mismatch coverage", gaps)
 
 
 class PerRowGraderTests(unittest.TestCase):

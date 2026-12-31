@@ -148,7 +148,13 @@ def row_2_output(ctx: RowContext) -> dict:
                   "vout_no_load_v", ctx.pvt_rel, vo, ctx.bc["dc_iq_and_vout"])
     m_lo["observed_range"] = {"min": rnd(min(v for v, _ in vo)), "max": rnd(max(v for v, _ in vo))}
     return _make_row(ctx.R[2], [m_lo, m_hi], "partial", [
-        "corner grid only: error-amp offset and divider mismatch are statistical and unexercised (Monte Carlo missing, #56)",
+        "the graded metric here is the corner grid only; mismatch evidence exists but is not graded by this report: "
+        "Monte Carlo record 20261012-093854-934dbd7 (cited under T1 item 6) samples PDK MOS and rhigh mismatch "
+        "in five named corner/temperature populations x 400 draws at Vin 3.30 V, zero load, ideal 0.900 V reference, "
+        "2000/2000 inside 1.764-1.836 V, >= 99.08 % per population at 95 % confidence "
+        "(>= 98.26 % on clean draws alone: 368/2000 are recovered solves)",
+        "that record supplies no mismatch coverage of Vin or load variation, global/process statistical sampling, "
+        "Cc, post-layout effects or a 3-sigma yield",
         "ideal 0.90 V reference: measures the regulator only, excluding reference error",
     ], ctx.evidence_state, ctx.dr_rel,
         stretch_note="programmable variants deferred; no evidence")

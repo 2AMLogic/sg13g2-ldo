@@ -61,7 +61,11 @@ DESIGN_PINS = {
     DESIGN_NETLISTS[1]: "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
 }
 RECORD_CSV_PIN = "b7a41cfeccfe3100758daf0ef8de87ea765ef4d77a1c987aba4d57f373eb6e6d"
-OUT_DIR = f"sim/ldo-cmos5l-pvt-sweep/evidence/{RECORD_ID}"
+# Evidence directories are append-only, so a change to a hashed input (here
+# DR-0007, #318) is recorded under a new id rather than by rewriting the
+# record-named directory: the new id is nested under the unchanged sweep record id.
+EVIDENCE_ID = "20261225-171232-2ecaed2"
+OUT_DIR = f"sim/ldo-cmos5l-pvt-sweep/evidence/{RECORD_ID}/{EVIDENCE_ID}"
 
 CORNERS = ["tt", "ff", "ss", "sf", "fs"]
 TEMPS = [-40, 27, 125]
