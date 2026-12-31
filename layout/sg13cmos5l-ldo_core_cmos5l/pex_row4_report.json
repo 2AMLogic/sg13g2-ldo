@@ -13,13 +13,13 @@
     "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
     "scope": "repo"
   },
-  "reference_netlist_sha256": "sha256:08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+  "reference_netlist_sha256": "sha256:1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
   "extraction": {
     "deck": "sg13cmos5l",
     "netlist_adaptation": null,
-    "device_count": 137,
-    "net_count": 13,
-    "netlist_sha256": "2d2a32fc28db8fa6f88c917c52e06437e250ef62830d01bd0925170f039ec402",
+    "device_count": 144,
+    "net_count": 16,
+    "netlist_sha256": "5e93fb6eb2e4b86208fe61b647c2f32cbf32f795a1be5850508146f9f91cfabf",
     "model": {
       "capacitance": "net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net",
       "coupling": "vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled",
@@ -47,7 +47,7 @@
         "path": null,
         "scope": "external"
       },
-      "version": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14"
+      "version": "fetched:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14"
     },
     "substrate_dc_tie": {
       "resistance_ohm": 1000000000000.0,
@@ -68,7 +68,7 @@
         "relative": 1e-09
       },
       "max_detail_items": 20,
-      "nets_checked": 13,
+      "nets_checked": 16,
       "nets_with_findings": 0,
       "open_nets": 0,
       "island_components": 0,
@@ -78,8 +78,8 @@
       "capacitance_mismatches": 0,
       "nets": [
         {
-          "net": "EAOUT",
-          "net_id": 9,
+          "net": "C1",
+          "net_id": 6,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -115,8 +115,106 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 284.836782,
-              "computed_ff": 284.836782,
+              "declared_ff": 12.401304,
+              "computed_ff": 12.401304,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "C2",
+          "net_id": 7,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 12.119237,
+              "computed_ff": 12.119237,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "EAOUT",
+          "net_id": 8,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 287.790799,
+              "computed_ff": 287.790799,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -128,7 +226,7 @@
         },
         {
           "net": "EN",
-          "net_id": 6,
+          "net_id": 11,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -177,7 +275,7 @@
         },
         {
           "net": "ENB",
-          "net_id": 5,
+          "net_id": 9,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -311,8 +409,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 39.506374,
-              "computed_ff": 39.506374,
+              "declared_ff": 39.49438,
+              "computed_ff": 39.49438,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -324,7 +422,7 @@
         },
         {
           "net": "IBIAS",
-          "net_id": 10,
+          "net_id": 13,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -360,8 +458,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 37.06232,
-              "computed_ff": 37.06232,
+              "declared_ff": 37.050326,
+              "computed_ff": 37.050326,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -409,8 +507,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 242.952416,
-              "computed_ff": 242.952416,
+              "declared_ff": 242.940422,
+              "computed_ff": 242.940422,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -422,7 +520,7 @@
         },
         {
           "net": "N1",
-          "net_id": 8,
+          "net_id": 12,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -470,8 +568,57 @@
           }
         },
         {
+          "net": "ND",
+          "net_id": 16,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 13.410842,
+              "computed_ff": 13.410842,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
           "net": "TAIL",
-          "net_id": 13,
+          "net_id": 15,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -520,7 +667,7 @@
         },
         {
           "net": "VIN",
-          "net_id": 11,
+          "net_id": 5,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -556,8 +703,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 240.290352,
-              "computed_ff": 240.290352,
+              "declared_ff": 247.604293,
+              "computed_ff": 247.604293,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -569,7 +716,7 @@
         },
         {
           "net": "VOUT",
-          "net_id": 12,
+          "net_id": 14,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -618,7 +765,7 @@
         },
         {
           "net": "VREF",
-          "net_id": 7,
+          "net_id": 10,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -667,7 +814,7 @@
         },
         {
           "net": "VSS",
-          "net_id": 14,
+          "net_id": 17,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -703,8 +850,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 55.718106,
-              "computed_ff": 55.718106,
+              "declared_ff": 55.715707,
+              "computed_ff": 55.715707,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -735,7 +882,7 @@
         "path": ".klt/pex-row4-request/request.json",
         "scope": "repo"
       },
-      "request_sha256": "sha256:b7143b7571e310b8cc354558750fcab63be9e5f8f4fe327834ccd25f977846f7",
+      "request_sha256": "sha256:34228ed5aa83d74bb3025697b3f047adbdfd5dd5deb6ce5f0dd42924132e2a4d",
       "netlist": {
         "path": ".klt/pex-row4-request/tb.spice",
         "scope": "repo"
@@ -745,7 +892,7 @@
         "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
         "scope": "repo"
       },
-      "schematic_netlist_sha256": "sha256:08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+      "schematic_netlist_sha256": "sha256:1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
       "corner_count": 45,
       "measurement_names": [
         "vout_at_dropout_limit_v",
@@ -762,26 +909,26 @@
             "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
             "remote": {
               "provider": "aws-batch-fleet",
-              "job_id": "klt-sim-0fc651964767",
+              "job_id": "klt-sim-fe016a9a63c3",
               "region": "us-east-1",
-              "instance_id": "i-00f6c9849ab331d4f",
-              "instance_type": "c7i.4xlarge",
-              "availability_zone": "us-east-1c",
-              "ami_id": "ami-09c14f55df4958cbd",
+              "instance_id": "i-0dab241dc6f4eef29",
+              "instance_type": "m6i.4xlarge",
+              "availability_zone": "us-east-1b",
+              "ami_id": "ami-00f5f0a43cd344b55",
               "lifecycle": "spot",
               "spot": true,
               "state": "done",
               "exit_code": "0",
               "concurrency": "1",
               "physical_cores": "8",
-              "elapsed_seconds": 14,
-              "client_submitted_at": "2026-11-24T12:18:01.918851Z",
-              "client_launched_at": "2026-11-24T12:18:23.382625Z",
-              "client_status_terminal_at": "2026-11-24T12:18:55.099215Z",
-              "client_collected_at": "2026-11-24T12:18:56.471428Z",
-              "runner_klt_version": "0.9.0",
+              "elapsed_seconds": 13,
+              "client_submitted_at": "2026-12-31T16:14:35.813605Z",
+              "client_launched_at": "2026-12-31T16:24:28.825137Z",
+              "client_status_terminal_at": "2026-12-31T16:25:01.611519Z",
+              "client_collected_at": "2026-12-31T16:25:02.822139Z",
+              "runner_klt_version": "0.10.9",
               "client_klt_version": "0.9.3.dev4946+ge71a053f4521",
-              "runner_compatibility": "match",
+              "runner_compatibility": "mismatch",
               "runner_request_features": {
                 "required": [
                   "options.osdi_preload",
@@ -790,15 +937,16 @@
                 "missing": [],
                 "status": "supported"
               },
+              "runner_compatibility_warning": "the fleet runner ran klt 0.10.9 but the submitting client is 0.9.3.dev4946+ge71a053f4521; request options the runner does not know may have been ignored -- update the runner image or use a compatible client",
               "worker_environment": {
                 "capture": "ok",
                 "simulator": {
                   "requested_binary": "ngspice",
                   "binary_source": "PATH",
                   "selected_path": "/usr/local/bin/ngspice",
-                  "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+                  "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
                   "version_probe": "ok",
-                  "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+                  "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c"
                 },
                 "pdk": {
                   "variant": null,
@@ -809,7 +957,7 @@
                   "models_staged": true,
                   "stamp_scope": "image"
                 },
-                "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+                "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
                 "omp_num_threads": null,
                 "image_manifest": null,
                 "model_inputs": [
@@ -819,27 +967,27 @@
                   },
                   {
                     "name": "psp103.osdi",
-                    "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+                    "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
                   },
                   {
                     "name": "psp103_nqs.osdi",
-                    "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+                    "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
                   },
                   {
                     "name": "mosvar.osdi",
-                    "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+                    "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
                   },
                   {
                     "name": "r3_cmc.osdi",
-                    "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+                    "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
                   },
                   {
                     "name": "cap_cmomi.osdi",
-                    "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+                    "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704"
                   },
                   {
                     "name": "cap_cmomf.osdi",
-                    "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+                    "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714"
                   },
                   {
                     "name": "cornerMOShv.lib",
@@ -847,7 +995,7 @@
                   },
                   {
                     "name": "cornerRES.lib",
-                    "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+                    "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
                   },
                   {
                     "name": "cornerCAP.lib",
@@ -855,11 +1003,11 @@
                   },
                   {
                     "name": "sg13g2_moshv_mod.lib",
-                    "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+                    "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
                   },
                   {
                     "name": "sg13g2_svaricaphv_mod.lib",
-                    "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+                    "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
                   },
                   {
                     "name": "sg13g2_moshv_mismatch.lib",
@@ -867,11 +1015,11 @@
                   },
                   {
                     "name": "sg13g2_moshv_mod_mismatch.lib",
-                    "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+                    "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
                   },
                   {
                     "name": "sg13g2_svaricaphv_mod_mismatch.lib",
-                    "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+                    "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
                   },
                   {
                     "name": "sg13g2_moshv_stat.lib",
@@ -879,15 +1027,15 @@
                   },
                   {
                     "name": "resistors_mod.lib",
-                    "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+                    "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
                   },
                   {
                     "name": "resistors_mod_mismatch.lib",
-                    "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+                    "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
                   },
                   {
                     "name": "resistors_stat.lib",
-                    "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+                    "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
                   },
                   {
                     "name": "cap_cmomi.lib",
@@ -907,10 +1055,17 @@
                   "basis": "staged_model_inputs",
                   "status": "match"
                 },
-                "ngspice_init": null,
+                "ngspice_init": {
+                  "source": "thread_pin",
+                  "lines": [
+                    "set num_threads=1"
+                  ],
+                  "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+                },
                 "threads_per_worker": 1,
                 "engine_build_comparison": {
-                  "status": "match"
+                  "status": "mismatch",
+                  "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run"
                 }
               },
               "runner_model_inputs": [
@@ -920,27 +1075,27 @@
                 },
                 {
                   "name": "psp103.osdi",
-                  "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+                  "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
                 },
                 {
                   "name": "psp103_nqs.osdi",
-                  "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+                  "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
                 },
                 {
                   "name": "mosvar.osdi",
-                  "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+                  "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
                 },
                 {
                   "name": "r3_cmc.osdi",
-                  "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+                  "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
                 },
                 {
                   "name": "cap_cmomi.osdi",
-                  "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+                  "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704"
                 },
                 {
                   "name": "cap_cmomf.osdi",
-                  "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+                  "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714"
                 },
                 {
                   "name": "cornerMOShv.lib",
@@ -948,7 +1103,7 @@
                 },
                 {
                   "name": "cornerRES.lib",
-                  "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
                 },
                 {
                   "name": "cornerCAP.lib",
@@ -956,11 +1111,11 @@
                 },
                 {
                   "name": "sg13g2_moshv_mod.lib",
-                  "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+                  "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
                 },
                 {
                   "name": "sg13g2_svaricaphv_mod.lib",
-                  "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+                  "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
                 },
                 {
                   "name": "sg13g2_moshv_mismatch.lib",
@@ -968,11 +1123,11 @@
                 },
                 {
                   "name": "sg13g2_moshv_mod_mismatch.lib",
-                  "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+                  "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
                 },
                 {
                   "name": "sg13g2_svaricaphv_mod_mismatch.lib",
-                  "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+                  "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
                 },
                 {
                   "name": "sg13g2_moshv_stat.lib",
@@ -980,15 +1135,15 @@
                 },
                 {
                   "name": "resistors_mod.lib",
-                  "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
                 },
                 {
                   "name": "resistors_mod_mismatch.lib",
-                  "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
                 },
                 {
                   "name": "resistors_stat.lib",
-                  "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
                 },
                 {
                   "name": "cap_cmomi.lib",
@@ -1008,27 +1163,27 @@
               "runner_osdi_preload": [
                 {
                   "name": "psp103.osdi",
-                  "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+                  "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
                 },
                 {
                   "name": "psp103_nqs.osdi",
-                  "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+                  "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
                 },
                 {
                   "name": "mosvar.osdi",
-                  "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+                  "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
                 },
                 {
                   "name": "r3_cmc.osdi",
-                  "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+                  "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
                 },
                 {
                   "name": "cap_cmomi.osdi",
-                  "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+                  "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704"
                 },
                 {
                   "name": "cap_cmomf.osdi",
-                  "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+                  "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714"
                 }
               ],
               "job_ceiling": {
@@ -1055,13 +1210,27 @@
             {
               "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ff__res_bcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1073,13 +1242,27 @@
             {
               "corner_id": "mos_ff__res_typ__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ff__res_typ__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1091,13 +1274,32 @@
             {
               "corner_id": "mos_ff__res_wcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "warning",
+                  "code": "singular_matrix",
+                  "message": "Warning: singular matrix:  check node n.xtop.xamp.xminp.nsg13_hv_pmos#GP"
+                },
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ff__res_wcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1115,7 +1317,14 @@
             {
               "corner_id": "mos_fs__res_bcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1127,13 +1336,27 @@
             {
               "corner_id": "mos_fs__res_typ__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_fs__res_typ__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1145,13 +1368,27 @@
             {
               "corner_id": "mos_fs__res_wcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_fs__res_wcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1163,13 +1400,27 @@
             {
               "corner_id": "mos_sf__res_bcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_sf__res_bcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1181,7 +1432,14 @@
             {
               "corner_id": "mos_sf__res_typ__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1193,37 +1451,79 @@
             {
               "corner_id": "mos_sf__res_typ__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_sf__res_wcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_sf__res_wcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_sf__res_wcs__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_bcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_bcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1235,13 +1535,27 @@
             {
               "corner_id": "mos_ss__res_typ__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_typ__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1253,13 +1567,27 @@
             {
               "corner_id": "mos_ss__res_wcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_wcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1271,7 +1599,14 @@
             {
               "corner_id": "mos_tt__res_bcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1283,13 +1618,27 @@
             {
               "corner_id": "mos_tt__res_bcs__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_tt__res_typ__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1301,25 +1650,53 @@
             {
               "corner_id": "mos_tt__res_typ__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_tt__res_wcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_tt__res_wcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_tt__res_wcs__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             }
           ]
@@ -1333,26 +1710,26 @@
             "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
             "remote": {
               "provider": "aws-batch-fleet",
-              "job_id": "klt-sim-b4aa69507a7c",
+              "job_id": "klt-sim-544d2081bd07",
               "region": "us-east-1",
-              "instance_id": "i-06d8dcc2ea0bea619",
-              "instance_type": "c7i.4xlarge",
-              "availability_zone": "us-east-1c",
-              "ami_id": "ami-09c14f55df4958cbd",
+              "instance_id": "i-089b8e211c81b0d78",
+              "instance_type": "m6i.4xlarge",
+              "availability_zone": "us-east-1b",
+              "ami_id": "ami-00f5f0a43cd344b55",
               "lifecycle": "spot",
               "spot": true,
               "state": "done",
               "exit_code": "0",
               "concurrency": "1",
               "physical_cores": "8",
-              "elapsed_seconds": 32,
-              "client_submitted_at": "2026-11-24T12:18:57.263537Z",
-              "client_launched_at": "2026-11-24T12:19:17.981404Z",
-              "client_status_terminal_at": "2026-11-24T12:20:20.544096Z",
-              "client_collected_at": "2026-11-24T12:20:22.142845Z",
-              "runner_klt_version": "0.9.0",
+              "elapsed_seconds": 17,
+              "client_submitted_at": "2026-12-31T16:25:03.479225Z",
+              "client_launched_at": "2026-12-31T16:29:46.662598Z",
+              "client_status_terminal_at": "2026-12-31T16:30:18.727849Z",
+              "client_collected_at": "2026-12-31T16:30:20.313784Z",
+              "runner_klt_version": "0.10.9",
               "client_klt_version": "0.9.3.dev4946+ge71a053f4521",
-              "runner_compatibility": "match",
+              "runner_compatibility": "mismatch",
               "runner_request_features": {
                 "required": [
                   "options.osdi_preload",
@@ -1361,15 +1738,16 @@
                 "missing": [],
                 "status": "supported"
               },
+              "runner_compatibility_warning": "the fleet runner ran klt 0.10.9 but the submitting client is 0.9.3.dev4946+ge71a053f4521; request options the runner does not know may have been ignored -- update the runner image or use a compatible client",
               "worker_environment": {
                 "capture": "ok",
                 "simulator": {
                   "requested_binary": "ngspice",
                   "binary_source": "PATH",
                   "selected_path": "/usr/local/bin/ngspice",
-                  "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+                  "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
                   "version_probe": "ok",
-                  "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+                  "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c"
                 },
                 "pdk": {
                   "variant": null,
@@ -1380,7 +1758,7 @@
                   "models_staged": true,
                   "stamp_scope": "image"
                 },
-                "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+                "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
                 "omp_num_threads": null,
                 "image_manifest": null,
                 "model_inputs": [
@@ -1390,27 +1768,27 @@
                   },
                   {
                     "name": "psp103.osdi",
-                    "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+                    "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
                   },
                   {
                     "name": "psp103_nqs.osdi",
-                    "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+                    "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
                   },
                   {
                     "name": "mosvar.osdi",
-                    "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+                    "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
                   },
                   {
                     "name": "r3_cmc.osdi",
-                    "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+                    "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
                   },
                   {
                     "name": "cap_cmomi.osdi",
-                    "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+                    "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704"
                   },
                   {
                     "name": "cap_cmomf.osdi",
-                    "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+                    "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714"
                   },
                   {
                     "name": "cornerMOShv.lib",
@@ -1418,7 +1796,7 @@
                   },
                   {
                     "name": "cornerRES.lib",
-                    "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+                    "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
                   },
                   {
                     "name": "cornerCAP.lib",
@@ -1426,11 +1804,11 @@
                   },
                   {
                     "name": "sg13g2_moshv_mod.lib",
-                    "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+                    "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
                   },
                   {
                     "name": "sg13g2_svaricaphv_mod.lib",
-                    "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+                    "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
                   },
                   {
                     "name": "sg13g2_moshv_mismatch.lib",
@@ -1438,11 +1816,11 @@
                   },
                   {
                     "name": "sg13g2_moshv_mod_mismatch.lib",
-                    "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+                    "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
                   },
                   {
                     "name": "sg13g2_svaricaphv_mod_mismatch.lib",
-                    "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+                    "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
                   },
                   {
                     "name": "sg13g2_moshv_stat.lib",
@@ -1450,15 +1828,15 @@
                   },
                   {
                     "name": "resistors_mod.lib",
-                    "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+                    "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
                   },
                   {
                     "name": "resistors_mod_mismatch.lib",
-                    "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+                    "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
                   },
                   {
                     "name": "resistors_stat.lib",
-                    "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+                    "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
                   },
                   {
                     "name": "cap_cmomi.lib",
@@ -1478,10 +1856,17 @@
                   "basis": "staged_model_inputs",
                   "status": "match"
                 },
-                "ngspice_init": null,
+                "ngspice_init": {
+                  "source": "thread_pin",
+                  "lines": [
+                    "set num_threads=1"
+                  ],
+                  "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+                },
                 "threads_per_worker": 1,
                 "engine_build_comparison": {
-                  "status": "match"
+                  "status": "mismatch",
+                  "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run"
                 }
               },
               "runner_model_inputs": [
@@ -1491,27 +1876,27 @@
                 },
                 {
                   "name": "psp103.osdi",
-                  "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+                  "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
                 },
                 {
                   "name": "psp103_nqs.osdi",
-                  "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+                  "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
                 },
                 {
                   "name": "mosvar.osdi",
-                  "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+                  "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
                 },
                 {
                   "name": "r3_cmc.osdi",
-                  "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+                  "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
                 },
                 {
                   "name": "cap_cmomi.osdi",
-                  "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+                  "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704"
                 },
                 {
                   "name": "cap_cmomf.osdi",
-                  "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+                  "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714"
                 },
                 {
                   "name": "cornerMOShv.lib",
@@ -1519,7 +1904,7 @@
                 },
                 {
                   "name": "cornerRES.lib",
-                  "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
                 },
                 {
                   "name": "cornerCAP.lib",
@@ -1527,11 +1912,11 @@
                 },
                 {
                   "name": "sg13g2_moshv_mod.lib",
-                  "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+                  "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
                 },
                 {
                   "name": "sg13g2_svaricaphv_mod.lib",
-                  "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+                  "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
                 },
                 {
                   "name": "sg13g2_moshv_mismatch.lib",
@@ -1539,11 +1924,11 @@
                 },
                 {
                   "name": "sg13g2_moshv_mod_mismatch.lib",
-                  "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+                  "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
                 },
                 {
                   "name": "sg13g2_svaricaphv_mod_mismatch.lib",
-                  "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+                  "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
                 },
                 {
                   "name": "sg13g2_moshv_stat.lib",
@@ -1551,15 +1936,15 @@
                 },
                 {
                   "name": "resistors_mod.lib",
-                  "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
                 },
                 {
                   "name": "resistors_mod_mismatch.lib",
-                  "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
                 },
                 {
                   "name": "resistors_stat.lib",
-                  "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
                 },
                 {
                   "name": "cap_cmomi.lib",
@@ -1579,27 +1964,27 @@
               "runner_osdi_preload": [
                 {
                   "name": "psp103.osdi",
-                  "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+                  "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
                 },
                 {
                   "name": "psp103_nqs.osdi",
-                  "sha256": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754"
+                  "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
                 },
                 {
                   "name": "mosvar.osdi",
-                  "sha256": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973"
+                  "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
                 },
                 {
                   "name": "r3_cmc.osdi",
-                  "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+                  "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
                 },
                 {
                   "name": "cap_cmomi.osdi",
-                  "sha256": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83"
+                  "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704"
                 },
                 {
                   "name": "cap_cmomf.osdi",
-                  "sha256": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+                  "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714"
                 }
               ],
               "job_ceiling": {
@@ -1632,19 +2017,40 @@
             {
               "corner_id": "mos_ff__res_bcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ff__res_bcs__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ff__res_typ__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1656,37 +2062,79 @@
             {
               "corner_id": "mos_ff__res_typ__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ff__res_wcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ff__res_wcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ff__res_wcs__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_fs__res_bcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_fs__res_bcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1716,31 +2164,66 @@
             {
               "corner_id": "mos_fs__res_wcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_fs__res_wcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_fs__res_wcs__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_sf__res_bcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_sf__res_bcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1752,7 +2235,14 @@
             {
               "corner_id": "mos_sf__res_typ__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1764,7 +2254,14 @@
             {
               "corner_id": "mos_sf__res_typ__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1776,19 +2273,40 @@
             {
               "corner_id": "mos_sf__res_wcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_sf__res_wcs__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_bcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1806,37 +2324,79 @@
             {
               "corner_id": "mos_ss__res_typ__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_typ__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_wcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_wcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1848,25 +2408,53 @@
             {
               "corner_id": "mos_tt__res_bcs__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_tt__res_bcs__cap_typ/novdd/125C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_tt__res_typ__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
               "corner_id": "mos_tt__res_typ__cap_typ/novdd/27C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1878,7 +2466,14 @@
             {
               "corner_id": "mos_tt__res_wcs__cap_typ/novdd/-40C",
               "status": "pass",
-              "diagnostics": [],
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
               "produced_value": true
             },
             {
@@ -1906,655 +2501,7 @@
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
       "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79991,
-      "extracted_value": 1.79996,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.92397,
-      "extracted_value": 1.92526,
-      "delta_pct": 0.067,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.80014,
-      "extracted_value": 1.8002,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.79992,
-      "extracted_value": 1.79998,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.94532,
-      "extracted_value": 1.9465,
-      "delta_pct": 0.061,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.80017,
-      "extracted_value": 1.80023,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.79993,
-      "extracted_value": 1.8,
-      "delta_pct": 0.004,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.9784,
-      "extracted_value": 1.9794,
-      "delta_pct": 0.051,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.80023,
-      "extracted_value": 1.80029,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ff__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.79991,
-      "extracted_value": 1.79995,
-      "delta_pct": 0.002,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ff__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.92397,
-      "extracted_value": 1.92525,
-      "delta_pct": 0.067,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ff__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.80014,
-      "extracted_value": 1.80019,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ff__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.79992,
-      "extracted_value": 1.79997,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ff__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.94532,
-      "extracted_value": 1.9465,
-      "delta_pct": 0.061,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ff__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.80017,
-      "extracted_value": 1.80022,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ff__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.79993,
-      "extracted_value": 1.79999,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ff__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.9784,
-      "extracted_value": 1.97939,
-      "delta_pct": 0.05,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ff__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.80023,
-      "extracted_value": 1.80029,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79991,
-      "extracted_value": 1.79995,
-      "delta_pct": 0.002,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.92396,
-      "extracted_value": 1.92525,
-      "delta_pct": 0.067,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.80014,
-      "extracted_value": 1.80019,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.79992,
-      "extracted_value": 1.79997,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.94532,
-      "extracted_value": 1.9465,
-      "delta_pct": 0.061,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.80017,
-      "extracted_value": 1.80022,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.79993,
-      "extracted_value": 1.79999,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.9784,
-      "extracted_value": 1.97939,
-      "delta_pct": 0.05,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.80023,
-      "extracted_value": 1.80028,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79987,
-      "extracted_value": 1.79992,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.95701,
-      "extracted_value": 1.9581,
-      "delta_pct": 0.056,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.80012,
-      "extracted_value": 1.80017,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.79987,
-      "extracted_value": 1.79993,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.9817,
-      "extracted_value": 1.98267,
-      "delta_pct": 0.049,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.80015,
-      "extracted_value": 1.8002,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.79987,
-      "extracted_value": 1.79993,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 2.01951,
-      "extracted_value": 2.0203,
-      "delta_pct": 0.039,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.8002,
-      "extracted_value": 1.80026,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_fs__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.79987,
-      "extracted_value": 1.79991,
-      "delta_pct": 0.002,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_fs__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.95701,
-      "extracted_value": 1.9581,
-      "delta_pct": 0.056,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_fs__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.80012,
-      "extracted_value": 1.80017,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_fs__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.79987,
-      "extracted_value": 1.79993,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_fs__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.9817,
-      "extracted_value": 1.98267,
-      "delta_pct": 0.049,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_fs__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.80015,
-      "extracted_value": 1.8002,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_fs__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.79987,
-      "extracted_value": 1.79992,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_fs__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 2.0195,
-      "extracted_value": 2.0203,
-      "delta_pct": 0.04,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_fs__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.8002,
-      "extracted_value": 1.80026,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79987,
-      "extracted_value": 1.79991,
-      "delta_pct": 0.002,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.95701,
-      "extracted_value": 1.9581,
-      "delta_pct": 0.056,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.80012,
-      "extracted_value": 1.80016,
-      "delta_pct": 0.002,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.79987,
-      "extracted_value": 1.79992,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.98169,
-      "extracted_value": 1.98266,
-      "delta_pct": 0.049,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.80015,
-      "extracted_value": 1.80019,
-      "delta_pct": 0.002,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.79987,
-      "extracted_value": 1.79992,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 2.0195,
-      "extracted_value": 2.02029,
-      "delta_pct": 0.039,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.8002,
-      "extracted_value": 1.80025,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79989,
+      "schematic_value": 1.79988,
       "extracted_value": 1.79994,
       "delta_pct": 0.003,
       "status": "pass",
@@ -2565,10 +2512,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.93378,
-      "extracted_value": 1.93501,
-      "delta_pct": 0.064,
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.93635,
+      "extracted_value": 1.93757,
+      "delta_pct": 0.063,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2577,7 +2524,115 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/-40C",
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.80013,
+      "extracted_value": 1.80019,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.7998,
+      "extracted_value": 1.79986,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.96276,
+      "extracted_value": 1.96391,
+      "delta_pct": 0.059,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.80013,
+      "extracted_value": 1.8002,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79837,
+      "extracted_value": 1.79843,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 2.01027,
+      "extracted_value": 2.01143,
+      "delta_pct": 0.058,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79964,
+      "extracted_value": 1.79972,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.79988,
+      "extracted_value": 1.79993,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.94032,
+      "extracted_value": 1.9415,
+      "delta_pct": 0.061,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/-40C",
       "schematic_value": 1.80012,
       "extracted_value": 1.80017,
       "delta_pct": 0.003,
@@ -2589,9 +2644,9 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.7999,
-      "extracted_value": 1.79995,
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.79979,
+      "extracted_value": 1.79985,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2601,10 +2656,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.95615,
-      "extracted_value": 1.95726,
-      "delta_pct": 0.057,
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.96769,
+      "extracted_value": 1.96879,
+      "delta_pct": 0.056,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2613,9 +2668,9 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.80014,
-      "extracted_value": 1.8002,
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.80013,
+      "extracted_value": 1.80018,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2625,9 +2680,9 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.79991,
-      "extracted_value": 1.79997,
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79835,
+      "extracted_value": 1.7984,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2637,10 +2692,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.99066,
-      "extracted_value": 1.9916,
-      "delta_pct": 0.047,
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 2.01857,
+      "extracted_value": 2.01961,
+      "delta_pct": 0.052,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2649,9 +2704,9 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.8002,
-      "extracted_value": 1.80026,
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79964,
+      "extracted_value": 1.7997,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2661,10 +2716,10 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_sf__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.79989,
-      "extracted_value": 1.79993,
-      "delta_pct": 0.002,
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.79987,
+      "extracted_value": 1.79992,
+      "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2673,10 +2728,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_sf__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.93378,
-      "extracted_value": 1.93501,
-      "delta_pct": 0.064,
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.94441,
+      "extracted_value": 1.94554,
+      "delta_pct": 0.058,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2685,45 +2740,9 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_sf__res_typ__cap_typ/novdd/-40C",
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/-40C",
       "schematic_value": 1.80012,
-      "extracted_value": 1.80016,
-      "delta_pct": 0.002,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_sf__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.7999,
-      "extracted_value": 1.79995,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_sf__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.95615,
-      "extracted_value": 1.95726,
-      "delta_pct": 0.057,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_sf__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.80014,
-      "extracted_value": 1.8002,
+      "extracted_value": 1.80017,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2733,9 +2752,9 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_sf__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.79991,
-      "extracted_value": 1.79997,
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.79979,
+      "extracted_value": 1.79984,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2745,10 +2764,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_sf__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.99066,
-      "extracted_value": 1.9916,
-      "delta_pct": 0.047,
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.97255,
+      "extracted_value": 1.9736,
+      "delta_pct": 0.053,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2757,46 +2776,10 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_sf__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.8002,
-      "extracted_value": 1.80025,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79989,
-      "extracted_value": 1.79993,
-      "delta_pct": 0.002,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.93378,
-      "extracted_value": 1.93501,
-      "delta_pct": 0.064,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/-40C",
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/27C",
       "schematic_value": 1.80012,
-      "extracted_value": 1.80016,
-      "delta_pct": 0.002,
+      "extracted_value": 1.80017,
+      "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2805,9 +2788,9 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.7999,
-      "extracted_value": 1.79995,
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79833,
+      "extracted_value": 1.79838,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2817,10 +2800,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.95615,
-      "extracted_value": 1.95726,
-      "delta_pct": 0.057,
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 2.02666,
+      "extracted_value": 2.02764,
+      "delta_pct": 0.048,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2829,8 +2812,80 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.80014,
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79963,
+      "extracted_value": 1.79969,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.79984,
+      "extracted_value": 1.7999,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.96971,
+      "extracted_value": 1.97072,
+      "delta_pct": 0.051,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.8001,
+      "extracted_value": 1.80016,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.79981,
+      "extracted_value": 1.79987,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.99609,
+      "extracted_value": 1.997,
+      "delta_pct": 0.046,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.80013,
       "extracted_value": 1.80019,
       "delta_pct": 0.003,
       "status": "pass",
@@ -2841,10 +2896,10 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.79991,
-      "extracted_value": 1.79996,
-      "delta_pct": 0.003,
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79856,
+      "extracted_value": 1.79863,
+      "delta_pct": 0.004,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2853,10 +2908,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.99065,
-      "extracted_value": 1.99159,
-      "delta_pct": 0.047,
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 2.04453,
+      "extracted_value": 2.04538,
+      "delta_pct": 0.042,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2865,10 +2920,10 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.8002,
-      "extracted_value": 1.80025,
-      "delta_pct": 0.003,
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79989,
+      "extracted_value": 1.79997,
+      "delta_pct": 0.004,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2877,9 +2932,9 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79984,
-      "extracted_value": 1.79989,
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.79983,
+      "extracted_value": 1.79988,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2889,10 +2944,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.97084,
-      "extracted_value": 1.97185,
-      "delta_pct": 0.051,
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.97436,
+      "extracted_value": 1.97531,
+      "delta_pct": 0.048,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2901,8 +2956,8 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.80009,
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.8001,
       "extracted_value": 1.80015,
       "delta_pct": 0.003,
       "status": "pass",
@@ -2913,9 +2968,9 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.79985,
-      "extracted_value": 1.79991,
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.7998,
+      "extracted_value": 1.79985,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2925,10 +2980,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.997,
-      "extracted_value": 1.99788,
-      "delta_pct": 0.044,
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 2.00078,
+      "extracted_value": 2.00164,
+      "delta_pct": 0.043,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2937,7 +2992,7 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/27C",
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/27C",
       "schematic_value": 1.80012,
       "extracted_value": 1.80018,
       "delta_pct": 0.003,
@@ -2949,9 +3004,9 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.79982,
-      "extracted_value": 1.79988,
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79851,
+      "extracted_value": 1.79856,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -2961,10 +3016,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 2.03706,
-      "extracted_value": 2.03776,
-      "delta_pct": 0.034,
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 2.05161,
+      "extracted_value": 2.05238,
+      "delta_pct": 0.038,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -2973,45 +3028,9 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.80017,
-      "extracted_value": 1.80024,
-      "delta_pct": 0.004,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ss__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.79984,
-      "extracted_value": 1.79989,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ss__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.97084,
-      "extracted_value": 1.97185,
-      "delta_pct": 0.051,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ss__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.80009,
-      "extracted_value": 1.80014,
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79989,
+      "extracted_value": 1.79995,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -3021,151 +3040,7 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ss__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.79985,
-      "extracted_value": 1.7999,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ss__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.997,
-      "extracted_value": 1.99788,
-      "delta_pct": 0.044,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ss__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.80012,
-      "extracted_value": 1.80017,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.79982,
-      "extracted_value": 1.79988,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 2.03706,
-      "extracted_value": 2.03775,
-      "delta_pct": 0.034,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.80017,
-      "extracted_value": 1.80023,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79984,
-      "extracted_value": 1.79989,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.97083,
-      "extracted_value": 1.97185,
-      "delta_pct": 0.052,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.80009,
-      "extracted_value": 1.80014,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.79985,
-      "extracted_value": 1.7999,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.997,
-      "extracted_value": 1.99788,
-      "delta_pct": 0.044,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.80012,
-      "extracted_value": 1.80017,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/-40C",
       "schematic_value": 1.79982,
       "extracted_value": 1.79987,
       "delta_pct": 0.003,
@@ -3177,10 +3052,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 2.03705,
-      "extracted_value": 2.03775,
-      "delta_pct": 0.034,
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.97935,
+      "extracted_value": 1.98024,
+      "delta_pct": 0.045,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -3189,9 +3064,9 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.80017,
-      "extracted_value": 1.80022,
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.80009,
+      "extracted_value": 1.80014,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -3201,9 +3076,9 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79988,
-      "extracted_value": 1.79993,
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.79979,
+      "extracted_value": 1.79984,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -3213,10 +3088,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.945,
-      "extracted_value": 1.94617,
-      "delta_pct": 0.06,
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 2.00559,
+      "extracted_value": 2.00641,
+      "delta_pct": 0.041,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -3225,7 +3100,7 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/-40C",
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/27C",
       "schematic_value": 1.80012,
       "extracted_value": 1.80017,
       "delta_pct": 0.003,
@@ -3237,81 +3112,9 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.79989,
-      "extracted_value": 1.79994,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.96848,
-      "extracted_value": 1.96952,
-      "delta_pct": 0.053,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/27C",
-      "schematic_value": 1.80014,
-      "extracted_value": 1.8002,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.79989,
-      "extracted_value": 1.79995,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 2.00456,
-      "extracted_value": 2.00543,
-      "delta_pct": 0.043,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/125C",
-      "schematic_value": 1.8002,
-      "extracted_value": 1.80026,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_tt__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.79988,
-      "extracted_value": 1.79992,
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79841,
+      "extracted_value": 1.79845,
       "delta_pct": 0.002,
       "status": "pass",
       "schematic_status": "pass",
@@ -3321,10 +3124,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_tt__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.94499,
-      "extracted_value": 1.94617,
-      "delta_pct": 0.061,
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 2.05854,
+      "extracted_value": 2.05922,
+      "delta_pct": 0.033,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -3333,19 +3136,7 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_tt__res_typ__cap_typ/novdd/-40C",
-      "schematic_value": 1.80012,
-      "extracted_value": 1.80017,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_tt__res_typ__cap_typ/novdd/27C",
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/125C",
       "schematic_value": 1.79989,
       "extracted_value": 1.79994,
       "delta_pct": 0.003,
@@ -3354,73 +3145,13 @@
       "extracted_status": "pass"
     },
     {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_tt__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.96848,
-      "extracted_value": 1.96952,
-      "delta_pct": 0.053,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_tt__res_typ__cap_typ/novdd/27C",
-      "schematic_value": 1.80014,
-      "extracted_value": 1.8002,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_tt__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.79989,
-      "extracted_value": 1.79995,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vin_1pct_loss_v",
-      "testbench": "request",
-      "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_tt__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 2.00456,
-      "extracted_value": 2.00543,
-      "delta_pct": 0.043,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_nominal_v",
-      "testbench": "request",
-      "measurement": "vout_nominal_v",
-      "corner_id": "mos_tt__res_typ__cap_typ/novdd/125C",
-      "schematic_value": 1.8002,
-      "extracted_value": 1.80026,
-      "delta_pct": 0.003,
-      "status": "pass",
-      "schematic_status": "pass",
-      "extracted_status": "pass"
-    },
-    {
-      "spec_row": "vout_at_dropout_limit_v",
-      "testbench": "request",
-      "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.79988,
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.79986,
       "extracted_value": 1.79992,
-      "delta_pct": 0.002,
+      "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -3429,10 +3160,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.94499,
-      "extracted_value": 1.94617,
-      "delta_pct": 0.061,
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.94596,
+      "extracted_value": 1.94711,
+      "delta_pct": 0.059,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -3441,10 +3172,10 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/-40C",
-      "schematic_value": 1.80012,
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.8001,
       "extracted_value": 1.80016,
-      "delta_pct": 0.002,
+      "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -3453,10 +3184,10 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.79989,
-      "extracted_value": 1.79994,
-      "delta_pct": 0.003,
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.7998,
+      "extracted_value": 1.79987,
+      "delta_pct": 0.004,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -3465,10 +3196,10 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.96848,
-      "extracted_value": 1.96952,
-      "delta_pct": 0.053,
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.9723,
+      "extracted_value": 1.97337,
+      "delta_pct": 0.054,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -3477,10 +3208,10 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
-      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/27C",
-      "schematic_value": 1.80014,
-      "extracted_value": 1.80019,
-      "delta_pct": 0.003,
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.80011,
+      "extracted_value": 1.80018,
+      "delta_pct": 0.004,
       "status": "pass",
       "schematic_status": "pass",
       "extracted_status": "pass"
@@ -3489,9 +3220,45 @@
       "spec_row": "vout_at_dropout_limit_v",
       "testbench": "request",
       "measurement": "vout_at_dropout_limit_v",
-      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.79989,
-      "extracted_value": 1.79994,
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.7985,
+      "extracted_value": 1.79857,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 2.02039,
+      "extracted_value": 2.02145,
+      "delta_pct": 0.052,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79974,
+      "extracted_value": 1.79981,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.79986,
+      "extracted_value": 1.79991,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -3501,9 +3268,333 @@
       "spec_row": "vin_1pct_loss_v",
       "testbench": "request",
       "measurement": "vin_1pct_loss_v",
-      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 2.00456,
-      "extracted_value": 2.00543,
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.9501,
+      "extracted_value": 1.95121,
+      "delta_pct": 0.057,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.8001,
+      "extracted_value": 1.80015,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.7998,
+      "extracted_value": 1.79985,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.97708,
+      "extracted_value": 1.97811,
+      "delta_pct": 0.052,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.80011,
+      "extracted_value": 1.80017,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79848,
+      "extracted_value": 1.79853,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 2.02824,
+      "extracted_value": 2.02919,
+      "delta_pct": 0.047,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79973,
+      "extracted_value": 1.7998,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.79985,
+      "extracted_value": 1.7999,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.95444,
+      "extracted_value": 1.9555,
+      "delta_pct": 0.054,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.80009,
+      "extracted_value": 1.80014,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.79979,
+      "extracted_value": 1.79984,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.98186,
+      "extracted_value": 1.98283,
+      "delta_pct": 0.049,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.80011,
+      "extracted_value": 1.80016,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79845,
+      "extracted_value": 1.7985,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 2.03589,
+      "extracted_value": 2.0368,
+      "delta_pct": 0.045,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79973,
+      "extracted_value": 1.79979,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.79982,
+      "extracted_value": 1.79988,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.98406,
+      "extracted_value": 1.98497,
+      "delta_pct": 0.046,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.80008,
+      "extracted_value": 1.80014,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.79979,
+      "extracted_value": 1.79985,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 2.01096,
+      "extracted_value": 2.01178,
+      "delta_pct": 0.041,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.8001,
+      "extracted_value": 1.80017,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79845,
+      "extracted_value": 1.7985,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 2.06015,
+      "extracted_value": 2.0609,
+      "delta_pct": 0.036,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79993,
+      "extracted_value": 1.80001,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.79981,
+      "extracted_value": 1.79986,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.989,
+      "extracted_value": 1.98986,
       "delta_pct": 0.043,
       "status": "pass",
       "schematic_status": "pass",
@@ -3513,9 +3604,513 @@
       "spec_row": "vout_nominal_v",
       "testbench": "request",
       "measurement": "vout_nominal_v",
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.80007,
+      "extracted_value": 1.80013,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.79978,
+      "extracted_value": 1.79983,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 2.0157,
+      "extracted_value": 2.01647,
+      "delta_pct": 0.038,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.8001,
+      "extracted_value": 1.80016,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79823,
+      "extracted_value": 1.79826,
+      "delta_pct": 0.002,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 2.06683,
+      "extracted_value": 2.06748,
+      "delta_pct": 0.031,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79993,
+      "extracted_value": 1.79999,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.7998,
+      "extracted_value": 1.79985,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.99433,
+      "extracted_value": 1.99513,
+      "delta_pct": 0.04,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.80007,
+      "extracted_value": 1.80012,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.79977,
+      "extracted_value": 1.79982,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 2.02064,
+      "extracted_value": 2.02136,
+      "delta_pct": 0.036,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.8001,
+      "extracted_value": 1.80015,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79773,
+      "extracted_value": 1.79773,
+      "delta_pct": 0.0,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 2.07344,
+      "extracted_value": 2.07402,
+      "delta_pct": 0.028,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79993,
+      "extracted_value": 1.79998,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.79985,
+      "extracted_value": 1.79991,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.9573,
+      "extracted_value": 1.95838,
+      "delta_pct": 0.055,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.8001,
+      "extracted_value": 1.80016,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.79981,
+      "extracted_value": 1.79987,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.98357,
+      "extracted_value": 1.98456,
+      "delta_pct": 0.05,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/27C",
+      "schematic_value": 1.80012,
+      "extracted_value": 1.80019,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79856,
+      "extracted_value": 1.79862,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 2.03186,
+      "extracted_value": 2.03279,
+      "delta_pct": 0.046,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79982,
+      "extracted_value": 1.7999,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.79984,
+      "extracted_value": 1.7999,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.96168,
+      "extracted_value": 1.9627,
+      "delta_pct": 0.052,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/-40C",
+      "schematic_value": 1.8001,
+      "extracted_value": 1.80015,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.7998,
+      "extracted_value": 1.79986,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.98827,
+      "extracted_value": 1.98921,
+      "delta_pct": 0.047,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/27C",
+      "schematic_value": 1.80012,
+      "extracted_value": 1.80017,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79853,
+      "extracted_value": 1.79858,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 2.03925,
+      "extracted_value": 2.04011,
+      "delta_pct": 0.042,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/125C",
+      "schematic_value": 1.79982,
+      "extracted_value": 1.79988,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.79984,
+      "extracted_value": 1.79988,
+      "delta_pct": 0.002,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.96632,
+      "extracted_value": 1.9673,
+      "delta_pct": 0.05,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/-40C",
+      "schematic_value": 1.80009,
+      "extracted_value": 1.80014,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.79979,
+      "extracted_value": 1.79984,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.99303,
+      "extracted_value": 1.99392,
+      "delta_pct": 0.045,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/27C",
+      "schematic_value": 1.80011,
+      "extracted_value": 1.80016,
+      "delta_pct": 0.003,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_at_dropout_limit_v",
+      "testbench": "request",
+      "measurement": "vout_at_dropout_limit_v",
       "corner_id": "mos_tt__res_wcs__cap_typ/novdd/125C",
-      "schematic_value": 1.8002,
-      "extracted_value": 1.80025,
+      "schematic_value": 1.79849,
+      "extracted_value": 1.79853,
+      "delta_pct": 0.002,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vin_1pct_loss_v",
+      "testbench": "request",
+      "measurement": "vin_1pct_loss_v",
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 2.04656,
+      "extracted_value": 2.04735,
+      "delta_pct": 0.039,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vout_nominal_v",
+      "testbench": "request",
+      "measurement": "vout_nominal_v",
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/125C",
+      "schematic_value": 1.79981,
+      "extracted_value": 1.79987,
       "delta_pct": 0.003,
       "status": "pass",
       "schematic_status": "pass",
@@ -3690,15 +4285,15 @@
       "reference": {
         "cap_cmomi": 1,
         "ldo_erramp_cmos5l": 1,
-        "rhigh": 3,
+        "rhigh": 4,
         "sg13_hv_nmos": 5,
-        "sg13_hv_pmos": 9
+        "sg13_hv_pmos": 12
       },
       "extracted": {
         "cap_cmomi": 1,
-        "rhigh": 3,
+        "rhigh": 4,
         "sg13_hv_nmos": 5,
-        "sg13_hv_pmos": 128
+        "sg13_hv_pmos": 134
       }
     },
     "detail": "the reference netlist is hierarchical (it instantiates at least one locally-defined `.subckt`), while `klt extract`'s curated engine writes a flat netlist (`--engine klayout-runset` may write a hierarchical one) -- see docs/cli/extract.md's \"Extraction is flat, not hierarchical\" note and issue #1085 (the same shape `klt lvs`'s `options.flatten_reference` exists for). This divergence may simply be a hierarchy-representation artifact -- a device nested inside a locally-defined `.subckt` is counted once per definition here, not once per physical instance -- rather than a genuine device-flavour mismatch; re-run with `klt pex --flatten-schematic` (issue #2889), which flattens the schematic DUT to PDK leaf devices before the schematic-side run, before treating this as evidence the two sides are unrelated. Only in the reference netlist: ldo_erramp_cmos5l. See docs/cli/pex.md's `model_mismatch` section"
@@ -3713,7 +4308,10 @@
     "pdk": {
       "name": "ihp-sg13cmos5l",
       "source": "PDK_ROOT environment variable",
-      "version": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14"
+      "version": "fetched:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+      "ambiguous_sources": [
+        "search root: ~/share/pdk"
+      ]
     },
     "deck": {
       "name": "sg13cmos5l",
@@ -3721,7 +4319,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:06d92e1aadb8b51614016f2f5d953c8bd0674380267f8ab90c2b0cca59576629",
+      "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
       "role": "layout"
     }
   }

@@ -1,0 +1,6 @@
+klt: batch job klt-sim-52781760a53eff6fdad47261069e submitting to s3://<bucket>/jobs/klt-sim-52781760a53eff6fdad47261069e
+klt sim: batch job klt-sim-52781760a53eff6fdad47261069e: submitted
+klt sim: batch job klt-sim-52781760a53eff6fdad47261069e launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-52781760a53eff6fdad47261069e`
+klt sim: batch job klt-sim-52781760a53eff6fdad47261069e: failed
+klt sim: batch job klt-sim-52781760a53eff6fdad47261069e returned 2 corners (mos_ss__res_typ__cap_typ/novdd/-40C, mos_ss__res_wcs__cap_typ/novdd/-40C) that ran and errored; a plain --resume reuses them as they are (--resume --retry-errored re-runs each unit at most once)
+klt sim: warning: batch job bound 27120s (options.timeout_s 600s x 45 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and units without completion records are reported batch_job_timeout. Set request.remote.hosts to at least 9 to run one job per shard of at most 5 units, each within the ceiling, or set request.batch.max_units_per_job (--max-units-per-job) to at most 5

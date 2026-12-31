@@ -1,0 +1,6 @@
+klt: batch job klt-sim-7acd0c0070d13388ad66e7649e3d submitting to s3://<bucket>/jobs/klt-sim-7acd0c0070d13388ad66e7649e3d
+klt sim: batch job klt-sim-7acd0c0070d13388ad66e7649e3d: submitted
+klt sim: batch job klt-sim-7acd0c0070d13388ad66e7649e3d launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-7acd0c0070d13388ad66e7649e3d`
+klt sim: batch job klt-sim-7acd0c0070d13388ad66e7649e3d state=no status.json yet elapsed=7s
+klt sim: batch job klt-sim-7acd0c0070d13388ad66e7649e3d: done
+klt: warning: a worker on this batch run read no init file from the request or its home directory. Declare the needed lines in options.ngspice_init to make the request self-contained.

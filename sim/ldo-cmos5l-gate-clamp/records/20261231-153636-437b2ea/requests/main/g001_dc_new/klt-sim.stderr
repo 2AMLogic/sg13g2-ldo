@@ -1,0 +1,8 @@
+klt: batch job klt-sim-a388dc73a1dc30c8cf480e0864ac submitting to s3://<bucket>/jobs/klt-sim-a388dc73a1dc30c8cf480e0864ac
+klt sim: batch job klt-sim-a388dc73a1dc30c8cf480e0864ac: submitted
+klt sim: waiting for capacity: job klt-sim-a388dc73a1dc30c8cf480e0864ac: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 336 vCPU already running + 704 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -16 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 369s of 600s capacity wait left
+klt sim: batch job klt-sim-a388dc73a1dc30c8cf480e0864ac launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-a388dc73a1dc30c8cf480e0864ac`
+klt sim: batch job klt-sim-a388dc73a1dc30c8cf480e0864ac: running
+klt sim: batch job klt-sim-a388dc73a1dc30c8cf480e0864ac state=running elapsed=2s
+klt sim: batch job klt-sim-a388dc73a1dc30c8cf480e0864ac: done
+klt sim: warning: batch job bound 81120s (options.timeout_s 600s x 135 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and units without completion records are reported batch_job_timeout. Set request.remote.hosts to at least 27 to run one job per shard of at most 5 units, each within the ceiling, or set request.batch.max_units_per_job (--max-units-per-job) to at most 5

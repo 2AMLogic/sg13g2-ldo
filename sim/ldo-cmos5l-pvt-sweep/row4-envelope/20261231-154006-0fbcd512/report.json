@@ -1,0 +1,3264 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/ldo-cmos5l-pvt-sweep/row4-envelope/20261231-154006-0fbcd512/tb.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 45,
+  "passed": 45,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 31,
+      "singular_matrix": 1
+    },
+    "by_severity": {
+      "info": 31,
+      "warning": 1
+    },
+    "corners_with_diagnostics": 31
+  },
+  "metrics": {
+    "sim__corner__count": 45,
+    "sim__corner__passed_count": 45,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+      "probe": "ok",
+      "reason": null,
+      "binary_kind": "binary",
+      "launcher_target": null,
+      "launcher_target_sha256": null
+    },
+    "ngspice_init": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null,
+      "observed": {
+        "source": "thread_pin",
+        "lines": [
+          "set num_threads=1"
+        ],
+        "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+      }
+    },
+    "models_lib": {
+      "path": "sim/ldo-cmos5l-pvt-sweep/row4-envelope/20261231-154006-0fbcd512/corners.lib",
+      "scope": "repo"
+    },
+    "model_library_closure": null,
+    "models_lib_sha256": "a74d6738c8ea6e3cc2c1bcc7e1a3f5d7e67eec64742336b99d69b1ee64bb5f00",
+    "models_lib_sha256_scope": "client",
+    "netlist_sha256": "0e3d95d123dd154f33250f168c478ef35972ce1a01525f2f269d2ddf54af207c",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/ldo-cmos5l-pvt-sweep/row4-envelope/20261231-154006-0fbcd512/tb.spice",
+        "scope": "repo",
+        "sha256": "0e3d95d123dd154f33250f168c478ef35972ce1a01525f2f269d2ddf54af207c"
+      },
+      {
+        "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
+        "scope": "repo",
+        "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "request_identity": "sha256:08262668fea9c7e39c86639245ecc88516d50c6c25545e0059674f5b5bcaac0a",
+    "netlist_identity": "sha256:a9c724b735e621cd93f96bcd8d2037d606d9ce60b57fa7fb9a8e128063084b51",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      },
+      {
+        "name": "cap_cmomi.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      },
+      {
+        "name": "cap_cmomf.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      }
+    ],
+    "staged_model_inputs": [
+      {
+        "name": "corners.lib",
+        "field": "models.lib",
+        "kind": "library",
+        "sha256": "209929a41cf1b12354c31134caf00ad7b82b4584a8dc50c91b8e2525e695aaa3",
+        "rewritten": true,
+        "source_sha256": "a74d6738c8ea6e3cc2c1bcc7e1a3f5d7e67eec64742336b99d69b1ee64bb5f00",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "psp103.osdi",
+        "field": "options.osdi_preload[0]",
+        "kind": "osdi",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "rewritten": false,
+        "source_sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "field": "options.osdi_preload[1]",
+        "kind": "osdi",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "rewritten": false,
+        "source_sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "mosvar.osdi",
+        "field": "options.osdi_preload[2]",
+        "kind": "osdi",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "rewritten": false,
+        "source_sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "field": "options.osdi_preload[3]",
+        "kind": "osdi",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "rewritten": false,
+        "source_sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "cap_cmomi.osdi",
+        "field": "options.osdi_preload[4]",
+        "kind": "osdi",
+        "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704",
+        "rewritten": false,
+        "source_sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704"
+      },
+      {
+        "name": "cap_cmomf.osdi",
+        "field": "options.osdi_preload[5]",
+        "kind": "osdi",
+        "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714",
+        "rewritten": false,
+        "source_sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714"
+      },
+      {
+        "name": "cornerMOShv.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+        "rewritten": true,
+        "source_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "cornerRES.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61",
+        "rewritten": true,
+        "source_sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "cornerCAP.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "f7e46eb43e0b9522dd4e76058cd16f1c9a839701786ea97d36ccadeb84bd67c3",
+        "rewritten": true,
+        "source_sha256": "6813c423f6669bf03f0e7fddda5f032ba6ec7e94b6ed1c4bf117311ed0cdb1d1",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_moshv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9",
+        "rewritten": true,
+        "source_sha256": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "rewritten": false,
+        "source_sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+      },
+      {
+        "name": "sg13g2_moshv_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "rewritten": false,
+        "source_sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e",
+        "rewritten": true,
+        "source_sha256": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "rewritten": false,
+        "source_sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+      },
+      {
+        "name": "sg13g2_moshv_stat.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "rewritten": false,
+        "source_sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "name": "resistors_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "rewritten": false,
+        "source_sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+      },
+      {
+        "name": "resistors_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "rewritten": false,
+        "source_sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+      },
+      {
+        "name": "resistors_stat.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "rewritten": false,
+        "source_sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+      },
+      {
+        "name": "cap_cmomi.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "ea8e1e2b2efcb072c0b516138f4ef1900691d217b7f1d8a7e810efe2de5d5e9a",
+        "rewritten": false,
+        "source_sha256": "ea8e1e2b2efcb072c0b516138f4ef1900691d217b7f1d8a7e810efe2de5d5e9a"
+      },
+      {
+        "name": "cap_cmomf.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "4704625f619ad55a0728ccd0b7c902155a974805833d1874901bd2262c642a5e",
+        "rewritten": false,
+        "source_sha256": "4704625f619ad55a0728ccd0b7c902155a974805833d1874901bd2262c642a5e"
+      },
+      {
+        "name": "sg13g2_moshv_parm.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "rewritten": false,
+        "source_sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ],
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598",
+      "capacity": "spot",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "c7i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 12,
+      "client_submitted_at": "2026-12-31T15:40:41.012621Z",
+      "client_launched_at": "2026-12-31T15:52:58.116327Z",
+      "client_status_terminal_at": "2026-12-31T15:53:02.204842Z",
+      "client_collected_at": "2026-12-31T15:53:07.113084Z",
+      "capacity_wait": {
+        "requested_s": 600.0,
+        "source": "flag",
+        "waited_s": 0.0,
+        "attempts": 0
+      },
+      "requested_max_workers": null,
+      "worker_max_workers": 8,
+      "runner_netlist_closure": [
+        {
+          "sha256": "d55fe60211117eb13d312c5893c196ecb78910e80383de2da1c82c737f435651"
+        },
+        {
+          "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3"
+        }
+      ],
+      "netlist_closure_verified_by": "worker",
+      "runner_klt_version": "0.10.9",
+      "client_klt_version": "0.10.18.dev19+gfea19da94d5e",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+          "binary_kind": "binary"
+        },
+        "pdk": {
+          "variant": null,
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "models_staged": true,
+          "stamp_scope": "image",
+          "install": null,
+          "store_layout": null
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "corners.lib",
+            "sha256": "209929a41cf1b12354c31134caf00ad7b82b4584a8dc50c91b8e2525e695aaa3"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "cap_cmomi.osdi",
+            "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704"
+          },
+          {
+            "name": "cap_cmomf.osdi",
+            "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714"
+          },
+          {
+            "name": "cornerMOShv.lib",
+            "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "f7e46eb43e0b9522dd4e76058cd16f1c9a839701786ea97d36ccadeb84bd67c3"
+          },
+          {
+            "name": "sg13g2_moshv_mod.lib",
+            "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod.lib",
+            "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+          },
+          {
+            "name": "sg13g2_moshv_mismatch.lib",
+            "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+          },
+          {
+            "name": "sg13g2_moshv_mod_mismatch.lib",
+            "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+            "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+          },
+          {
+            "name": "sg13g2_moshv_stat.lib",
+            "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+          },
+          {
+            "name": "cap_cmomi.lib",
+            "sha256": "ea8e1e2b2efcb072c0b516138f4ef1900691d217b7f1d8a7e810efe2de5d5e9a"
+          },
+          {
+            "name": "cap_cmomf.lib",
+            "sha256": "4704625f619ad55a0728ccd0b7c902155a974805833d1874901bd2262c642a5e"
+          },
+          {
+            "name": "sg13g2_moshv_parm.lib",
+            "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+          }
+        ],
+        "model_inputs_closure": {
+          "count": 22,
+          "sha256": "80a434995f1489205ebe14572eb455402f8fded383dc06e5f00246c01bd252c4"
+        },
+        "diagnostics": [],
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "thread_pin",
+          "lines": [
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+        },
+        "threads_per_worker": 1,
+        "engine_build_comparison": {
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+          "digest": "mismatch"
+        }
+      },
+      "runner_model_inputs": [
+        {
+          "name": "corners.lib",
+          "sha256": "209929a41cf1b12354c31134caf00ad7b82b4584a8dc50c91b8e2525e695aaa3"
+        },
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+        },
+        {
+          "name": "cap_cmomi.osdi",
+          "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704"
+        },
+        {
+          "name": "cap_cmomf.osdi",
+          "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714"
+        },
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        },
+        {
+          "name": "cornerRES.lib",
+          "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+        },
+        {
+          "name": "cornerCAP.lib",
+          "sha256": "f7e46eb43e0b9522dd4e76058cd16f1c9a839701786ea97d36ccadeb84bd67c3"
+        },
+        {
+          "name": "sg13g2_moshv_mod.lib",
+          "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod.lib",
+          "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+        },
+        {
+          "name": "sg13g2_moshv_mismatch.lib",
+          "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+        },
+        {
+          "name": "sg13g2_moshv_mod_mismatch.lib",
+          "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+          "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+        },
+        {
+          "name": "sg13g2_moshv_stat.lib",
+          "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+        },
+        {
+          "name": "resistors_mod.lib",
+          "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+        },
+        {
+          "name": "resistors_mod_mismatch.lib",
+          "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+        },
+        {
+          "name": "resistors_stat.lib",
+          "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+        },
+        {
+          "name": "cap_cmomi.lib",
+          "sha256": "ea8e1e2b2efcb072c0b516138f4ef1900691d217b7f1d8a7e810efe2de5d5e9a"
+        },
+        {
+          "name": "cap_cmomf.lib",
+          "sha256": "4704625f619ad55a0728ccd0b7c902155a974805833d1874901bd2262c642a5e"
+        },
+        {
+          "name": "sg13g2_moshv_parm.lib",
+          "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+        }
+      ],
+      "runner_model_library_closure": null,
+      "runner_model_library_closure_status": "unreported",
+      "runner_models_lib_sha256": "209929a41cf1b12354c31134caf00ad7b82b4584a8dc50c91b8e2525e695aaa3",
+      "runner_corner_section_libs": null,
+      "runner_osdi_preload": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        },
+        {
+          "name": "cap_cmomi.osdi",
+          "sha256": "61491e722c30425eb0e6ac0e79bc5ad28b5491ad516d5405a960c6412acac704",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        },
+        {
+          "name": "cap_cmomf.osdi",
+          "sha256": "52ce5c95055aeb8d7d3c72c7fba5b78093174a9d2d9142360ebb4d5ae0b8f714",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        }
+      ],
+      "corner_ids": [
+        "mos_ff__res_bcs__cap_typ/novdd/-40C",
+        "mos_ff__res_bcs__cap_typ/novdd/27C",
+        "mos_ff__res_bcs__cap_typ/novdd/125C",
+        "mos_ff__res_typ__cap_typ/novdd/-40C",
+        "mos_ff__res_typ__cap_typ/novdd/27C",
+        "mos_ff__res_typ__cap_typ/novdd/125C",
+        "mos_ff__res_wcs__cap_typ/novdd/-40C",
+        "mos_ff__res_wcs__cap_typ/novdd/27C",
+        "mos_ff__res_wcs__cap_typ/novdd/125C",
+        "mos_fs__res_bcs__cap_typ/novdd/-40C",
+        "mos_fs__res_bcs__cap_typ/novdd/27C",
+        "mos_fs__res_bcs__cap_typ/novdd/125C",
+        "mos_fs__res_typ__cap_typ/novdd/-40C",
+        "mos_fs__res_typ__cap_typ/novdd/27C",
+        "mos_fs__res_typ__cap_typ/novdd/125C",
+        "mos_fs__res_wcs__cap_typ/novdd/-40C",
+        "mos_fs__res_wcs__cap_typ/novdd/27C",
+        "mos_fs__res_wcs__cap_typ/novdd/125C",
+        "mos_sf__res_bcs__cap_typ/novdd/-40C",
+        "mos_sf__res_bcs__cap_typ/novdd/27C",
+        "mos_sf__res_bcs__cap_typ/novdd/125C",
+        "mos_sf__res_typ__cap_typ/novdd/-40C",
+        "mos_sf__res_typ__cap_typ/novdd/27C",
+        "mos_sf__res_typ__cap_typ/novdd/125C",
+        "mos_sf__res_wcs__cap_typ/novdd/-40C",
+        "mos_sf__res_wcs__cap_typ/novdd/27C",
+        "mos_sf__res_wcs__cap_typ/novdd/125C",
+        "mos_ss__res_bcs__cap_typ/novdd/-40C",
+        "mos_ss__res_bcs__cap_typ/novdd/27C",
+        "mos_ss__res_bcs__cap_typ/novdd/125C",
+        "mos_ss__res_typ__cap_typ/novdd/-40C",
+        "mos_ss__res_typ__cap_typ/novdd/27C",
+        "mos_ss__res_typ__cap_typ/novdd/125C",
+        "mos_ss__res_wcs__cap_typ/novdd/-40C",
+        "mos_ss__res_wcs__cap_typ/novdd/27C",
+        "mos_ss__res_wcs__cap_typ/novdd/125C",
+        "mos_tt__res_bcs__cap_typ/novdd/-40C",
+        "mos_tt__res_bcs__cap_typ/novdd/27C",
+        "mos_tt__res_bcs__cap_typ/novdd/125C",
+        "mos_tt__res_typ__cap_typ/novdd/-40C",
+        "mos_tt__res_typ__cap_typ/novdd/27C",
+        "mos_tt__res_typ__cap_typ/novdd/125C",
+        "mos_tt__res_wcs__cap_typ/novdd/-40C",
+        "mos_tt__res_wcs__cap_typ/novdd/27C",
+        "mos_tt__res_wcs__cap_typ/novdd/125C"
+      ],
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "unit_count": 45,
+        "job_unit_count": 45,
+        "per_unit_timeout_s": 1800,
+        "overhead_s": 120.0,
+        "job_bound_s": 81120.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "exceeds_ceiling": true,
+        "check": "warn",
+        "max_units_per_job": 1,
+        "recommended_hosts": 45,
+        "warning": "batch job bound 81120s (options.timeout_s 1800s x 45 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and units without completion records are reported batch_job_timeout. Set request.remote.hosts to at least 45 to run one job per shard of at most 1 units, each within the ceiling, or set request.batch.max_units_per_job (--max-units-per-job) to at most 1",
+        "image_profile": "sim"
+      },
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      }
+    },
+    "engine_host": "worker",
+    "client_engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null,
+      "binary_kind": "launcher",
+      "launcher_target": null,
+      "launcher_target_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+    },
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 45,
+    "measurements_declared": 3,
+    "measurements_with_limits": 2,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"mos_ff__res_bcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[0,\"mos_ff__res_bcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[1,\"mos_ff__res_bcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[1,\"mos_ff__res_bcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[10,\"mos_fs__res_bcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[10,\"mos_fs__res_bcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[11,\"mos_fs__res_bcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[11,\"mos_fs__res_bcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[12,\"mos_fs__res_typ__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[12,\"mos_fs__res_typ__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[13,\"mos_fs__res_typ__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[13,\"mos_fs__res_typ__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[14,\"mos_fs__res_typ__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[14,\"mos_fs__res_typ__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[15,\"mos_fs__res_wcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[15,\"mos_fs__res_wcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[16,\"mos_fs__res_wcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[16,\"mos_fs__res_wcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[17,\"mos_fs__res_wcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[17,\"mos_fs__res_wcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[18,\"mos_sf__res_bcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[18,\"mos_sf__res_bcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[19,\"mos_sf__res_bcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[19,\"mos_sf__res_bcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[2,\"mos_ff__res_bcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[2,\"mos_ff__res_bcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[20,\"mos_sf__res_bcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[20,\"mos_sf__res_bcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[21,\"mos_sf__res_typ__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[21,\"mos_sf__res_typ__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[22,\"mos_sf__res_typ__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[22,\"mos_sf__res_typ__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[23,\"mos_sf__res_typ__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[23,\"mos_sf__res_typ__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[24,\"mos_sf__res_wcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[24,\"mos_sf__res_wcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[25,\"mos_sf__res_wcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[25,\"mos_sf__res_wcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[26,\"mos_sf__res_wcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[26,\"mos_sf__res_wcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[27,\"mos_ss__res_bcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[27,\"mos_ss__res_bcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[28,\"mos_ss__res_bcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[28,\"mos_ss__res_bcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[29,\"mos_ss__res_bcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[29,\"mos_ss__res_bcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[3,\"mos_ff__res_typ__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[3,\"mos_ff__res_typ__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[30,\"mos_ss__res_typ__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[30,\"mos_ss__res_typ__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[31,\"mos_ss__res_typ__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[31,\"mos_ss__res_typ__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[32,\"mos_ss__res_typ__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[32,\"mos_ss__res_typ__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[33,\"mos_ss__res_wcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[33,\"mos_ss__res_wcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[34,\"mos_ss__res_wcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[34,\"mos_ss__res_wcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[35,\"mos_ss__res_wcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[35,\"mos_ss__res_wcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[36,\"mos_tt__res_bcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[36,\"mos_tt__res_bcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[37,\"mos_tt__res_bcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[37,\"mos_tt__res_bcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[38,\"mos_tt__res_bcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[38,\"mos_tt__res_bcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[39,\"mos_tt__res_typ__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[39,\"mos_tt__res_typ__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[4,\"mos_ff__res_typ__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[4,\"mos_ff__res_typ__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[40,\"mos_tt__res_typ__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[40,\"mos_tt__res_typ__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[41,\"mos_tt__res_typ__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[41,\"mos_tt__res_typ__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[42,\"mos_tt__res_wcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[42,\"mos_tt__res_wcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[43,\"mos_tt__res_wcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[43,\"mos_tt__res_wcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[44,\"mos_tt__res_wcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[44,\"mos_tt__res_wcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[5,\"mos_ff__res_typ__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[5,\"mos_ff__res_typ__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[6,\"mos_ff__res_wcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[6,\"mos_ff__res_wcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[7,\"mos_ff__res_wcs__cap_typ/novdd/27C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[7,\"mos_ff__res_wcs__cap_typ/novdd/27C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[8,\"mos_ff__res_wcs__cap_typ/novdd/125C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[8,\"mos_ff__res_wcs__cap_typ/novdd/125C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "limit:[9,\"mos_fs__res_bcs__cap_typ/novdd/-40C\",\"vin_1pct_loss_v\",\"max\"]",
+      "limit:[9,\"mos_fs__res_bcs__cap_typ/novdd/-40C\",\"vout_at_dropout_limit_v\",\"min\"]",
+      "measurement:[0,\"mos_ff__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[1,\"mos_ff__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[10,\"mos_fs__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[11,\"mos_fs__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[12,\"mos_fs__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[13,\"mos_fs__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[14,\"mos_fs__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[15,\"mos_fs__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[16,\"mos_fs__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[17,\"mos_fs__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[18,\"mos_sf__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[19,\"mos_sf__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[2,\"mos_ff__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[20,\"mos_sf__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[21,\"mos_sf__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[22,\"mos_sf__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[23,\"mos_sf__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[24,\"mos_sf__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[25,\"mos_sf__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[26,\"mos_sf__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[27,\"mos_ss__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[28,\"mos_ss__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[29,\"mos_ss__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[3,\"mos_ff__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[30,\"mos_ss__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[31,\"mos_ss__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[32,\"mos_ss__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[33,\"mos_ss__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[34,\"mos_ss__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[35,\"mos_ss__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[36,\"mos_tt__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[37,\"mos_tt__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[38,\"mos_tt__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[39,\"mos_tt__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[4,\"mos_ff__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[40,\"mos_tt__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[41,\"mos_tt__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[42,\"mos_tt__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[43,\"mos_tt__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[44,\"mos_tt__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[5,\"mos_ff__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[6,\"mos_ff__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation",
+      "measurement:[7,\"mos_ff__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/observation",
+      "measurement:[8,\"mos_ff__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/observation",
+      "measurement:[9,\"mos_fs__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"mos_ff__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_ff__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"mos_fs__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"mos_fs__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"mos_fs__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"mos_fs__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"mos_fs__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[15,\"mos_fs__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[16,\"mos_fs__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[17,\"mos_fs__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[18,\"mos_sf__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[19,\"mos_sf__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_ff__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[20,\"mos_sf__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[21,\"mos_sf__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[22,\"mos_sf__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[23,\"mos_sf__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[24,\"mos_sf__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[25,\"mos_sf__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[26,\"mos_sf__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[27,\"mos_ss__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[28,\"mos_ss__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[29,\"mos_ss__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ff__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[30,\"mos_ss__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[31,\"mos_ss__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[32,\"mos_ss__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[33,\"mos_ss__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[34,\"mos_ss__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[35,\"mos_ss__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[36,\"mos_tt__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[37,\"mos_tt__res_bcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[38,\"mos_tt__res_bcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[39,\"mos_tt__res_typ__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"mos_ff__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[40,\"mos_tt__res_typ__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[41,\"mos_tt__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[42,\"mos_tt__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[43,\"mos_tt__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[44,\"mos_tt__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"mos_ff__res_typ__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"mos_ff__res_wcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"mos_ff__res_wcs__cap_typ/novdd/27C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"mos_ff__res_wcs__cap_typ/novdd/125C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"mos_fs__res_bcs__cap_typ/novdd/-40C\",\"vout_nominal_v\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.18.dev19+gfea19da94d5e",
+    "klt_git_commit": "fea19da94d5e44ccfb66ac1d24d60f9f9860fa92",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@fea19da94d5e44ccfb66ac1d24d60f9f9860fa92",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "corners.lib",
+      "content_hash": "sha256:a74d6738c8ea6e3cc2c1bcc7e1a3f5d7e67eec64742336b99d69b1ee64bb5f00",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:0e3d95d123dd154f33250f168c478ef35972ce1a01525f2f269d2ddf54af207c",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "vout_at_dropout_limit_v",
+      "unit": "V",
+      "limits": {
+        "min": 1.782
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
+        "value": 1.79773,
+        "margin": 0.015730000000000022
+      },
+      "min": {
+        "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
+        "value": 1.79773
+      },
+      "max": {
+        "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
+        "value": 1.79988
+      },
+      "spec_row": "dr0007-row4-dropout"
+    },
+    {
+      "name": "vin_1pct_loss_v",
+      "unit": "V",
+      "limits": {
+        "max": 2.1
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
+        "value": 2.07344,
+        "margin": 0.026559999999999917
+      },
+      "min": {
+        "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
+        "value": 1.93635
+      },
+      "max": {
+        "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
+        "value": 2.07344
+      },
+      "spec_row": "dr0007-row4-dropout"
+    },
+    {
+      "name": "vout_nominal_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
+        "value": 1.80013,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ff__res_wcs__cap_typ/novdd/125C",
+        "value": 1.79963
+      },
+      "max": {
+        "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
+        "value": 1.80013
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/-40C",
+      "process": "mos_ff__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.275,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79988,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017879999999999896
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.93635,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.16365000000000007
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80013,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_bcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_bcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/27C",
+      "process": "mos_ff__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.269,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.7998,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017800000000000038
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.96276,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.13724000000000003
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80013,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_bcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_bcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ff__res_bcs__cap_typ/novdd/125C",
+      "process": "mos_ff__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.217,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79837,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016369999999999996
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.01027,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.08973000000000031
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79964,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_bcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_bcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/-40C",
+      "process": "mos_ff__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.268,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79988,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017879999999999896
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.94032,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.15968000000000004
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80012,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_typ__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_typ__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/27C",
+      "process": "mos_ff__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.274,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79979,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017789999999999973
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.96769,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.13231000000000015
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80013,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_typ__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_typ__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ff__res_typ__cap_typ/novdd/125C",
+      "process": "mos_ff__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.218,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79835,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016349999999999865
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.01857,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.08143000000000011
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79964,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_typ__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_typ__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/-40C",
+      "process": "mos_ff__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.266,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79987,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017870000000000053
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.94441,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.15559000000000012
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80012,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "singular_matrix",
+          "message": "Warning: singular matrix:  check node n.xtop.xamp.xminp.nsg13_hv_pmos#GP"
+        },
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_wcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_wcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/27C",
+      "process": "mos_ff__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.269,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79979,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017789999999999973
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.97255,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.12745000000000006
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80012,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_wcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_wcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ff__res_wcs__cap_typ/novdd/125C",
+      "process": "mos_ff__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79833,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016329999999999956
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.02666,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.07333999999999996
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79963,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_wcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ff__res_wcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/-40C",
+      "process": "mos_fs__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79984,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017840000000000078
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.96971,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.13029000000000002
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.8001,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_bcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_bcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/27C",
+      "process": "mos_fs__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79981,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.01780999999999988
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.99609,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.10391000000000017
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80013,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_bcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_bcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_fs__res_bcs__cap_typ/novdd/125C",
+      "process": "mos_fs__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.117,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79856,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016559999999999908
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.04453,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.05547000000000013
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79989,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_bcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_bcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/-40C",
+      "process": "mos_fs__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79983,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017830000000000013
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.97436,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.1256400000000002
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.8001,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_typ__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_typ__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/27C",
+      "process": "mos_fs__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.7998,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017800000000000038
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.00078,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.09922000000000031
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80012,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_typ__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_typ__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_fs__res_typ__cap_typ/novdd/125C",
+      "process": "mos_fs__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79851,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016510000000000025
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.05161,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.04838999999999993
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79989,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_typ__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_typ__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/-40C",
+      "process": "mos_fs__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.117,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79982,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017819999999999947
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.97935,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.12065000000000015
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80009,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_wcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_wcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/27C",
+      "process": "mos_fs__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79979,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017789999999999973
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.00559,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.09440999999999988
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80012,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_wcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_wcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_fs__res_wcs__cap_typ/novdd/125C",
+      "process": "mos_fs__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79841,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016410000000000036
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.05854,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.041460000000000274
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79989,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_wcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_fs__res_wcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/-40C",
+      "process": "mos_sf__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.166,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79986,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017859999999999987
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.94596,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.15404000000000018
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.8001,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_bcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_bcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/27C",
+      "process": "mos_sf__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.166,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.7998,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017800000000000038
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.9723,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.12770000000000015
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80011,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_bcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_bcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_sf__res_bcs__cap_typ/novdd/125C",
+      "process": "mos_sf__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.7985,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.01649999999999996
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.02039,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.07961000000000018
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79974,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_bcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_bcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/-40C",
+      "process": "mos_sf__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79986,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017859999999999987
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.9501,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.14990000000000014
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.8001,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_typ__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_typ__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/27C",
+      "process": "mos_sf__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.7998,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017800000000000038
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.97708,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.12292000000000014
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80011,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_typ__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_typ__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_sf__res_typ__cap_typ/novdd/125C",
+      "process": "mos_sf__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79848,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.01648000000000005
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.02824,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.07176000000000027
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79973,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_typ__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_typ__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/-40C",
+      "process": "mos_sf__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79985,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.01784999999999992
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.95444,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.14556000000000013
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80009,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_wcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_wcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/27C",
+      "process": "mos_sf__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79979,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017789999999999973
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.98186,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.11814000000000013
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80011,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_wcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_wcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_sf__res_wcs__cap_typ/novdd/125C",
+      "process": "mos_sf__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.117,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79845,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016450000000000076
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.03589,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.06410999999999989
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79973,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_wcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_sf__res_wcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/-40C",
+      "process": "mos_ss__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79982,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017819999999999947
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.98406,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.11594000000000015
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80008,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_bcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_bcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/27C",
+      "process": "mos_ss__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.166,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79979,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017789999999999973
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.01096,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.08904000000000023
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.8001,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_bcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_bcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ss__res_bcs__cap_typ/novdd/125C",
+      "process": "mos_ss__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79845,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016450000000000076
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.06015,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.03984999999999994
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79993,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_bcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_bcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/-40C",
+      "process": "mos_ss__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79981,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.01780999999999988
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.989,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.11099999999999999
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80007,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_typ__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_typ__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/27C",
+      "process": "mos_ss__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79978,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017779999999999907
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.0157,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.08430000000000026
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.8001,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_typ__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_typ__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
+      "process": "mos_ss__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79823,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016229999999999967
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.06683,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.033170000000000144
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79993,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_typ__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_typ__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/-40C",
+      "process": "mos_ss__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.7998,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017800000000000038
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.99433,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.10567000000000015
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80007,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_wcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_wcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/27C",
+      "process": "mos_ss__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79977,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017770000000000064
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.02064,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.07935999999999988
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.8001,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_wcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_wcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_ss__res_wcs__cap_typ/novdd/125C",
+      "process": "mos_ss__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79773,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.015730000000000022
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.07344,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.026559999999999917
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79993,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_wcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_ss__res_wcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/-40C",
+      "process": "mos_tt__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.166,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79985,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.01784999999999992
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.9573,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.14270000000000005
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.8001,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_bcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_bcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/27C",
+      "process": "mos_tt__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79981,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.01780999999999988
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.98357,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.11643000000000003
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80012,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_bcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_bcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_tt__res_bcs__cap_typ/novdd/125C",
+      "process": "mos_tt__res_bcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79856,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016559999999999908
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.03186,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.06814000000000009
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79982,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_bcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_bcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/-40C",
+      "process": "mos_tt__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.116,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79984,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017840000000000078
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.96168,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.13832
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.8001,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_typ__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_typ__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/27C",
+      "process": "mos_tt__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.7998,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017800000000000038
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.98827,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.11173000000000011
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80012,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_typ__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_typ__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_tt__res_typ__cap_typ/novdd/125C",
+      "process": "mos_tt__res_typ__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79853,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016529999999999934
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.03925,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.06075000000000008
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79982,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_typ__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_typ__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/-40C",
+      "process": "mos_tt__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79984,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017840000000000078
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.96632,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.13368000000000002
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80009,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_wcs__cap_typ_novdd_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_wcs__cap_typ_novdd_n40C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/27C",
+      "process": "mos_tt__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.115,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79979,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.017789999999999973
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 1.99303,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.10697000000000001
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.80011,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_wcs__cap_typ_novdd_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_wcs__cap_typ_novdd_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    },
+    {
+      "corner_id": "mos_tt__res_wcs__cap_typ/novdd/125C",
+      "process": "mos_tt__res_wcs__cap_typ",
+      "supply_v": {},
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.119,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vout_at_dropout_limit_v",
+          "value": 1.79849,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.016489999999999894
+        },
+        {
+          "name": "vin_1pct_loss_v",
+          "value": 2.04656,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.053440000000000154
+        },
+        {
+          "name": "vout_nominal_v",
+          "value": 1.79981,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_wcs__cap_typ_novdd_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/7248fe33feafec72/row4-envelope-artifacts.bmpwm3t3/mos_tt__res_wcs__cap_typ_novdd_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-998734b2ffc194e641ca4f320598"
+    }
+  ]
+}

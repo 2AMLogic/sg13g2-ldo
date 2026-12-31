@@ -48,6 +48,11 @@
 * provenance.input.content_hash reproduces on any checkout.)
 
 .options tnom=27
+* Solver effort only (issue #529): the pass-gate clamp's diode string adds
+* two near-zero-current nodes, and at cold / no load the default 100 DC
+* iterations are not enough (record 20261231-154006-0fbcd512 errored there).
+* itl1 changes no device, bias, tolerance or graded limit.
+.options itl1=1000
 
 .include "@@DESIGN_NETLIST@@"
 
