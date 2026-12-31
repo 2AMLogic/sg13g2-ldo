@@ -53,6 +53,11 @@ each clamp device for every case.
 
 ## Not covered
 
+The switched short at the worst extension point (4.7 uF) has a fleet record
+for the repaired core at a 1 us maximum step only (2.4672 V, record
+`20261231-195116-a0842a9`). Its unmodified-control and 250 ns cases are
+`missing` there (`batch_no_capacity`).
+
 `XMn3`'s drain and the enable devices keep their earlier stress posture
 (DR-0008 addendum). Row 8 (current limit, short survival) and row 9 (startup)
 keep their own evidence requirements; #190 remains the limiter integration.

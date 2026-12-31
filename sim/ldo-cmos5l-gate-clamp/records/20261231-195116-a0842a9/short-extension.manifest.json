@@ -1,0 +1,74 @@
+{
+ "rid": "20261231-195116-a0842a9",
+ "set": "short-extension",
+ "requested": 3,
+ "limit_v": 3.3,
+ "git_sha": "a0842a931905de925a991be36fcc1dddfc38d91b",
+ "pdk_pinned_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+ "source_sha256": {
+  "sim/ldo-cmos5l-gate-clamp/clamp_campaign.py": "1e0b95956d961b28fc33972e1f203e51ae6e64bb019f2fe64189f740d8f87e46",
+  "sim/ldo-cmos5l-gate-clamp/control_core_8a515b27.spice": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+  "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3"
+ },
+ "collector_sha256": "1e0b95956d961b28fc33972e1f203e51ae6e64bb019f2fe64189f740d8f87e46",
+ "jobs": [
+  {
+   "group": "g002_short_new",
+   "job_id": "klt-sim-99065952fbfa76dc7cf24767e369",
+   "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+   "runner_klt_version": "0.10.9",
+   "ngspice_version": "47",
+   "models_lib_sha256": "eb2c64cf90f34eab154b9eccbdbde7f66da7439f596b6b9ee0e8326e96bca509"
+  }
+ ],
+ "errors": [
+  "g000_short_control: Expecting value: line 1 column 1 (char 0)",
+  "g001_short_new: Expecting value: line 1 column 1 (char 0)"
+ ],
+ "summary": {
+  "control/short/top/mpass": {
+   "rows": 1,
+   "pass": 0,
+   "fail": 0,
+   "missing": 1,
+   "peak_v": 0.0,
+   "case": ""
+  },
+  "new/short/top/mpass": {
+   "rows": 2,
+   "pass": 1,
+   "fail": 0,
+   "missing": 1,
+   "peak_v": 2.467222994514907,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t1000ns",
+   "peak_t_s": "0.001067794700109704"
+  },
+  "new/short/top/mc1": {
+   "rows": 2,
+   "pass": 1,
+   "fail": 0,
+   "missing": 1,
+   "peak_v": 0.8224076648383587,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t1000ns",
+   "peak_t_s": "0.001067794700109704"
+  },
+  "new/short/top/mc2": {
+   "rows": 2,
+   "pass": 1,
+   "fail": 0,
+   "missing": 1,
+   "peak_v": 0.8224076648382812,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t1000ns",
+   "peak_t_s": "0.001067794700109704"
+  },
+  "new/short/top/mc3": {
+   "rows": 2,
+   "pass": 1,
+   "fail": 0,
+   "missing": 1,
+   "peak_v": 0.822407664838267,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t1000ns",
+   "peak_t_s": "0.001067794700109704"
+  }
+ }
+}

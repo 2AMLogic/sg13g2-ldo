@@ -1,0 +1,13 @@
+klt: batch job klt-sim-c2cb5742c0305e35971744379e34 submitting to s3://<bucket>/jobs/klt-sim-c2cb5742c0305e35971744379e34
+klt sim: batch job klt-sim-c2cb5742c0305e35971744379e34: submitted
+klt sim: batch job klt-sim-c2cb5742c0305e35971744379e34 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-c2cb5742c0305e35971744379e34`
+klt sim: batch job klt-sim-c2cb5742c0305e35971744379e34 state=no status.json yet elapsed=1s
+klt sim: client terminated by SIGTERM while waiting on job klt-sim-c2cb5742c0305e35971744379e34 (region us-east-1); the remote job is left running; klt sim --cancel withdraws it
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: client terminated by SIGTERM while waiting on job klt-sim-c2cb5742c0305e35971744379e34 (region us-east-1); the remote job is left running; klt sim --cancel withdraws it",
+    "code": "batch_client_interrupted"
+  }
+}

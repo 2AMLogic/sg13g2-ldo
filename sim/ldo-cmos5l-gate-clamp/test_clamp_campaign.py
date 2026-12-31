@@ -42,7 +42,7 @@ class Verdict(unittest.TestCase):
             self.assertEqual((c["kind"], c["load_ohm"], c["cout_nf"], c["esr_mohm"]),
                              ("short", 36, 4700, 0))
 
-    def test_committed_records_cover_exactly_what_the_planner_plans(self):
+    def test_committed_records_list_exactly_what_the_planner_plans(self):
         for name, planned in (("main", cc.main_cases()),
                               ("short-extension", cc.short_extension_cases())):
             found = sorted(Path(cc.HERE, "records").glob(f"*/{name}.csv"))

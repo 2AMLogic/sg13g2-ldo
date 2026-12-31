@@ -47,6 +47,14 @@ With the maximum timestep divided by 4 the binding peaks are 2.9486 V
 (startup, 250 ns), 2.4612 V (residual, 25 ns) and 2.4670 V (short, 250 ns):
 the verdict holds.
 
+**4.7 uF switched short (incomplete).** Record
+[`records/20261231-195116-a0842a9/`](records/20261231-195116-a0842a9/), pinned PDK: the repaired core at a 1 us
+maximum step peaks at 2.4672 V (application 2.1550, hold 2.4672, release
+2.4670), pass. The unmodified-control job and the 250 ns job did not launch
+(fleet `batch_no_capacity`); they are `missing` in that record and remain
+unmeasured by the fleet. The table and timestep check above cover 1 uF only
+for the switched short.
+
 ## Regulation
 
 On the DC grid `VOUT` is 1.8002 to 1.8007 V at no load and 1.7996 to 1.8002 V
