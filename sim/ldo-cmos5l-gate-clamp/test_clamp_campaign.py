@@ -4,6 +4,7 @@ import csv
 import gzip
 import io
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -64,6 +65,10 @@ class CommittedEvidence(unittest.TestCase):
     """Every recorded value re-derives from committed bytes (no rawfiles)."""
     rid = "20261231-153636-437b2ea"
 
+    def test_unknown_record_is_an_error(self):
+        with self.assertRaisesRegex(cc.Error, "record not found"):
+            cc.cmd_check(SimpleNamespace(rid="nonexistent-judge-531"))
+
     def test_every_committed_csv_and_manifest_re_derives(self):
         sets = list(cc.record_sets())
         collected = list(Path(cc.HERE, "records").glob("*/*.csv"))
@@ -111,6 +116,23 @@ class CommittedEvidence(unittest.TestCase):
                 cc.check_set(str(rec), "main")
 
 
+class Planning(unittest.TestCase):
+    def test_short_extension_pins_each_generated_model_wrapper(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = {f"{name}.osdi": "0" * 64 for name in cc.bb.OSDI_ORDER}
+            with mock.patch.object(cc, "HERE", tmp), mock.patch.dict(os.environ, PDK_ROOT=tmp), \
+                    mock.patch.object(cc, "verify_pdk_pin", return_value="test-pdk"), \
+                    mock.patch.object(cc.sc, "staged_osdi", return_value=staged), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                cc.cmd_plan(SimpleNamespace(rid="test", set="short-extension"))
+            requests = Path(tmp, "records/test/requests/short-extension")
+            plan = json.loads((requests / "plan.json").read_text())
+            self.assertEqual(len(plan["groups"]), 3)
+            for group in plan["groups"]:
+                wrapper = requests / group["group"] / "corners.lib"
+                self.assertEqual(group["models_lib_sha256"], cc.sha256_file(wrapper))
+
+
 class ArtifactPaths(unittest.TestCase):
     def test_portable_and_absolute_rawfile_paths_both_resolve(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -147,13 +169,14 @@ class Collector(unittest.TestCase):
         self.gd = self.rec / "requests/main" / self.group
         self.gd.mkdir(parents=True)
         self.args = SimpleNamespace(rid=self.rid, set="main", concurrency=1)
-        for filename in ("tb.spice", "request.json", "osdi-inventory.json"):
+        for filename in ("tb.spice", "corners.lib", "request.json", "osdi-inventory.json"):
             shutil.copyfile(self.request / filename, self.gd / filename)
         shutil.copyfile(self.record / cc.sc.PREAMBLE_NAME, self.rec / cc.sc.PREAMBLE_NAME)
         manifest = json.loads((self.record / "main.manifest.json").read_text())
         plan = {k: manifest[k] for k in ("rid", "set", "source_sha256", "git_sha", "pdk_pinned_commit")}
         plan.update(requested=1, groups=[{"group": self.group, "cases": [self.case],
-                                         "tb_sha256": cc.sha256_file(self.gd / "tb.spice")}],
+                                         "tb_sha256": cc.sha256_file(self.gd / "tb.spice"),
+                                         "models_lib_sha256": cc.sha256_file(self.gd / "corners.lib")}],
                     preamble_sha256=cc.sha256_file(self.rec / cc.sc.PREAMBLE_NAME))
         (self.gd.parent / "plan.json").write_text(json.dumps(plan))
         self.report = json.loads((self.request / "report.json").read_text())
@@ -165,6 +188,7 @@ class Collector(unittest.TestCase):
         target = Path(cc.NETLISTS["new"]).relative_to(cc.REPO)
         self.design = root / target
         self.design.parent.mkdir(parents=True)
+        self.planned_design = Path(cc.NETLISTS["new"])
         shutil.copyfile(cc.NETLISTS["control"], self.design)
         patch = mock.patch.multiple(cc, REPO=str(root), HERE=str(root / self.bench),
                                     NETLISTS={"new": str(self.design)})
@@ -207,6 +231,53 @@ class Collector(unittest.TestCase):
             with self.assertRaisesRegex(cc.Error, "changed after planning"):
                 cc.cmd_submit(self.args)
             call.assert_not_called()
+
+    def test_relabelled_model_section_stops_before_dispatch(self):
+        shutil.copyfile(self.planned_design, self.design)
+        wrapper = self.gd / "corners.lib"
+        wrapper.write_text(wrapper.read_text().replace('" mos_ff', '" mos_tt'))
+        with mock.patch.object(cc.subprocess, "call") as dispatch:
+            with self.assertRaisesRegex(cc.Error, "corners.lib changed after planning"):
+                cc.cmd_submit(self.args)
+            dispatch.assert_not_called()
+
+    def test_report_with_relabelled_model_section_is_missing(self):
+        wrapper = self.gd / "corners.lib"
+        wrapper.write_text(wrapper.read_text().replace('" mos_ff', '" mos_tt'))
+        self.report["environment"]["models_lib_sha256"] = cc.sha256_file(wrapper)
+        self.assert_missing("submitted corners.lib digest differs")
+
+    def test_collected_rawfile_replay_is_read_only_and_detects_drift(self):
+        # Encode the saved trace as an ASCII transient rawfile so both the
+        # collector and the replayer read and hash exactly the same bytes.
+        with self.raw.open("w") as f:
+            f.write(f"Flags: real\nNo. Variables: {len(self.data)}\n")
+            f.write(f"No. Points: {len(self.data['time'])}\nVariables:\n")
+            for i, name in enumerate(self.data):
+                f.write(f"{i} {name} {'time' if name == 'time' else 'voltage'}\n")
+            f.write("Values:\n")
+            for i, values in enumerate(zip(*self.data.values())):
+                print(i, *values, file=f)
+        (self.gd / "report.json").write_text(json.dumps(self.report))
+        self.args.raw_dir = self.raw.parent
+        path = Path(cc.reduced_path(self.rec, "main"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cc.cmd_collect(self.args), 0)
+            original = path.read_bytes()
+            self.assertEqual(cc.cmd_reduce(self.args), 0)
+            self.assertEqual(path.read_bytes(), original)
+
+            # An extra endpoint leaves the CSV and summary intact. Comparing
+            # the actual samples must still catch it and preserve the evidence.
+            reduced = json.loads(gzip.decompress(original))
+            samples = reduced[self.case["id"]]["samples"]
+            samples.append(samples[-1])
+            changed = gzip.compress(json.dumps(reduced).encode())
+            path.write_bytes(changed)
+            cc.check_set(self.rec, "main")
+            with self.assertRaisesRegex(cc.Error, "samples differ from the rawfile"):
+                cc.cmd_reduce(self.args)
+            self.assertEqual(path.read_bytes(), changed)
 
     def test_report_error_even_with_usable_raw(self):
         self.report["error"] = {"message": "job failed"}

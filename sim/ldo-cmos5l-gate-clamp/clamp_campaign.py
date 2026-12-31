@@ -303,7 +303,9 @@ def cmd_plan(a):
             json.dump(req, f, indent=1)
             f.write("\n")
         sc.write_osdi_inventory(gd, rp, staged)
-        index.append({"group": gname, "cases": g, "tb_sha256": sha256_file(os.path.join(gd, "tb.spice"))})
+        index.append({"group": gname, "cases": g,
+                      "tb_sha256": sha256_file(os.path.join(gd, "tb.spice")),
+                      "models_lib_sha256": sha256_file(os.path.join(gd, "corners.lib"))})
     with open(os.path.join(sd, "plan.json"), "w") as f:
         json.dump({"rid": a.rid, "set": a.set, "requested": len(cases), "groups": index,
                    "git_sha": subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"], text=True).strip(),
@@ -326,7 +328,15 @@ def cmd_submit(a):
         raise Error("plan has no design identity; plan a fresh record")
     for g in plan["groups"]:
         gd = os.path.join(sd, g["group"])
-        for path, expected in planned_closure(plan, g, gd).items():
+        _, problems = sc.expected_osdi(gd, g["group"])
+        if problems:
+            raise Error("; ".join(problems))
+        expected_files = planned_closure(plan, g, gd)
+        wrapper = os.path.relpath(os.path.join(gd, "corners.lib"), REPO)
+        expected_files[wrapper] = g.get("models_lib_sha256")
+        for path, expected in expected_files.items():
+            if not expected:
+                raise Error(f"plan lacks a digest for {path}; plan a fresh record")
             if sha256_file(os.path.join(REPO, path)) != expected:
                 raise Error(f"{path} changed after planning; plan a fresh record")
 
@@ -470,6 +480,10 @@ def read_group(plan, group, gd):
     if problems:
         raise Error("; ".join(problems))
     env = report.get("environment") or {}
+    if not group.get("models_lib_sha256"):
+        raise Error("plan lacks a corners.lib digest; plan a fresh record")
+    if env.get("models_lib_sha256") != group["models_lib_sha256"]:
+        raise Error("submitted corners.lib digest differs from the plan")
     check_netlist_closure(planned_closure(plan, group, gd), env)
     remote = env["remote"]
     if remote.get("state") != "done" or str(remote.get("exit_code")) != "0":
@@ -678,11 +692,19 @@ def planned_cases(rec, name):
         return [c for g in json.load(f)["groups"] for c in g["cases"]]
 
 
-def check_set(rec, name):
-    """Re-derive <name>.csv and the manifest summary from committed bytes."""
+def read_reduced(rec, name):
     try:
         with gzip.open(reduced_path(rec, name), "rb") as f:
-            reduced = json.loads(f.read())
+            return json.load(f)
+    except (OSError, EOFError, ValueError) as exc:
+        raise Error(f"{rec} {name}: cannot read reduced samples: {exc}") from exc
+
+
+def check_set(rec, name, reduced=None):
+    """Re-derive the CSV and manifest summary from committed or freshly reduced samples."""
+    try:
+        if reduced is None:
+            reduced = read_reduced(rec, name)
         cases = planned_cases(rec, name)
         if set(reduced) != {c["id"] for c in cases}:
             raise Error("reduced cases differ from the plan")
@@ -699,7 +721,7 @@ def check_set(rec, name):
         if keys not in (KEYS, KEYS[:-3]):
             raise Error("unexpected CSV header")
         if committed != render_csv(rows, keys).encode():
-                raise Error("CSV does not re-derive from the reduced samples")
+            raise Error("CSV does not re-derive from the reduced samples")
         with open(os.path.join(rec, f"{name}.manifest.json")) as f:
             if json.load(f)["summary"] != summarize(rows):
                 raise Error("manifest summary does not re-derive")
@@ -712,9 +734,11 @@ def check_set(rec, name):
 
 def record_sets(rid=None):
     root = os.path.join(HERE, "records")
-    for r in [rid] if rid else sorted(os.listdir(root)):
+    for r in [rid] if rid is not None else sorted(os.listdir(root)):
         rec = os.path.join(root, r)
         if not os.path.isdir(rec):
+            if rid is not None:
+                raise Error(f"record not found: {rid}")
             continue  # store_evidence summaries (<rid>.md)
         names = [n for n in ("main", "tight", "short-extension")
                  if os.path.exists(os.path.join(rec, f"{n}.csv"))]
@@ -732,8 +756,7 @@ def cmd_check(a):
 
 
 def cmd_reduce(a):
-    """Write a collected set's reduced samples from its full rawfiles, each
-    identified by the sha256 the CSV already records."""
+    """Verify a reduction against full rawfiles, or backfill an absent reduction."""
     if not a.rid or not a.raw_dir:
         raise Error("reduce needs --rid and --raw-dir")
     rec = os.path.join(HERE, "records", a.rid)
@@ -756,8 +779,12 @@ def cmd_reduce(a):
         names, data, complex_values, _ = bb.read_raw(raws[r["raw_sha256"]])
         check_waveform(c, names, data, complex_values)
         reduced[c["id"]] = reduce_case(c, data, "", r["raw_sha256"])
-    write_reduced(rec, a.set, reduced)
-    check_set(rec, a.set)
+    check_set(rec, a.set, reduced)
+    if os.path.exists(reduced_path(rec, a.set)):
+        if reduced != read_reduced(rec, a.set):
+            raise Error(f"{a.rid} {a.set}: committed samples differ from the rawfile reduction")
+    else:
+        write_reduced(rec, a.set, reduced)
     print(f"{a.rid} {a.set}: {len(reduced)} cases reduced and re-derived")
     return 0
 
@@ -777,4 +804,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Error as exc:
+        sys.exit(str(exc))

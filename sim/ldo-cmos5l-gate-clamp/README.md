@@ -79,9 +79,11 @@ python3 clamp_campaign.py check            # every record; or --rid <rid>
 CI runs the same check through `test_clamp_campaign.py`. It shows that the
 recorded values follow from the committed samples. It cannot show that an
 omitted sample is no larger: that needs the full rawfiles (sha256 per case in
-the CSV), which `collect` graded and which `reduce --rid <rid> --set <set>
---raw-dir <dir>` reduces again. They are too large to commit (about 460 MB);
-the record's `<rid>.md` beside its directory lists where they are stored.
+the CSV), which `collect` graded. With the full rawfiles available, run
+`reduce --rid <rid> --set <set> --raw-dir <dir>` to compare a fresh
+reduction with the published samples, CSV and manifest summary. A difference
+returns a nonzero exit and preserves the published files. The rawfiles total
+about 460 MB. Each record's `<rid>.md` beside its directory lists the stored files.
 
 The `report.json` files of the two records above quote absolute paths of the
 submitting worktree. They are kept as collected; later submissions use
@@ -107,9 +109,13 @@ at 250 ns. The short-case CSV gives the unrounded peak for each device
 during application (1–1.0001 ms), hold (1.0001–11 ms), and release through
 recovery (11–16 ms). The overall peak includes pre-fault regulation.
 
-Planning records the input digests. Submission checks the deck and its
-includes, and collection compares the report's submitted paths and digests
-with the plan and the worker's measured include digests. Collection requires
+Planning pins the deck, its includes and each group's `corners.lib`, which
+maps process labels to model sections. Submission checks these files and
+the request before dispatch. Collection checks the reported
+`models_lib_sha256` against the plan and verifies the deck and its includes
+against the reported closure and the worker's measured include digests.
+Existing records can still be checked and replayed. Submitting or collecting
+a new run requires a plan with the wrapper digest. Collection requires
 a successful job and corner, finite probe values, time coverage at the
 requested maximum step and samples at both ends and inside each stimulus
 edge. Exit 1 indicates incomplete evidence. Exit 3 indicates a measured
