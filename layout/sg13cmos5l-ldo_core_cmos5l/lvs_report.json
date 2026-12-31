@@ -63,8 +63,8 @@
     {
       "class": "rhigh",
       "device_kind": "resistor",
-      "layout_devices": 3,
-      "reference_devices": 3,
+      "layout_devices": 4,
+      "reference_devices": 4,
       "compared": [
         "R"
       ],
@@ -96,14 +96,14 @@
   "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 13,
-      "reference": 13,
-      "matched": 13
+      "layout": 16,
+      "reference": 16,
+      "matched": 16
     },
     "devices": {
-      "layout": 18,
-      "reference": 18,
-      "matched": 18
+      "layout": 22,
+      "reference": 22,
+      "matched": 22
     },
     "pins": {
       "layout": 6,
@@ -122,8 +122,8 @@
     "engine": "klayout",
     "engine_version": "0.30.12",
     "netgen_binary": null,
-    "layout_sha256": "03e88f9d7801813527c7b4494f8406b2ef8e808a5b1bfbbffbe8405884593937",
-    "reference_sha256": "8364aac0d0e9106004531dbbcb633f8c158eb610f9e11bcb509b872f2642dfea",
+    "layout_sha256": "6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
+    "reference_sha256": "4640bde32f388aba67cf1f6d9fc2143b4a25e279c7ba098e2be104e009fb066b",
     "extracted_netlist": null
   },
   "provenance": {
@@ -138,7 +138,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:03e88f9d7801813527c7b4494f8406b2ef8e808a5b1bfbbffbe8405884593937",
+      "content_hash": "sha256:6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
       "role": "netlist"
     },
     "klayout_version_mismatch": false
@@ -167,8 +167,8 @@
           "P",
           "W"
         ],
-        "layout_devices": 3,
-        "reference_devices": 3
+        "layout_devices": 4,
+        "reference_devices": 4
       },
       "circuit": null,
       "instance": null,
@@ -176,6 +176,16 @@
     }
   ],
   "net_correspondence": [
+    {
+      "layout": "C1",
+      "reference": "C1",
+      "pin": false
+    },
+    {
+      "layout": "C2",
+      "reference": "C2",
+      "pin": false
+    },
     {
       "layout": "EAOUT",
       "reference": "EAOUT",
@@ -214,6 +224,11 @@
     {
       "layout": "N1",
       "reference": "N1",
+      "pin": false
+    },
+    {
+      "layout": "ND",
+      "reference": "ND",
       "pin": false
     },
     {

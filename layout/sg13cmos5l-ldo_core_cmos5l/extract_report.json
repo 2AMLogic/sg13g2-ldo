@@ -8,36 +8,36 @@
   "top": "sg13cmos5l_ldo_core_cmos5l",
   "dbu_um": 0.001,
   "netlist_path": "sg13cmos5l-ldo_core_cmos5l.extracted.spice",
-  "netlist_sha256": "03e88f9d7801813527c7b4494f8406b2ef8e808a5b1bfbbffbe8405884593937",
-  "netlist_normalized_sha256": "739cfa9592a9d8cc51db1f84138351993c2b408d4d1ada9d50dd1b9a18baa4b8",
+  "netlist_sha256": "6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
+  "netlist_normalized_sha256": "d24eb676ddf93a99f5bc70663142c8d53c4e6cbea68fd4ece52ede544d8f520e",
   "status": "extracted",
-  "device_count": 137,
-  "net_count": 13,
+  "device_count": 144,
+  "net_count": 16,
   "pin_count": 6,
   "device_counts": {
     "cap_cmomi": 1,
     "nfet": 5,
-    "pfet": 128,
-    "rhigh": 3
+    "pfet": 134,
+    "rhigh": 4
   },
   "dummy_devices_dropped": 0,
   "ignored_layers": [
     {
       "layer": 63,
       "datatype": 0,
-      "shapes": 21
+      "shapes": 25
     }
   ],
   "device_recognition_only_layers": [
     {
       "layer": 28,
       "datatype": 0,
-      "shapes": 109
+      "shapes": 110
     },
     {
       "layer": 44,
       "datatype": 0,
-      "shapes": 17
+      "shapes": 20
     },
     {
       "layer": 99,
@@ -47,12 +47,12 @@
     {
       "layer": 111,
       "datatype": 0,
-      "shapes": 115
+      "shapes": 118
     },
     {
       "layer": 128,
       "datatype": 0,
-      "shapes": 109
+      "shapes": 110
     }
   ],
   "device_classes": [
@@ -86,18 +86,18 @@
       "name": "$10",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "C2",
         "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
+        "d": "EAOUT",
+        "b": "C2"
       },
       "params": {
         "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
+        "w_um": 15.0,
+        "as_um2": 7.5,
+        "ad_um2": 3.75,
+        "ps_um": 31.0,
+        "pd_um": 15.5
       },
       "instance_path": []
     },
@@ -209,9 +209,9 @@
         "l_um": 0.5,
         "w_um": 25.0,
         "as_um2": 6.25,
-        "ad_um2": 12.5,
+        "ad_um2": 6.25,
         "ps_um": 25.5,
-        "pd_um": 51.0
+        "pd_um": 25.5
       },
       "instance_path": []
     },
@@ -227,9 +227,9 @@
       "params": {
         "l_um": 0.5,
         "w_um": 25.0,
-        "as_um2": 12.5,
+        "as_um2": 6.25,
         "ad_um2": 6.25,
-        "ps_um": 51.0,
+        "ps_um": 25.5,
         "pd_um": 25.5
       },
       "instance_path": []
@@ -295,18 +295,18 @@
       "name": "$11",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "EAOUT",
         "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
+        "d": "C2",
+        "b": "C2"
       },
       "params": {
         "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
+        "w_um": 15.0,
+        "as_um2": 3.75,
+        "ad_um2": 7.5,
+        "ps_um": 15.5,
+        "pd_um": 31.0
       },
       "instance_path": []
     },
@@ -342,9 +342,9 @@
         "l_um": 0.5,
         "w_um": 25.0,
         "as_um2": 6.25,
-        "ad_um2": 6.25,
+        "ad_um2": 12.5,
         "ps_um": 25.5,
-        "pd_um": 25.5
+        "pd_um": 51.0
       },
       "instance_path": []
     },
@@ -360,9 +360,9 @@
       "params": {
         "l_um": 0.5,
         "w_um": 25.0,
-        "as_um2": 6.25,
+        "as_um2": 12.5,
         "ad_um2": 6.25,
-        "ps_um": 25.5,
+        "ps_um": 51.0,
         "pd_um": 25.5
       },
       "instance_path": []
@@ -512,9 +512,9 @@
       "params": {
         "l_um": 0.5,
         "w_um": 25.0,
-        "as_um2": 6.25,
+        "as_um2": 12.5,
         "ad_um2": 6.25,
-        "ps_um": 25.5,
+        "ps_um": 51.0,
         "pd_um": 25.5
       },
       "instance_path": []
@@ -798,76 +798,123 @@
         "l_um": 0.5,
         "w_um": 25.0,
         "as_um2": 6.25,
-        "ad_um2": 12.5,
+        "ad_um2": 6.25,
         "ps_um": 25.5,
-        "pd_um": 51.0
+        "pd_um": 25.5
       },
       "instance_path": []
     },
     {
       "name": "$134",
-      "class": "cap_cmomi",
+      "class": "pfet",
       "nets": {
-        "a": "EAOUT",
-        "b": "MZ"
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
       },
       "params": {
-        "w_um": 170.0,
-        "l_um": 30.0,
-        "mmin": 1,
-        "mmax": 1
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
       },
-      "instance_path": [],
-      "feed": "double"
+      "instance_path": []
     },
     {
       "name": "$135",
-      "class": "rhigh",
+      "class": "pfet",
       "nets": {
-        "a": "MZ",
-        "b": "G1",
-        "w": "VSS"
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
       },
       "params": {
-        "r_ohm": 1576811.2,
-        "l_um": 1159.42,
-        "w_um": 1.0,
-        "area_um2": 1159.42,
-        "perimeter_um": 2320.84
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
       },
       "instance_path": []
     },
     {
       "name": "$136",
-      "class": "rhigh",
+      "class": "pfet",
       "nets": {
-        "a": "VOUT",
-        "b": "FB",
-        "w": "VSS"
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
       },
       "params": {
-        "r_ohm": 278392.0,
-        "l_um": 204.7,
-        "w_um": 1.0,
-        "area_um2": 204.7,
-        "perimeter_um": 411.4
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
       },
       "instance_path": []
     },
     {
       "name": "$137",
-      "class": "rhigh",
+      "class": "pfet",
       "nets": {
-        "a": "FB",
-        "b": "VSS",
-        "w": "VSS"
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
       },
       "params": {
-        "r_ohm": 278392.0,
-        "l_um": 204.7,
-        "w_um": 1.0,
-        "area_um2": 204.7,
-        "perimeter_um": 411.4
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$138",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$139",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 12.5,
+        "ps_um": 25.5,
+        "pd_um": 51.0
       },
       "instance_path": []
     },
@@ -887,6 +934,90 @@
         "ad_um2": 6.25,
         "ps_um": 25.5,
         "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$140",
+      "class": "cap_cmomi",
+      "nets": {
+        "a": "EAOUT",
+        "b": "MZ"
+      },
+      "params": {
+        "w_um": 170.0,
+        "l_um": 30.0,
+        "mmin": 1,
+        "mmax": 1
+      },
+      "instance_path": [],
+      "feed": "double"
+    },
+    {
+      "name": "$141",
+      "class": "rhigh",
+      "nets": {
+        "a": "MZ",
+        "b": "G1",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 1576811.2,
+        "l_um": 1159.42,
+        "w_um": 1.0,
+        "area_um2": 1159.42,
+        "perimeter_um": 2320.84
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$142",
+      "class": "rhigh",
+      "nets": {
+        "a": "VOUT",
+        "b": "FB",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 278392.0,
+        "l_um": 204.7,
+        "w_um": 1.0,
+        "area_um2": 204.7,
+        "perimeter_um": 411.4
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$143",
+      "class": "rhigh",
+      "nets": {
+        "a": "FB",
+        "b": "VSS",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 278392.0,
+        "l_um": 204.7,
+        "w_um": 1.0,
+        "area_um2": 204.7,
+        "perimeter_um": 411.4
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$144",
+      "class": "rhigh",
+      "nets": {
+        "a": "ND",
+        "b": "EAOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 8160.0,
+        "l_um": 6.0,
+        "w_um": 1.0,
+        "area_um2": 6.0,
+        "perimeter_um": 14.0
       },
       "instance_path": []
     },
@@ -1283,9 +1414,9 @@
         "l_um": 0.5,
         "w_um": 25.0,
         "as_um2": 6.25,
-        "ad_um2": 12.5,
+        "ad_um2": 6.25,
         "ps_um": 25.5,
-        "pd_um": 51.0
+        "pd_um": 25.5
       },
       "instance_path": []
     },
@@ -1294,17 +1425,17 @@
       "class": "pfet",
       "nets": {
         "s": "VIN",
-        "g": "IBIAS",
-        "d": "IBIAS",
+        "g": "EAOUT",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 2.5,
-        "ad_um2": 2.5,
-        "ps_um": 11.0,
-        "pd_um": 11.0
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
       },
       "instance_path": []
     },
@@ -1312,18 +1443,18 @@
       "name": "$35",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
-        "g": "IBIAS",
-        "d": "TAIL",
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 2.5,
-        "ad_um2": 1.25,
-        "ps_um": 11.0,
-        "pd_um": 5.5
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
       },
       "instance_path": []
     },
@@ -1331,18 +1462,18 @@
       "name": "$36",
       "class": "pfet",
       "nets": {
-        "s": "TAIL",
-        "g": "IBIAS",
-        "d": "VIN",
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 1.25,
-        "ad_um2": 1.25,
-        "ps_um": 5.5,
-        "pd_um": 5.5
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
       },
       "instance_path": []
     },
@@ -1350,18 +1481,18 @@
       "name": "$37",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
-        "g": "IBIAS",
-        "d": "TAIL",
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 1.25,
-        "ad_um2": 2.5,
-        "ps_um": 5.5,
-        "pd_um": 11.0
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
       },
       "instance_path": []
     },
@@ -1370,17 +1501,17 @@
       "class": "pfet",
       "nets": {
         "s": "VIN",
-        "g": "IBIAS",
-        "d": "EAOUT",
+        "g": "EAOUT",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 2.5,
-        "ad_um2": 1.25,
-        "ps_um": 11.0,
-        "pd_um": 5.5
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
       },
       "instance_path": []
     },
@@ -1388,18 +1519,18 @@
       "name": "$39",
       "class": "pfet",
       "nets": {
-        "s": "EAOUT",
-        "g": "IBIAS",
+        "s": "VOUT",
+        "g": "EAOUT",
         "d": "VIN",
         "b": "VIN"
       },
       "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 1.25,
-        "ad_um2": 1.25,
-        "ps_um": 5.5,
-        "pd_um": 5.5
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 12.5,
+        "ps_um": 25.5,
+        "pd_um": 51.0
       },
       "instance_path": []
     },
@@ -1428,7 +1559,45 @@
       "nets": {
         "s": "VIN",
         "g": "IBIAS",
-        "d": "EAOUT",
+        "d": "IBIAS",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 2.5,
+        "ps_um": 11.0,
+        "pd_um": 11.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$41",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "IBIAS",
+        "d": "TAIL",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 1.25,
+        "ps_um": 11.0,
+        "pd_um": 5.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$42",
+      "class": "pfet",
+      "nets": {
+        "s": "TAIL",
+        "g": "IBIAS",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -1442,7 +1611,45 @@
       "instance_path": []
     },
     {
-      "name": "$41",
+      "name": "$43",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "IBIAS",
+        "d": "TAIL",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 1.25,
+        "ad_um2": 2.5,
+        "ps_um": 5.5,
+        "pd_um": 11.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$44",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "IBIAS",
+        "d": "EAOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 1.25,
+        "ps_um": 11.0,
+        "pd_um": 5.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$45",
       "class": "pfet",
       "nets": {
         "s": "EAOUT",
@@ -1461,7 +1668,7 @@
       "instance_path": []
     },
     {
-      "name": "$42",
+      "name": "$46",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1480,7 +1687,45 @@
       "instance_path": []
     },
     {
-      "name": "$43",
+      "name": "$47",
+      "class": "pfet",
+      "nets": {
+        "s": "EAOUT",
+        "g": "IBIAS",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 1.25,
+        "ad_um2": 1.25,
+        "ps_um": 5.5,
+        "pd_um": 5.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$48",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "IBIAS",
+        "d": "EAOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 1.25,
+        "ad_um2": 1.25,
+        "ps_um": 5.5,
+        "pd_um": 5.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$49",
       "class": "pfet",
       "nets": {
         "s": "EAOUT",
@@ -1499,7 +1744,26 @@
       "instance_path": []
     },
     {
-      "name": "$44",
+      "name": "$5",
+      "class": "nfet",
+      "nets": {
+        "s": "VSS",
+        "g": "G1",
+        "d": "ND",
+        "b": "VSS"
+      },
+      "params": {
+        "l_um": 1.0,
+        "w_um": 20.0,
+        "as_um2": 10.0,
+        "ad_um2": 10.0,
+        "ps_um": 41.0,
+        "pd_um": 41.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$50",
       "class": "pfet",
       "nets": {
         "s": "TAIL",
@@ -1518,7 +1782,7 @@
       "instance_path": []
     },
     {
-      "name": "$45",
+      "name": "$51",
       "class": "pfet",
       "nets": {
         "s": "TAIL",
@@ -1537,7 +1801,7 @@
       "instance_path": []
     },
     {
-      "name": "$46",
+      "name": "$52",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1556,7 +1820,7 @@
       "instance_path": []
     },
     {
-      "name": "$47",
+      "name": "$53",
       "class": "pfet",
       "nets": {
         "s": "EAOUT",
@@ -1575,7 +1839,7 @@
       "instance_path": []
     },
     {
-      "name": "$48",
+      "name": "$54",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1594,7 +1858,7 @@
       "instance_path": []
     },
     {
-      "name": "$49",
+      "name": "$55",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1613,26 +1877,7 @@
       "instance_path": []
     },
     {
-      "name": "$5",
-      "class": "nfet",
-      "nets": {
-        "s": "VSS",
-        "g": "G1",
-        "d": "EAOUT",
-        "b": "VSS"
-      },
-      "params": {
-        "l_um": 1.0,
-        "w_um": 20.0,
-        "as_um2": 10.0,
-        "ad_um2": 10.0,
-        "ps_um": 41.0,
-        "pd_um": 41.0
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$50",
+      "name": "$56",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1646,120 +1891,6 @@
         "as_um2": 12.5,
         "ad_um2": 6.25,
         "ps_um": 51.0,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$51",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$52",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$53",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$54",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$55",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$56",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
         "pd_um": 25.5
       },
       "instance_path": []
@@ -1826,17 +1957,17 @@
       "class": "pfet",
       "nets": {
         "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
+        "g": "C1",
+        "d": "C1",
         "b": "VIN"
       },
       "params": {
         "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 12.5,
-        "ad_um2": 6.25,
-        "ps_um": 51.0,
-        "pd_um": 25.5
+        "w_um": 15.0,
+        "as_um2": 7.5,
+        "ad_um2": 3.75,
+        "ps_um": 31.0,
+        "pd_um": 15.5
       },
       "instance_path": []
     },
@@ -2034,18 +2165,18 @@
       "name": "$7",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
+        "s": "C1",
+        "g": "C1",
         "d": "VIN",
         "b": "VIN"
       },
       "params": {
         "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
+        "w_um": 15.0,
+        "as_um2": 3.75,
+        "ad_um2": 7.5,
+        "ps_um": 15.5,
+        "pd_um": 31.0
       },
       "instance_path": []
     },
@@ -2195,9 +2326,9 @@
         "l_um": 0.5,
         "w_um": 25.0,
         "as_um2": 6.25,
-        "ad_um2": 12.5,
+        "ad_um2": 6.25,
         "ps_um": 25.5,
-        "pd_um": 51.0
+        "pd_um": 25.5
       },
       "instance_path": []
     },
@@ -2213,9 +2344,9 @@
       "params": {
         "l_um": 0.5,
         "w_um": 25.0,
-        "as_um2": 12.5,
+        "as_um2": 6.25,
         "ad_um2": 6.25,
-        "ps_um": 51.0,
+        "ps_um": 25.5,
         "pd_um": 25.5
       },
       "instance_path": []
@@ -2243,18 +2374,18 @@
       "name": "$8",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
+        "s": "C1",
+        "g": "C2",
+        "d": "C2",
+        "b": "C1"
       },
       "params": {
         "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
+        "w_um": 15.0,
+        "as_um2": 7.5,
+        "ad_um2": 3.75,
+        "ps_um": 31.0,
+        "pd_um": 15.5
       },
       "instance_path": []
     },
@@ -2328,9 +2459,9 @@
         "l_um": 0.5,
         "w_um": 25.0,
         "as_um2": 6.25,
-        "ad_um2": 6.25,
+        "ad_um2": 12.5,
         "ps_um": 25.5,
-        "pd_um": 25.5
+        "pd_um": 51.0
       },
       "instance_path": []
     },
@@ -2346,9 +2477,9 @@
       "params": {
         "l_um": 0.5,
         "w_um": 25.0,
-        "as_um2": 6.25,
+        "as_um2": 12.5,
         "ad_um2": 6.25,
-        "ps_um": 25.5,
+        "ps_um": 51.0,
         "pd_um": 25.5
       },
       "instance_path": []
@@ -2452,18 +2583,18 @@
       "name": "$9",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
+        "s": "C2",
+        "g": "C2",
+        "d": "C1",
+        "b": "C1"
       },
       "params": {
         "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
+        "w_um": 15.0,
+        "as_um2": 3.75,
+        "ad_um2": 7.5,
+        "ps_um": 15.5,
+        "pd_um": 31.0
       },
       "instance_path": []
     },
@@ -2660,10 +2791,88 @@
   ],
   "nets": [
     {
+      "name": "C1",
+      "pin": false,
+      "device_count": 8,
+      "net_id": 6,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "C1",
+          "x_um": 140.05,
+          "y_um": -68.8
+        },
+        {
+          "text": "C1",
+          "x_um": 140.25,
+          "y_um": -100.46
+        },
+        {
+          "text": "C1",
+          "x_um": 140.25,
+          "y_um": -83.1
+        },
+        {
+          "text": "C1",
+          "x_um": 145.4,
+          "y_um": -84.78
+        },
+        {
+          "text": "C1",
+          "x_um": 145.9,
+          "y_um": -92.5
+        },
+        {
+          "text": "C1",
+          "x_um": 148.25,
+          "y_um": -83.95
+        }
+      ]
+    },
+    {
+      "name": "C2",
+      "pin": false,
+      "device_count": 8,
+      "net_id": 7,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "C2",
+          "x_um": 148.05,
+          "y_um": -70.0
+        },
+        {
+          "text": "C2",
+          "x_um": 148.25,
+          "y_um": -100.46
+        },
+        {
+          "text": "C2",
+          "x_um": 148.25,
+          "y_um": -83.1
+        },
+        {
+          "text": "C2",
+          "x_um": 153.4,
+          "y_um": -84.78
+        },
+        {
+          "text": "C2",
+          "x_um": 153.9,
+          "y_um": -92.5
+        },
+        {
+          "text": "C2",
+          "x_um": 156.25,
+          "y_um": -83.95
+        }
+      ]
+    },
+    {
       "name": "EAOUT",
       "pin": false,
-      "device_count": 122,
-      "net_id": 9,
+      "device_count": 126,
+      "net_id": 8,
       "pin_index": null,
       "label_positions_um": [
         {
@@ -2698,13 +2907,23 @@
         },
         {
           "text": "EAOUT",
-          "x_um": 111.0,
-          "y_um": 21.9
+          "x_um": 130.3,
+          "y_um": 169.5
         },
         {
           "text": "EAOUT",
-          "x_um": 130.3,
-          "y_um": 169.5
+          "x_um": 133.5,
+          "y_um": -93.75
+        },
+        {
+          "text": "EAOUT",
+          "x_um": 156.25,
+          "y_um": -100.46
+        },
+        {
+          "text": "EAOUT",
+          "x_um": 156.25,
+          "y_um": -83.1
         },
         {
           "text": "EAOUT",
@@ -2717,7 +2936,7 @@
       "name": "EN",
       "pin": true,
       "device_count": 5,
-      "net_id": 6,
+      "net_id": 11,
       "pin_index": 0,
       "label_positions_um": [
         {
@@ -2751,7 +2970,7 @@
       "name": "ENB",
       "pin": false,
       "device_count": 3,
-      "net_id": 5,
+      "net_id": 9,
       "pin_index": null,
       "label_positions_um": [
         {
@@ -2848,7 +3067,7 @@
       "name": "IBIAS",
       "pin": true,
       "device_count": 12,
-      "net_id": 10,
+      "net_id": 13,
       "pin_index": 1,
       "label_positions_um": [
         {
@@ -2911,7 +3130,7 @@
       "name": "N1",
       "pin": false,
       "device_count": 4,
-      "net_id": 8,
+      "net_id": 12,
       "pin_index": null,
       "label_positions_um": [
         {
@@ -2942,10 +3161,34 @@
       ]
     },
     {
+      "name": "ND",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 16,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ND",
+          "x_um": 111.0,
+          "y_um": 21.9
+        },
+        {
+          "text": "ND",
+          "x_um": 111.55,
+          "y_um": -67.6
+        },
+        {
+          "text": "ND",
+          "x_um": 133.5,
+          "y_um": -100.25
+        }
+      ]
+    },
+    {
       "name": "TAIL",
       "pin": false,
       "device_count": 7,
-      "net_id": 13,
+      "net_id": 15,
       "pin_index": null,
       "label_positions_um": [
         {
@@ -2983,8 +3226,8 @@
     {
       "name": "VIN",
       "pin": true,
-      "device_count": 252,
-      "net_id": 11,
+      "device_count": 256,
+      "net_id": 5,
       "pin_index": 2,
       "label_positions_um": [
         {
@@ -3049,6 +3292,21 @@
         },
         {
           "text": "VIN",
+          "x_um": 137.4,
+          "y_um": -84.78
+        },
+        {
+          "text": "VIN",
+          "x_um": 137.9,
+          "y_um": -92.5
+        },
+        {
+          "text": "VIN",
+          "x_um": 140.25,
+          "y_um": -83.95
+        },
+        {
+          "text": "VIN",
           "x_um": 170.4,
           "y_um": 20.22
         },
@@ -3078,7 +3336,7 @@
       "name": "VOUT",
       "pin": true,
       "device_count": 113,
-      "net_id": 12,
+      "net_id": 14,
       "pin_index": 3,
       "label_positions_um": [
         {
@@ -3117,7 +3375,7 @@
       "name": "VREF",
       "pin": true,
       "device_count": 1,
-      "net_id": 7,
+      "net_id": 10,
       "pin_index": 4,
       "label_positions_um": [
         {
@@ -3135,8 +3393,8 @@
     {
       "name": "VSS",
       "pin": true,
-      "device_count": 14,
-      "net_id": 14,
+      "device_count": 15,
+      "net_id": 17,
       "pin_index": 5,
       "label_positions_um": [
         {
@@ -3188,8 +3446,8 @@
     }
   ],
   "warnings": [
-    "kept 7 net(s) internal: not in the declared pin set (--pins / layout.declared_pins) (EAOUT, ENB, FB, G1, MZ, N1, TAIL) -- issue #514",
-    "1 layer (63/0) carrying 21 shapes is outside 'sg13cmos5l' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
+    "kept 10 net(s) internal: not in the declared pin set (--pins / layout.declared_pins) (C1, C2, EAOUT, ENB, FB, G1, MZ, N1, ND, TAIL) -- issue #514",
+    "1 layer (63/0) carrying 25 shapes is outside 'sg13cmos5l' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
   ],
   "black_box_regions": [],
   "abstracted_cells": [],
@@ -3231,7 +3489,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:06d92e1aadb8b51614016f2f5d953c8bd0674380267f8ab90c2b0cca59576629",
+      "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
       "role": "layout"
     }
   },
@@ -3239,20 +3497,20 @@
   "spef_path": null,
   "subcircuit": null,
   "metrics": {
-    "extract__device__count": 137,
-    "extract__net__count": 13,
+    "extract__device__count": 144,
+    "extract__net__count": 16,
     "extract__pin__count": 6
   },
   "timing": {
     "stages": {
       "read_layout": 0.003,
-      "device_extraction": 0.118,
+      "device_extraction": 0.514,
       "diagnostics": 0.0,
-      "netlist_write": 0.002,
+      "netlist_write": 0.003,
       "netlist_hash": 0.0,
-      "netlist_normalized_hash": 0.002
+      "netlist_normalized_hash": 0.003
     },
-    "total_seconds": 0.152,
-    "unattributed_seconds": 0.027
+    "total_seconds": 0.615,
+    "unattributed_seconds": 0.092
   }
 }
