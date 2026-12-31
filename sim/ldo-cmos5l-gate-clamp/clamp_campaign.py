@@ -681,10 +681,14 @@ def reduced_path(rec, name):
     return os.path.join(rec, "reduced", f"{name}.json.gz")
 
 
+def encode_reduction(reduced):
+    return json.dumps(reduced, separators=(",", ":"), sort_keys=True).encode()
+
+
 def write_reduced(rec, name, reduced):
     os.makedirs(os.path.join(rec, "reduced"), exist_ok=True)
     with gzip.GzipFile(reduced_path(rec, name), "xb", mtime=0) as gz:
-        gz.write(json.dumps(reduced, separators=(",", ":"), sort_keys=True).encode())
+        gz.write(encode_reduction(reduced))
 
 
 def planned_cases(rec, name):
@@ -781,7 +785,8 @@ def cmd_reduce(a):
         reduced[c["id"]] = reduce_case(c, data, "", r["raw_sha256"])
     check_set(rec, a.set, reduced)
     if os.path.exists(reduced_path(rec, a.set)):
-        if reduced != read_reduced(rec, a.set):
+        # JSON preserves types and signed zero that Python equality collapses.
+        if encode_reduction(reduced) != encode_reduction(read_reduced(rec, a.set)):
             raise Error(f"{a.rid} {a.set}: committed samples differ from the rawfile reduction")
     else:
         write_reduced(rec, a.set, reduced)

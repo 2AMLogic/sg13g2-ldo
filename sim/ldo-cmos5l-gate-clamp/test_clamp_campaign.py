@@ -267,11 +267,12 @@ class Collector(unittest.TestCase):
             self.assertEqual(cc.cmd_reduce(self.args), 0)
             self.assertEqual(path.read_bytes(), original)
 
-            # An extra endpoint leaves the CSV and summary intact. Comparing
-            # the actual samples must still catch it and preserve the evidence.
+            # Alter a nonbinding timestamp. Python compares these two zeros as
+            # equal and the CSV and summary still reproduce.
             reduced = json.loads(gzip.decompress(original))
             samples = reduced[self.case["id"]]["samples"]
-            samples.append(samples[-1])
+            self.assertEqual(repr(samples[0][0]), "0.0")
+            samples[0][0] = -0.0
             changed = gzip.compress(json.dumps(reduced).encode())
             path.write_bytes(changed)
             cc.check_set(self.rec, "main")
