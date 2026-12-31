@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "sha256": "c12a8b01e5a7528bc1f9079a5fa42f3500e7e8a6cfb60b65c60816e253f97fa1",
+      "size": 2685674,
+      "kind": "evidence",
+      "producer": {
+        "tool": "klt",
+        "version": "0.10.18.dev54+g37f1e0ba92c4",
+        "loom.repo": "2AMLogic/sg13g2-ldo",
+        "commit": "c98212a9ce36cb06c7e49983614ed18a6fe975b1"
+      },
+      "uri": "artifact:evidence/2AMLogic__sg13g2-ldo/c1/c12a8b01e5a7528bc1f9079a5fa42f3500e7e8a6cfb60b65c60816e253f97fa1",
+      "name": "sim/ldo-cmos5l-gate-clamp/records/20261231-195116-a0842a9/short-extension/g002_short_new/mos_ff__res_wcs__cap_typ_3p630V_125C/waveform.raw"
+    }
+  ]
+}
