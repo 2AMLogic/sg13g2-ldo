@@ -54,10 +54,13 @@ the verdict holds.
 **4.7 uF switched short (incomplete).** Record
 [`records/20261231-195116-a0842a9/`](records/20261231-195116-a0842a9/), pinned PDK: the repaired core at a 1 us
 maximum step peaks at 2.4672 V (application 2.1550, hold 2.4672, release
-2.4670), pass. The unmodified-control job and the 250 ns job did not launch
-(fleet `batch_no_capacity`); they are `missing` in that record and remain
-unmeasured by the fleet. The table and timestep check above cover 1 uF only
-for the switched short.
+2.4670), pass. Both other cases are `missing` in this record. The
+[control job](records/20261231-195116-a0842a9/requests/short-extension/g000_short_control/klt-sim.stderr)
+launched before the waiting client was interrupted. The
+[250 ns job](records/20261231-195116-a0842a9/requests/short-extension/g001_short_new/klt-sim.stderr)
+encountered a capacity refusal and its final launch state is unknown.
+Check the job IDs in those logs on the fleet before repeating the runs.
+The table and timestep check above cover 1 uF for the switched short.
 
 ## Regulation
 
