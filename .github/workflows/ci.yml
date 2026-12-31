@@ -677,6 +677,9 @@ jobs:
         # checker's own tests run in the sim-append-only job alone.
         run: python3 -m unittest discover -s sim/tools -p 'test_*.py' -v
 
+      - name: Pass-gate clamp campaign reducer tests (issue #529, offline)
+        run: python3 -m unittest discover -s sim/ldo-cmos5l-gate-clamp -p 'test_*.py' -v
+
       - name: Tracked test files keep the `if __name__` guard last (offline)
         # Issue #247 (the trap #235 paid for): unittest.main() inside the
         # `if __name__ == "__main__":` guard calls sys.exit(), so a top-level

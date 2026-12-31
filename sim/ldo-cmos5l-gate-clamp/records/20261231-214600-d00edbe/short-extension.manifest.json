@@ -1,0 +1,88 @@
+{
+ "rid": "20261231-214600-d00edbe",
+ "set": "short-extension",
+ "requested": 3,
+ "limit_v": 3.3,
+ "git_sha": "d00edbeb26a511c8034384cbaf27e3a876d63dc4",
+ "pdk_pinned_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+ "source_sha256": {
+  "sim/ldo-cmos5l-gate-clamp/clamp_campaign.py": "32054df829a2d9e438ab70c8a267f404428bc8ab649126f6e75fdc4935722f64",
+  "sim/ldo-cmos5l-gate-clamp/control_core_8a515b27.spice": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+  "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3"
+ },
+ "collector_sha256": "32054df829a2d9e438ab70c8a267f404428bc8ab649126f6e75fdc4935722f64",
+ "jobs": [
+  {
+   "group": "g000_short_control",
+   "job_id": "klt-sim-358e99ebe4ccd45fc4ecf57b821b",
+   "client_klt_version": "0.10.18.dev56+g2996166aa5fb",
+   "runner_klt_version": "0.10.9",
+   "ngspice_version": "47",
+   "models_lib_sha256": "b91dc0767a7d2220f7064ab50d6fc2027b0ddce911d8c3cf0117decae744e603"
+  },
+  {
+   "group": "g001_short_new",
+   "job_id": "klt-sim-fb7b9230ff1ab0fc654b7a00a744",
+   "client_klt_version": "0.10.18.dev56+g2996166aa5fb",
+   "runner_klt_version": "0.10.9",
+   "ngspice_version": "47",
+   "models_lib_sha256": "b91dc0767a7d2220f7064ab50d6fc2027b0ddce911d8c3cf0117decae744e603"
+  },
+  {
+   "group": "g002_short_new",
+   "job_id": "klt-sim-b04393875209e3250342cd192166",
+   "client_klt_version": "0.10.18.dev56+g2996166aa5fb",
+   "runner_klt_version": "0.10.9",
+   "ngspice_version": "47",
+   "models_lib_sha256": "b91dc0767a7d2220f7064ab50d6fc2027b0ddce911d8c3cf0117decae744e603"
+  }
+ ],
+ "errors": [],
+ "summary": {
+  "control/short/top/mpass": {
+   "rows": 1,
+   "pass": 0,
+   "fail": 1,
+   "missing": 0,
+   "peak_v": 3.6243120696664515,
+   "case": "short_control_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t1000ns",
+   "peak_t_s": "0.001062739846880647"
+  },
+  "new/short/top/mpass": {
+   "rows": 2,
+   "pass": 2,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 2.467222994514907,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t1000ns",
+   "peak_t_s": "0.001067794700109704"
+  },
+  "new/short/top/mc1": {
+   "rows": 2,
+   "pass": 2,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.8224076648383587,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t1000ns",
+   "peak_t_s": "0.001067794700109704"
+  },
+  "new/short/top/mc2": {
+   "rows": 2,
+   "pass": 2,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.8224076648382812,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t1000ns",
+   "peak_t_s": "0.001067794700109704"
+  },
+  "new/short/top/mc3": {
+   "rows": 2,
+   "pass": 2,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.822407664838267,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t1000ns",
+   "peak_t_s": "0.001067794700109704"
+  }
+ }
+}

@@ -34,7 +34,7 @@ import pathlib
 import subprocess
 import sys
 
-EXPECTED_DEVICE_COUNTS = {"pfet": 128, "nfet": 5, "rhigh": 3, "cap_cmomi": 1}
+EXPECTED_DEVICE_COUNTS = {"pfet": 134, "nfet": 5, "rhigh": 4, "cap_cmomi": 1}
 
 PDK_DRC_SCHEMA = "sg13g2-ldo.drc.pdk-deck/1"
 
@@ -175,7 +175,7 @@ def check_erc(report_path: str | pathlib.Path) -> int:
     ok = (
         d["erc_status"] == "clean"
         and not d["erc_findings"]
-        and len(ties) == 3
+        and len(ties) == 5
         and not cov["skipped"]
         and not cov["inapplicable"]
         and sorted(cov["checked_by_assertion"]) == ties

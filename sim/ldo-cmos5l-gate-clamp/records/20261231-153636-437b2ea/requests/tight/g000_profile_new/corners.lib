@@ -1,0 +1,5 @@
+.lib mos_ss__res_bcs__cap_typ
+.lib "/home/ubuntu/.cache/loom/session-scratch/0d8f39f2-4777-4378-a856-612ec2489bc8/scratch/pdk/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOShv.lib" mos_ss
+.lib "/home/ubuntu/.cache/loom/session-scratch/0d8f39f2-4777-4378-a856-612ec2489bc8/scratch/pdk/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib" res_bcs
+.lib "/home/ubuntu/.cache/loom/session-scratch/0d8f39f2-4777-4378-a856-612ec2489bc8/scratch/pdk/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.endl mos_ss__res_bcs__cap_typ

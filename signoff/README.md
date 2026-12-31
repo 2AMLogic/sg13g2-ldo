@@ -8,7 +8,7 @@ the way a hand-read checklist does.
 
 | File | What it is |
 | --- | --- |
-| `sg13g2-ldo.json` | The **block manifest** for `klt signoff --manifest`: `block: sg13g2-ldo`, `kind: analog`, one pinned evidence citation per T1 item this repo can honestly cite, (item 5) a `spec_rows` declaration of all ten DR-0007 target-spec rows with their ratification state, and (item 6) a declaration of DR-0007's two statistical rows — row 2 cited against its Open target, row 8 declared a `gap` — so the grader computes the coverage gap instead of being told there is none. |
+| `sg13g2-ldo.json` | The **block manifest** for `klt signoff --manifest`: `block: sg13g2-ldo`, `kind: analog`, one pinned evidence citation per T1 item this repo can honestly cite, (item 5) a `spec_rows` declaration of all ten DR-0007 target-spec rows with their ratification state, and (item 6) a declaration of DR-0007's two statistical rows — row 2 uncovered on the clamped core, row 8 declared a `gap` — so the grader computes the coverage gap instead of being told there is none. |
 | `sg13g2-ldo.t1-report.json` | The **verdict of record**: the exact `klt signoff --manifest sg13g2-ldo.json --format json` output, committed. `t1_item_count: 11, t1_met_count: 9, tier: null` — this block is **not T1 yet** (items 5 and 6 remain open), and the report says so per item with a `reason`. |
 
 ## Reading the report
@@ -21,14 +21,10 @@ the disclosure below states what that does and does not cover.
 Issue #55 added the first graded `klt sim` corner-matrix envelope and cited it under
 item 5; the item deliberately still reads `unmet`, now with reason
 `partial_coverage` rather than `no_evidence`, because the envelope grades the
-one ratified spec row and the manifest declares all ten. Issue #225 did the
-same for item 6: the row-2 Monte Carlo campaign is now cited (five
-per-corner `klt yield` reports) under a declaration of both statistical rows,
-and the item reads `unmet` / `partial_coverage` — row 2 covered against its
-still-Open target, row 8 declared a `gap` — instead of `no_evidence`.
-`t1_met_count` is unchanged at 8. Citing real evidence that grades the item
-`unmet` is the point: the gap is now the grader's arithmetic, not this file's
-prose. Issue #67 appended an `EN` port and two devices to `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice`. That left the selected PVT record stale against the design, and item 8 dropped to `unmet` (`check_failed`). PR #87 then re-ran the full 45-point grid on the EN design (`EN` tied to `VIN`) on the EDA batch fleet: record `sim/ldo-cmos5l-pvt-sweep/records/20261010-025634-60a3e81`, made with `run_sweep.sh --batch`. Selecting that record makes the characterization artifact current again, so item 8 is `met` once more, in the artifact-completeness sense described below. The enabled-state results differ from the pre-EN record by at most 0.015 deg of phase margin and 0.023 dB of gain margin (DR-0008 addendum). Issue #89 then added a `G1` disable pull-down inside the error amplifier (an `EN` pin on `ldo_erramp_cmos5l`, an inverter and a 1 x 1 um NMOS; DR-0008 addendum "G1 disable pull-down"). Both design netlists changed, so the grid (record `20261011-051956-eda9285`) and the startup campaign (record `20261011-031426-df3f802`) were re-run on the batch fleet and reselected, and the item-5 informational evidence was regenerated for the new record. The enabled state moves by at most -0.0021 deg of phase margin, -0.0086 dB of gain margin and +0.043 nA of Iq; every row verdict is unchanged. The disabled state is measured by the one-corner DC smoke check (`sim/ldo-cmos5l-enable/`, 2.0006 uA at 3.30 V, tt/27C) and by the startup bench's off-state samples (2.000-2.264 uA over 135 PVT points). These are measurements, not a target; no shutdown-current row exists. The layout was regenerated with the three devices, and the DRC/LVS/ERC reports and their item 2/3/4/11 pins were refreshed (`layout/README.md`).
+one ratified spec row and the manifest declares all ten. Issue #225 cited five row-2 yield reports on the earlier core. The clamp
+changes the design those populations sampled. Item 6 now has zero citations
+on this revision and retains both declared statistical rows.
+Issue #67 appended an `EN` port and two devices to `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice`. That left the selected PVT record stale against the design, and item 8 dropped to `unmet` (`check_failed`). PR #87 then re-ran the full 45-point grid on the EN design (`EN` tied to `VIN`) on the EDA batch fleet: record `sim/ldo-cmos5l-pvt-sweep/records/20261010-025634-60a3e81`, made with `run_sweep.sh --batch`. Selecting that record makes the characterization artifact current again, so item 8 is `met` once more, in the artifact-completeness sense described below. The enabled-state results differ from the pre-EN record by at most 0.015 deg of phase margin and 0.023 dB of gain margin (DR-0008 addendum). Issue #89 then added a `G1` disable pull-down inside the error amplifier (an `EN` pin on `ldo_erramp_cmos5l`, an inverter and a 1 x 1 um NMOS; DR-0008 addendum "G1 disable pull-down"). Both design netlists changed, so the grid (record `20261011-051956-eda9285`) and the startup campaign (record `20261011-031426-df3f802`) were re-run on the batch fleet and reselected, and the item-5 informational evidence was regenerated for the new record. The enabled state moves by at most -0.0021 deg of phase margin, -0.0086 dB of gain margin and +0.043 nA of Iq; every row verdict is unchanged. The disabled state is measured by the one-corner DC smoke check (`sim/ldo-cmos5l-enable/`, 2.0006 uA at 3.30 V, tt/27C) and by the startup bench's off-state samples (2.000-2.264 uA over 135 PVT points). These are measurements, not a target; no shutdown-current row exists. The layout was regenerated with the three devices, and the DRC/LVS/ERC reports and their item 2/3/4/11 pins were refreshed (`layout/README.md`).
 
 Issue #128 then re-ran the same 45-point grid on the batch fleet with the loop-gain sweep extended from 100 MHz to 10 GHz (record `20261011-070111-5391c68`, same design netlists) and reselected it. Every DC and PSRR column is identical to the previous record. Under the unchanged DR-0014 rules row 10 PM and GM are still 45 `ambiguous` and 0 pass / 0 fail (`ceiling_unbounded`): the loop gain flattens near +1 dB above the second 0 dB crossing instead of falling away. Statuses are unchanged (exit 3, 8/11 met). The item-5 evidence below now lives under that record's `evidence/` directory.
 
@@ -39,7 +35,7 @@ Per item:
 - **met — item 3 (DRC clean)**: `layout/sg13cmos5l-ldo_core_cmos5l/drc_report.json`, `status: clean`, 0 violations, citation verified against the committed GDS (`input_verified: true`).
 - **met — item 4 (LVS clean)**: `layout/sg13cmos5l-ldo_core_cmos5l/lvs_report.json`, `status: match`, 0 errors / 0 mismatches, citation verified against the committed extracted netlist it compared.
 - **met — item 8 (characterization report)**: `sim/characterization/characterization-envelope.json`, a hand-rolled `kind: generic` envelope (the one evidence kind item 8 accepts) with `t1_item: 8`, pinned by `content_hash` to the sha256 of the committed aggregate report. **What `met` means here, and what it does not**: the envelope verdict is *artifact completeness and freshness* — every one of the ten target-spec rows appears exactly once with an explicit state, every selected source record matches its sha256 pin, the 45-point PVT grid is whole, and the record is current against the design netlists. It is **not** a claim that the circuit meets its spec: the report lists failing/ambiguous/unmeasured/unimplemented/unratified rows as such (today: 1 not measured, 5 partial-coverage passes, 1 full-coverage pass on the one ratified row, 1 ambiguous, 2 not implemented), and no post-layout performance evidence exists. `klt signoff` does **not** inspect the envelope's `source`, nor re-hash the report (`input_verified: null` for generic envelopes); the content and freshness are verified by this repo's generator and its CI `--check` gate (`python3 sim/characterization/generate.py --check`), which is what makes the pin trustworthy. Other T1 items are not touched by this citation.
-- **met — item 11 (power delivery, structural)**: `layout/sg13cmos5l-ldo_core_cmos5l/erc_supply_report.json` (with item 4's LVS report as the second part), `input_verified: true`. VIN/VOUT/VSS each resolve to one island, zero `erc.supply_short`, zero `erc.missing_tie` from three **checked** ties (`nwell_tie_VIN`, `nwell_tie_TAIL`, `substrate_tie_VSS`; `erc_coverage.skipped` empty, nothing `degenerate_*`). **What `met` means here, and what it does not** (the claimant-side disclosures the grader does not enforce): every tie rests on a *caller assertion* — the report's `power_delivery` block lists all three under both `ties_checked_by_assertion` (tap boxes) and `ties_checked_by_well_assertion` (the well side: `well_requires_boxes` selects which NWell each n-tie is about, and the substrate tie sits in native substrate, so its region is asserted via `well_layer: null` + `well_boxes`). The boxes are not hand-typed: they are the generator's own `draw_tap_bar` calls (`layout/sg13cmos5l-ldo_core_cmos5l/erc-tap-boxes.json`, verified against the spec by `layout/erc_ties.py --check` in `layout/run_flow.sh`), and the n-ties are additionally layer-narrowed (`tap_requires` nSD), which this stream can express because it draws implants. The substrate tie's asserted region is the tap bar grown by 20 µm (the PDK deck's LU.b reach), so `erc_coverage.well_assertion_coverage` reports `uncovered_tap_fraction ≈ 0.977`: tap geometry elsewhere in the layout (every n+ source/drain contact is Activ too) was never examined by that tie, only the NMOS-group region was. `erc_coverage.layers_in_stream_without_declaration` is `28/0, 31/2, 44/0, 63/0, 99/39, 111/0` (marker/label layers carrying no routing). A tie-box mutation control (one tap box moved off its tap) MUST raise `erc.missing_tie`; `layout/run_flow.sh` stage 8b runs it. Connectivity of the taps beyond "a contacted tap reaches the net" is `klt lvs`'s job (item 4).
+- **met — item 11 (power delivery, structural)**: `layout/sg13cmos5l-ldo_core_cmos5l/erc_supply_report.json` (with item 4's LVS report as the second part), `input_verified: true`. VIN/VOUT/VSS each resolve to one island, zero `erc.supply_short`, zero `erc.missing_tie` from five **checked** ties (`nwell_tie_VIN`, `nwell_tie_TAIL`, `nwell_tie_C1`, `nwell_tie_C2`, `substrate_tie_VSS`; `erc_coverage.skipped` empty, nothing `degenerate_*`). **What `met` means here, and what it does not** (the claimant-side disclosures the grader does not enforce): every tie rests on a *caller assertion* — the report's `power_delivery` block lists all five under both `ties_checked_by_assertion` (tap boxes) and `ties_checked_by_well_assertion` (the well side: `well_requires_boxes` selects which NWell each n-tie is about, and the substrate tie sits in native substrate, so its region is asserted via `well_layer: null` + `well_boxes`). The boxes are not hand-typed: they are the generator's own `draw_tap_bar` calls (`layout/sg13cmos5l-ldo_core_cmos5l/erc-tap-boxes.json`, verified against the spec by `layout/erc_ties.py --check` in `layout/run_flow.sh`), and the n-ties are additionally layer-narrowed (`tap_requires` nSD), which this stream can express because it draws implants. The substrate tie's asserted region is the tap bar grown by 20 µm (the PDK deck's LU.b reach), so `erc_coverage.well_assertion_coverage` reports `uncovered_tap_fraction ≈ 0.977`: tap geometry elsewhere in the layout (every n+ source/drain contact is Activ too) was never examined by that tie, only the NMOS-group region was. `erc_coverage.layers_in_stream_without_declaration` is `28/0, 31/2, 44/0, 63/0, 99/39, 111/0` (marker/label layers carrying no routing). A tie-box mutation control (one tap box moved off its tap) MUST raise `erc.missing_tie`; `layout/run_flow.sh` stage 8b runs it. Connectivity of the taps beyond "a contacted tap reaches the net" is `klt lvs`'s job (item 4).
 - **met — items 1, 9, 10 (tool-produced attestations, #60/#199) and item 2 (hand-rolled, #60)**: four separate `kind: generic` envelopes under [`evidence/`](evidence/), each declaring its own `t1_item` and naming its audited artifact in `provenance.input.path` (`scope: repo`) with `provenance.input.content_hash`; the manifest cites each with the same `content_hash`, and every row renders `met` with `citation.artifact_binding.input_verified: true`. Because several files back each item, the bound artifact is a committed **inventory** (`evidence/item<N>-<slug>.inventory.json`) rather than a single file. **Scope: the SG13CMOS5L implementation only** (`design/sg13cmos5l/`, `layout/sg13cmos5l-ldo_core_cmos5l/`, the shipped `sim/` benches, repo-level files).
 
   **Items 1, 9 and 10 are produced by `klt signoff --attest N --inventory … -o …` at the pinned klt (0.9.2), not by this repo** (#199). Their envelopes carry `attestation.producer: "klt signoff --attest"`, and their `status` is **derived**, not asserted: `pass` only when every check the tool ran passed, with `attestation.checks[]` naming each one and `attestation.passed_count`/`check_count` in the summary. Their inventories are the `klt` `t1-attestation-inventory` schema (`schema_version: 1`), which carries **no hashes**: the per-file sha256 is recorded by the producer in the envelope's `present` checks, so an inventoried file's content edit changes the *envelope*, never the inventory the manifest pins. What the manifest pin covers is the envelope's own `provenance.input` binding (klayout-tools#4188): item 1 binds its whole input set (sources + derived + the inventory, `provenance.input.paths`, pinned by the combined digest #3044), items 9 and 10 bind the inventory file alone (pinned by its sha256). `--attest N --inventory … --check <envelope>` re-attests and exits 0 only if the committed envelope still reproduces **and** still passes; it never rewrites it. Per item:
@@ -59,7 +55,7 @@ Per item:
   **What `met` means, and what it does not.** The grader proves that the envelope is declared for this item, names exact bytes, that those bytes re-hash to the pinned value, and that nothing was edited since. For items 1, 9 and 10 the envelope's `status` is additionally **derived from checks the tool ran** — a stale netlist, a cold start that no longer starts, or a failing audit command yields `status: fail`, exit 3 and *no envelope written*, so a failing check cannot be committed as a pass. Three things the attestation still does not do, which `signoff/evidence_inventory.py check` therefore still gates in CI ahead of grading (stdlib only, no PDK, with `signoff/test_evidence_inventory.py` negative controls): (a) **completeness** — `--attest` attests exactly the paths its inventory lists, so a new testbench under `sim/`, or a new file under `design/sg13cmos5l/`, that nobody inventoried would be silently unattested; the completeness globs are re-checked against each committed inventory's own path lists, and so is the #246 pairing rule (a pinned non-test `*.py` whose sibling `test_<name>.py` exists on disk must be pinned too); (b) **content checks beyond existence** — each experiment README naming its cold-start entry point, a negative-control request being inventoried, the Apache-2.0 LICENSE text, the root README's title, and CI still carrying every signoff gate (the grader, this audit and all three `--attest … --check` steps, each matched by its own inventory filename so a dropped step cannot hide behind another's); (c) **item 2 in full** — inventory, envelope and manifest pin, plus the GDSII HEADER-record check. Limits unchanged: no attestation here regenerates or inspects the GDS beyond its first record (DRC/LVS/ERC are items 3/4/11), measures anything, or judges design quality. No spec performance or whole-block T1 claim is made. The grader alone does **not** see an inventoried file's content edit — only the attest `--check` does, which is why it gates CI ahead of grading. Editing an inventoried file means re-running the item's `--attest` (items 1/9/10) or `python3 signoff/evidence_inventory.py write` (item 2).
 
 - **unmet — item 5 (`partial_coverage`; cited, 1 of 10 spec rows covered, #55)**:
-  `sim/ldo-cmos5l-pvt-sweep/row4-envelope/20261116-080410-7ade0c8f/report.json`,
+  `sim/ldo-cmos5l-pvt-sweep/row4-envelope/20261231-154006-0fbcd512/report.json`,
   a **graded `klt sim` corner-matrix envelope** for the one ratified spec row
   (DR-0007 row 4, dropout @ 50 mA < 300 mV worst corner), pinned by
   `content_hash` to the sha256 of the `tb.spice` the run declares as its input.
@@ -90,26 +86,23 @@ Per item:
     `detail.row_sources: {"dr0007-row4-dropout": "derived"}`. A manifest that
     claimed a row the envelope does not grade would not be believed.
   - **The result.** 45/45 coordinates
-    (`{tt,ff,ss,sf,fs}` × `{-40,27,125}` °C × `{res_typ,res_bcs,res_wcs}`,
+    (`{tt,ff,ss,sf,fs}` x `{-40,27,125}` C x `{res_typ,res_bcs,res_wcs}`,
     each exactly once) pass, 0 failed, 0 errored, 0 inconclusive, no
-    error-severity diagnostics. Worst corner `ss` / 125 °C / `res_bcs`:
-    dropout **237.06 mV**, margin **62.94 mV** to the 300 mV target =
-    **1.259 Ω** of series resistance, before any parasitic extraction. The Vin
-    axis is 5 mV, so the grid upper bound on that worst value is 242.06 mV —
-    still inside the target. The binding corner is the slow/hot one DR-0007
-    anticipated, and the value agrees with that record's legacy reading
-    (0.20–0.24 V, binding `ss` at 125 °C).
+    error-severity diagnostics. Worst corner `ss` / 125 C / `res_wcs`:
+    dropout **273.44 mV**, margin **26.56 mV** to the 300 mV target, before
+    parasitic extraction (Vin axis 5 mV, grid upper bound 278.44 mV). This is
+    the core with the pass-gate clamp (#529, DR-0022); the unclamped core's
+    worst was 237.06 mV (`20261116-080410-7ade0c8f`, retained).
   - **It also removes the floor limitation DR-0007 ratified the row under.**
     That record's row-4 reading came from a Vin axis starting at 2.00 V, so
     36 of 45 points sat at the 0.20 V sweep floor and were *upper bounds*
     ("enough for a `<` row", DR-0007). This envelope sweeps Vin from 1.70 V at
     5 mV, below any possible crossing by construction, and resolves all 45:
-    123.96–237.06 mV, no floor flag anywhere, 0 of 45 above the 300 mV target.
+    136.35–273.44 mV, no floor flag anywhere, 0 of 45 above the 300 mV target.
     The row's disposition does not change — but the worst-corner number is now
     measured rather than bounded. The stretch target (< 200 mV) stays **not
-    ratified** and this envelope does not propose it: exactly 9 of 45
-    coordinates exceed 200 mV, the same nine hot-corner points DR-0007
-    recorded as exceeding it.
+    ratified** and this envelope does not propose it: 20 of 45
+    coordinates exceed 200 mV on the clamped core (9 on the unclamped one).
   - **Which dropout definition.** The **legacy** one DR-0007 ratified the row
     with (`dc_metrics.dropout_v_50ma`: lowest Vin whose VOUT is still within
     1 % of the fixed 1.800 V target, minus that target), encoded twice —
@@ -150,7 +143,11 @@ Per item:
     `python3 sim/ldo-cmos5l-pvt-sweep/row7_envelope.py check`
     (CI, offline, stdlib-only, no PDK and no simulator) re-derive every
     committed record's request files from the template plus the record's own
-    provenance, re-derive its summary files from the envelope, and re-check
+    provenance. The template SHA-256 in `provenance.json` must match the
+    active template or a copy in `sim/ldo-cmos5l-pvt-sweep/testbench/history/`.
+    Keep both revisions there when switching templates so a rollback can
+    reproduce records from either revision. The checks re-derive each
+    record's summary files from the envelope and re-check
     the envelope's recorded input hash against the committed `tb.spice`, its
     `models_lib_sha256` against the committed `corners.lib`, the recorded
     `limits` against the row gates, and the `spec_row` tags. The row-4 one
@@ -206,12 +203,9 @@ Per item:
     target is unratified". That was true of the build it was written against;
     it is **not** true of the pinned `0.9.2` build, which accepts
     `spec_rows` with per-row `ratified` and per-citation `rows`
-    (klayout-tools#2959/#2908) — exactly what item 5 now uses. Issue #225
-    measured the pinned build on a scratch manifest (verdict and negative
-    controls recorded in the item-6 statement below) and cited the campaign;
-    the statement is rewritten accordingly.
+    (klayout-tools#2959/#2908) — exactly what item 5 now uses. Issue #225 used the same per-citation mechanism for the unclamped core.
 
-- **unmet — item 6 (`partial_coverage`; cited, 1 of 2 statistical rows covered, #225)**: see "Item 6 coverage statement" below.
+- **Unmet — item 6** (`partial_coverage`, zero of two statistical rows covered). See the item 6 coverage statement below.
 - **met — item 7 (`pex`, row-4 post-layout delta, #312)**:
   `layout/sg13cmos5l-ldo_core_cmos5l/pex_row4_report.json`, a measured
   `klt pex` testbench-mode report: the ratified row-4 bench re-simulated on
@@ -240,70 +234,22 @@ Per item:
 
 ## Item 6 coverage statement
 
-T1 item 6 covers **every** statistical row of the target spec. DR-0007 classifies two:
+DR-0007 declares two statistical rows. The active manifest retains both declarations and has no item-6 citations for the clamped design.
 
-| Row | Ratification | Monte Carlo evidence | Status for item 6 |
-|---|---|---|---|
-| 2 — Output 1.8 V ±2 % | **Open** (unratified) | `sim/ldo-cmos5l-monte-carlo/` (issue #56): SG13CMOS5L, regulator-only accuracy (ideal 0.90 V reference, reference error excluded), Vin 3.30 V, no load. PDK MOS + `rhigh` mismatch at five process/temperature corners, N = 400 each, fixed seeds, deterministic negative control, per-population `klt yield` reports. Results are in that experiment's record. | **Cited** (#225) — evidence against a **proposed** window, not a ratified one; the grader lists the row under `unratified_rows` covered or not |
-| 8 — Current limit 65–80 mA | **Open** | none: no limiter is integrated in the core yet (#164 implements DR-0017, #190 integrates it) | **Declared a `gap`**, not "no statistical row" |
+| Row | Ratification | Current coverage |
+| --- | --- | --- |
+| 2 — Output 1.8 V ±2 % | Open | Uncovered. A mismatch campaign on the clamped core and ratification of the accuracy window are outstanding (#56). |
+| 8 — Current limit 65–80 mA | Open | Declared gap. The core lacks the limiter needed for a row-8 campaign (#164, #190). |
 
-**What is cited (issue #225).** The manifest declares `spec_rows["6"]` — the
-two DR-0007 statistical rows, row 2 with `ratified: false`, row 8 as a `gap`
-— and cites the campaign record `20261012-093854-934dbd7` under
-`evidence["6"]` as a list of five per-population `klt yield` reports (tt 27
-°C, ff 125 °C, fs −40 °C, sf 125 °C, ss −40 °C; N = 400 each), each claiming
-exactly `dr0007-row2-output`. A yield citation's `content_hash` pin is the
-sha256 of the **sample-set document** the report names (the grader's
-`_yield_samples_content_hash`), not of the report file — the samples are the
-input the staleness gate re-hashes.
+The pinned grader reports item 6 as `unmet` with reason `partial_coverage`.
+Its `uncovered_rows` and `unratified_rows` both contain `dr0007-row2-output`,
+and `declared_gaps` contains `dr0007-row8-current-limit`.
 
-**The measured verdict (live run on the then-pinned `klayout-tools==0.8.0`,
-2026-11-14; the pin moved to 0.9.2 in #210 and the item-6 verdict is
-unchanged there).** Grading this manifest with `klayout-tools==0.8.0` gives
-item 6 `unmet` / `partial_coverage`: all five corner citations grade `met`
-individually, and
-the item's `detail` reports `declared_gaps:
-[dr0007-row8-current-limit]`, `unratified_rows: [dr0007-row2-output]`,
-`uncovered_rows: []` and `row_sources: {"dr0007-row2-output": "asserted"}`.
-The row coverage is asserted by the manifest, not derived from the reports —
-`klt yield` reports carry no `spec_row` tags (unlike the item-5 `klt sim`
-envelope's derived coverage). The grade cannot flip to `met` by citing more:
-a row declared `ratified: false` stays in `unratified_rows` covered or not.
-Two negative controls, run on scratch manifests against that same 0.8.0
-build, confirm the grade is not permissive: a citation whose `rows` names the
-declared-gap row 8 grades `invalid_evidence`, and a `not_applicable` entry
-alongside a declared row set grades `invalid_evidence`. The capability is
-klayout-tools#2908 (closed completed 2026-10-16) as implemented by #2959; it
-ships in the pinned build, and the earlier "there is no way to tell the
-grader" paragraph above this section's history was wrong for it — it is
-superseded by this section, not by silence.
-
-**What `partial_coverage` means, and what it does not.** It means the
-grader's own arithmetic now states the gap: one of two statistical rows is
-covered by machine-graded evidence, the other cannot have any yet. Row 2's
-citations carry the campaign's discipline: N = 400 per corner, per-population
-`sample_size.verdict: sufficient`, fixed seeds recorded in the campaign's
-request documents, and — on the `tt` population, where the campaign attaches
-it — a deterministic negative control graded `detected`. The other four cited
-corner reports declare no negative control, which `klt yield` treats as a
-warning (`not_declared`), not a failure; the multi-citation grade does not
-restate either field per citation, which is why they are disclosed here — a
-grading/disclosure gap filed upstream as klayout-tools#5786 (**open** as of
-this edit), the tracker for why this disclosure has to live in prose. It
-does **not** mean the row is met or
-the block meets its accuracy spec: row 2's evidence is against the **Open**
-±2 % window — provisional by construction, and ratifying it is `spec/` +
-`ratification/` work (#56), never a `signoff/` edit — and row 8 has no
-evidence at all until a limiter exists and its campaign runs. Item 6 stays
-`unmet` while any declared row is a gap or unratified; `t1_met_count` is
-unchanged at 8.
-
-The grader can now express row coverage, so what separates today's citation
-from a future `met` is only evidence: row 2's ratification (two-key review,
-#56) and a row-8 campaign (#164, #190). The per-population `klt yield`
-reports sit beside their sample-set documents, so each report's `samples`
-field resolves relative to the report itself; the experiment's record shows
-what a citation grades to, plus a tamper check on a copy.
+The historical row-2 campaign sampled the unclamped core
+(`08a7b857e1fa`) at five process/temperature corners with 400 samples
+per corner. The clamped core's digest starts with `1b04150c2895`.
+The sample sets, yield reports and negative control remain available for
+reproduction. [Historical Monte Carlo record](../sim/ldo-cmos5l-monte-carlo/records/20261012-093854-934dbd7.md)
 
 ## Claim disclosures the grader cannot make for us
 
@@ -355,16 +301,16 @@ directory's verdict-of-record statement.
   same-layer coupling and no fringe shielding, quasi-static (one
   frequency-independent R and C per net; no skin effect, no
   transmission-line behaviour). The measured parasitic shift at the binding
-  corner (ss / 125 °C / res_bcs) is 237.76 mV extracted vs 237.06 mV
-  schematic, +0.70 mV against a 300 mV target — a statement about this
+  corner (ss / 125 °C / res_wcs) is 274.02 mV extracted vs 273.44 mV
+  schematic, +0.58 mV against a 300 mV target — a statement about this
   lumped model, not about the physical layout.
 - **Item 7's cited report carries a non-null `model_mismatch` that `klt
   signoff` reports but does not grade** (#366). The report's own values:
   `model_mismatch.kind = "model_set"`, `reference_only =
   ["ldo_erramp_cmos5l"]`, `extracted_only = []`; `counts.reference` is
-  `{cap_cmomi: 1, ldo_erramp_cmos5l: 1, rhigh: 3, sg13_hv_nmos: 5,
-  sg13_hv_pmos: 9}` against `counts.extracted` `{cap_cmomi: 1, rhigh: 3,
-  sg13_hv_nmos: 5, sg13_hv_pmos: 128}`; and `flatten_schematic: false`.
+  `{cap_cmomi: 1, ldo_erramp_cmos5l: 1, rhigh: 4, sg13_hv_nmos: 5,
+  sg13_hv_pmos: 12}` against `counts.extracted` `{cap_cmomi: 1, rhigh: 4,
+  sg13_hv_nmos: 5, sg13_hv_pmos: 134}` (card counts of the clamped core); and `flatten_schematic: false`.
   The two halves have different causes. `reference_only =
   ["ldo_erramp_cmos5l"]` is a hierarchy artifact (the hierarchical schematic
   DUT declares the local `.subckt` as a model; the flat extraction has none),
@@ -376,20 +322,22 @@ directory's verdict-of-record statement.
   `.subckt sg13cmos5l_ldo_core_cmos5l` wrapper pins). The repro shape was
   klayout-tools#6971, which upstream closed by adding `--schematic-top`
   (what the stage uses) rather than fixing the flatten path. The
-  `sg13_hv_pmos` 9 vs 128 gap is **not hierarchy and is measured**: it is
-  the card-vs-finger count recorded in `layout/README.md` stage 5 (112
-  pass-array + 12 error-amp + 3 enable + 1 inverter fingers = 128; the
-  committed `*.pex.spice` has 128 `sg13_hv_pmos` cards), the folding
-  `combine_devices` handles on the LVS path; `klt pex`'s `model_mismatch`
-  does not fold. Every nested class matches exactly (`sg13_hv_nmos` 5/5,
-  `rhigh` 3/3, `cap_cmomi` 1/1), and flattening would not change the pmos
-  gap. What supports the citation independently: all 135 schematic-side
-  values match the committed 2026-11-16 fleet record at 1e-9 (so the
-  schematic leg ran the real design netlist), and the extracted leg differs
-  by 0.002–0.067 %, the shape a pure parasitic addition produces. This does
+  `sg13_hv_pmos` 12 vs 134 gap is **not hierarchy**: it is the card-vs-finger
+  count (112 pass-array + 12 error-amp + 3 enable + 1 inverter + 6 clamp
+  fingers = 134), the folding `combine_devices` handles on the LVS path;
+  `klt pex`'s `model_mismatch` does not fold. Every nested class matches
+  (`sg13_hv_nmos` 5/5, `rhigh` 4/4, `cap_cmomi` 1/1). What supports the citation independently: the extracted leg
+  differs from the schematic leg by 0.6 to 1.2 mV on the dropout edge, the
+  shape a pure parasitic addition produces. This does
   not change item 7's grade (`met`), `t1_met_count` or the exit code. If a
   later klt release makes the flatten path usable, re-run `pex-row4` to
   confirm the `ldo_erramp_cmos5l` half only.
+
+## Pass-gate clamp re-evidence (#529)
+
+The clamp (DR-0022) changed both design netlists and the layout. Items 3, 4,
+5, 7, 8 and 11 and the attestations were re-produced. Item 6 now reports
+row 2 uncovered on the clamped core. The overall grade remains 9 of 11.
 
 ## Item 8 pin refresh (#55)
 

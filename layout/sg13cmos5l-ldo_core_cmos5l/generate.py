@@ -83,6 +83,8 @@ MPASS_ROW_PITCH = 31.0
 NET_TRACKS = [
     "VOUT", "VIN", "VSS", "EAOUT", "IBIAS", "TAIL", "G1", "N1", "FB", "MZ", "VREF",
     "EN", "ENB",
+    # pass-gate clamp (#529): Mn3 drain and the diode-string midpoints
+    "ND", "C1", "C2",
 ]
 TRACK_Y0 = -52.0
 TRACK_PITCH = 1.2
@@ -219,7 +221,7 @@ def build() -> c.Builder:
         ("Minn", "pmos", 1, 20.0, 1.0, 93.0, "VREF", "TAIL", "N1"),
         ("Mn1", "nmos", 1, 5.0, 1.0, 100.0, "N1", "VSS", "N1"),
         ("Mn2", "nmos", 1, 5.0, 1.0, 105.0, "N1", "VSS", "G1"),
-        ("Mn3", "nmos", 1, 20.0, 1.0, 110.0, "G1", "VSS", "EAOUT"),
+        ("Mn3", "nmos", 1, 20.0, 1.0, 110.0, "G1", "VSS", "ND"),
     ]
     ota = {}
     for name, flavour, nf, w_f, l_g, x0, g, s, d in ota_spec:
@@ -350,6 +352,45 @@ def build() -> c.Builder:
     rbot = c.draw_rhigh(b, "Rbot", 1.0, 25.43, 7, rbot_x, -107.0, "FB", "VSS")
     riser(b, "FB", rbot_x + 0.5, rbot["pad_a"][3] - 0.2, 1)
     riser(b, "VSS", rbot_x + 7 * stripe_pitch + 0.5, rbot["pad_b"][3] - 0.2, 1)
+
+    # ---------------------------------------------------------------- #
+    # 4b. Pass-gate clamp (#529, DR-0022), in the passive band under Cc where
+    #     no riser corridor or resistor is in use.
+    #     XRg      rhigh w=1u l=6u b=0     Mn3 drain (ND) -> EAOUT
+    #     XMc1..3  sg13_hv_pmos w=30u l=0.5u, diode-connected, 2 fingers x
+    #              15 um. Each body is tied to its own source, so each device
+    #              has its own NWell and tap bar (three different well nets,
+    #              more than NW.b1's 1.8 um apart).
+    # ---------------------------------------------------------------- #
+    clamp_y = -100.0
+    rg = c.draw_rhigh(b, "Rg", 1.0, 6.0, 0, 133.0, clamp_y, "ND", "EAOUT")
+    riser(b, "ND", 133.5, rg["pad_a"][3] - 0.2, 1)
+    # A single stripe has its two heads on one x: jog the top head sideways.
+    pad = rg["pad_b"]
+    b.box(c.L_METAL1, pad[2] - 0.1, pad[1], 135.2, pad[3])
+    riser(b, "EAOUT", 134.85, (pad[1] + pad[3]) / 2, 1)
+    for name, x0, s, d in (("Mc1", 139.0, "VIN", "C1"), ("Mc2", 147.0, "C1", "C2"),
+                           ("Mc3", 155.0, "C2", "EAOUT")):
+        dev = c.draw_mos_row(
+            b, name, "pmos", 2, 15.0, 0.5, x0, clamp_y, d, s, d, draw_well=False
+        )
+        well = (x0 - 2.0, clamp_y - 1.6, dev["activ"][2] + c.NW_C1,
+                clamp_y + 15.0 + c.NW_C1)
+        b.box(c.L_NWELL, *well)
+        b.well_label(s, well[0] + 0.4, well[3] - 0.4)
+        c.draw_tap_bar(b, "nwell", x0 - 1.4, clamp_y + 1.0, x0 - 0.8, clamp_y + 14.0, s)
+        pitch = c.SD_W_UM + 0.5
+        sb, db, gb = dev["source_bus"], dev["drain_bus"], dev["gate_bus"]
+        # The tracks are ABOVE these devices, so a source riser over the row
+        # would cross (and short to) the row's own Metal2 drain bus: take the
+        # source out sideways in Metal1 to the well tie and rise from there.
+        b.box(c.L_METAL1, x0 - 1.3, sb[1], sb[0] + 0.1, sb[3])
+        b.box(c.L_METAL1, x0 - 1.3, clamp_y + 12.0, x0 - 0.9, sb[3])
+        riser(b, s, x0 - 1.1, (sb[1] + sb[3]) / 2, 1)
+        riser(b, d, x0 + pitch + c.SD_W_UM / 2, (db[1] + db[3]) / 2, 2)
+        gx = dev["activ"][2] + 0.75
+        b.box(c.L_METAL1, gb[2], gb[1], gx + 0.35, gb[3])
+        riser(b, d, gx, (gb[1] + gb[3]) / 2, 1)
 
     # ---------------------------------------------------------------- #
     # 5. The trunks themselves, plus the two ports that have no device

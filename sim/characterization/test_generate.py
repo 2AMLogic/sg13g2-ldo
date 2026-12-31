@@ -223,26 +223,27 @@ class GeneratedReportTests(unittest.TestCase):
 
     def test_dropout_censoring_preserved(self):
         m = self.rows[4]["metrics"][0]
-        self.assertEqual(m["n_censored_upper_bound"], 36)
-        self.assertEqual(m["worst_case"]["value"], 0.24)
+        self.assertEqual(m["n_censored_upper_bound"], 25)
+        self.assertEqual(m["worst_case"]["value"], 0.28)
         self.assertFalse(m["worst_case_is_censored"])
 
     def test_iq_unit_conversion_and_the_graded_envelope(self):
         m = self.rows[7]["metrics"][0]
         self.assertEqual(m["unit"], "uA")
-        # Selected record 20261011-051956-eda9285 (G1 pull-down design, #89):
-        # iq_a 2.47221724e-05 A at ss/125C/res_bcs. The #67 record
+        # Selected record 20261231-163603-988cceda (pass-gate clamp, #529):
+        # iq_a 2.47233611e-05 A at ss/125C/res_bcs. The #89 record
+        # 20261011-051956-eda9285 had 2.47221724e-05 A. The #67 record
         # 20261010-025634-60a3e81 had 2.47221613e-05 A and the pre-EN record
         # 20260917-023832-7061e8f 2.47222854e-05 A at the same point.
-        self.assertAlmostEqual(m["worst_case"]["value"], 24.7221724, places=6)
+        self.assertAlmostEqual(m["worst_case"]["value"], 24.7233611, places=6)
         # The graded envelope (issue #317): the tool's own verdict at both load
         # states over the full supply window, worst cases straight off the
-        # fleet record 20261121-001957-ed6b0587.
+        # fleet record 20261231-163546-988cceda.
         nl = self.rows[7]["metrics"][1]
         fl = self.rows[7]["metrics"][2]
         for mm, worst_at, worst_v in (
-                (nl, {"corner": "ss", "temp_c": 125, "res_section": "res_bcs", "vin_v": "3.63"}, 24.49800637241),
-                (fl, {"corner": "ff", "temp_c": 125, "res_section": "res_bcs", "vin_v": "3.63"}, 24.66747352808)):
+                (nl, {"corner": "ss", "temp_c": 125, "res_section": "res_bcs", "vin_v": "3.63"}, 24.7284475),
+                (fl, {"corner": "ff", "temp_c": 125, "res_section": "res_bcs", "vin_v": "2.97"}, 28.6985567)):
             self.assertEqual((mm["unit"], mm["verdict"], mm["n_points"], mm["n_pass"],
                               mm["n_fail"], mm["n_ambiguous"]), ("uA", "pass", 135, 135, 0, 0))
             self.assertAlmostEqual(mm["worst_case"]["value"], worst_v, places=6)
@@ -268,12 +269,12 @@ class GeneratedReportTests(unittest.TestCase):
         for m in line + load:
             self.assertEqual((m["n_points"], m["n_invalid"], m["n_ambiguous"]), (45, 0, 0))
         w0 = ms["line regulation at 0 mA load (Vin 2.97-3.63 V)"]["worst_case"]
-        # #89 record; the #67 record had 0.245757576 at the same point.
-        self.assertAlmostEqual(w0["value"], 0.245772727, places=8)
+        # #529 record; the #89 record had 0.245772727 at the same point.
+        self.assertAlmostEqual(w0["value"], 0.234909091, places=8)
         self.assertEqual(w0["at"], {"corner": "ff", "temp_c": 125, "res_section": "res_wcs"})
         w = ms["load regulation 0-50 mA at Vin = 2.97 V"]["worst_case"]
-        # #89 record; the #67 record had 0.0228481926.
-        self.assertAlmostEqual(w["value"], 0.0228476479, places=8)
+        # #529 record; the #89 record had 0.0228476479.
+        self.assertAlmostEqual(w["value"], 0.0556843167, places=8)
         self.assertIn("legacy", [n for n in ms][0])
         self.assertEqual(self.rows[5]["ratification"]["state"], "open_unratified")
         self.assertEqual(self.rows[5]["verdict"], "pass_partial_coverage")
@@ -498,7 +499,7 @@ class NegativeControls(unittest.TestCase):
     def test_corrupt_numeric_field_even_if_repinned_is_rejected(self):
         # Attacker/accident also updates the pin: non-numeric content still fails.
         p = self.pvt()
-        p.write_text(p.read_text().replace("1.80025256", "NOTANUMBER", 1))
+        p.write_text(p.read_text().replace("1.80023279", "NOTANUMBER", 1))
         selp = self.tmp / "sim/characterization/selection.json"
         sel = json.loads(selp.read_text())
         sel["circuit_record"]["files"]["pvt_csv"]["sha256"] = G.sha256_file(p)
@@ -629,7 +630,7 @@ class NegativeControls(unittest.TestCase):
 
     def test_dc_summary_tamper_fails_pin(self):
         s = self.dc_summary()
-        s.write_text(s.read_text().replace("0.167272727", "0.167272728", 1))
+        s.write_text(s.read_text().replace("0.162575758", "0.162575759", 1))
         self.assert_rejected("differ from pin")
 
     def test_dc_inventory_tamper_fails_pin(self):
@@ -686,7 +687,7 @@ class NegativeControls(unittest.TestCase):
         self.assert_rejected("duplicate corner")
 
     def test_dc_non_finite_value_rejected(self):
-        self.edit_summary(lambda ls: [ls[0], ls[1].replace("2.25169e-05", "nan", 1)] + ls[2:])
+        self.edit_summary(lambda ls: [ls[0], ls[1].replace("2.25194e-05", "nan", 1)] + ls[2:])
         self.assert_rejected("not finite")
 
     def test_dc_invalid_validity_field_rejected(self):
@@ -698,7 +699,7 @@ class NegativeControls(unittest.TestCase):
         self.assert_rejected("columns differ")
 
     def test_dc_disagreement_with_pvt_csv_rejected(self):
-        self.edit_summary(lambda ls: [ls[0], ls[1].replace(",2.24488956e-05,", ",2.34488956e-05,", 1)] + ls[2:])
+        self.edit_summary(lambda ls: [ls[0], ls[1].replace(",2.24488687e-05,", ",2.34488687e-05,", 1)] + ls[2:])
         self.assert_rejected("disagrees with the pinned PVT csv")
 
     def test_dc_invalid_point_is_counted_never_dropped(self):
@@ -725,7 +726,7 @@ class NegativeControls(unittest.TestCase):
         # A 12.5 mA line-regulation value past the 5 mV/V bound (row 5's
         # consumer; not one of the PVT-cross-checked columns, so this is a
         # valid but failing point).
-        self.edit_summary(lambda ls: [ls[0], ls[1].replace("0.156272727", "6.56272727", 1)] + ls[2:])
+        self.edit_summary(lambda ls: [ls[0], ls[1].replace("0.156045455", "6.56272727", 1)] + ls[2:])
         rc, _, err = run_main("--root", str(self.tmp))
         self.assertEqual(rc, 0, err)
         rep = json.loads((self.out / G.REPORT_JSON).read_text())

@@ -41,7 +41,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import dc_metrics as dcm  # noqa: E402
 
-RECORD_ID = "20261011-070111-5391c68"
+RECORD_ID = "20261231-163603-988cceda"
 RECORD_CSV = f"sim/ldo-cmos5l-pvt-sweep/records/{RECORD_ID}.csv"
 RECORD_MD = f"sim/ldo-cmos5l-pvt-sweep/records/{RECORD_ID}.md"
 CORNERS_DIR = f"sim/ldo-cmos5l-pvt-sweep/corners/{RECORD_ID}"
@@ -57,10 +57,10 @@ DESIGN_NETLISTS = [
 # erramp 7982d728...). Both evidence directories are kept unchanged as
 # history.
 DESIGN_PINS = {
-    DESIGN_NETLISTS[0]: "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
-    DESIGN_NETLISTS[1]: "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
+    DESIGN_NETLISTS[0]: "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
+    DESIGN_NETLISTS[1]: "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
 }
-RECORD_CSV_PIN = "b7a41cfeccfe3100758daf0ef8de87ea765ef4d77a1c987aba4d57f373eb6e6d"
+RECORD_CSV_PIN = "1a055e51df43979deb4dc41645e6b469a6833f88ce0bd923246414346aa05b8e"
 OUT_DIR = f"sim/ldo-cmos5l-pvt-sweep/evidence/{RECORD_ID}"
 
 CORNERS = ["tt", "ff", "ss", "sf", "fs"]

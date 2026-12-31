@@ -57,6 +57,9 @@ being present; ratification state is stated per row.
   implementation would make stale. It keeps the row-9 target (`monotonic,
   controlled ramp, inside ±2% within 3 ms of enable`) and every other target
   unchanged, and row 9 stays Open in `DR-0007`.
+- [`DR-0022`](decision-records/DR-0022-sg13cmos5l-pass-gate-clamp.md)
+  — SG13CMOS5L pass-gate clamp keeping the pass PMOS within 3.3 V (#529,
+  Proposed).
 - [`porting-plan.md`](porting-plan.md) — informational port plan from the
   gf180/sky130 siblings; not a spec and not a decision record.
 

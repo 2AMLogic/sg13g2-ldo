@@ -1,0 +1,9 @@
+klt: batch job klt-sim-e27e692262835e9350d5a0e08bb6 submitting to s3://<bucket>/jobs/klt-sim-e27e692262835e9350d5a0e08bb6
+klt sim: batch job klt-sim-e27e692262835e9350d5a0e08bb6: submitted
+klt sim: waiting for capacity: job klt-sim-e27e692262835e9350d5a0e08bb6: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 448 vCPU already running + 512 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 96 vCPU held by 3 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -32 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 349s of 600s capacity wait left
+klt sim: batch job klt-sim-e27e692262835e9350d5a0e08bb6 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-e27e692262835e9350d5a0e08bb6`
+klt sim: batch job klt-sim-e27e692262835e9350d5a0e08bb6 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-e27e692262835e9350d5a0e08bb6: running
+klt sim: batch job klt-sim-e27e692262835e9350d5a0e08bb6 state=running elapsed=31s
+klt sim: batch job klt-sim-e27e692262835e9350d5a0e08bb6: done
+klt: warning: a worker on this batch run read no init file from the request or its home directory. Declare the needed lines in options.ngspice_init to make the request self-contained.

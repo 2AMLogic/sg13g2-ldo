@@ -1,0 +1,5 @@
+.lib mos_ff__res_wcs__cap_typ
+.lib "/tmp/d531.MkZeTJ/pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOShv.lib" mos_ff
+.lib "/tmp/d531.MkZeTJ/pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib" res_wcs
+.lib "/tmp/d531.MkZeTJ/pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.endl mos_ff__res_wcs__cap_typ

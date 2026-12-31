@@ -16,12 +16,14 @@ import sys
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import row_envelope as re_  # noqa: E402
+import row2_envelope as r2  # noqa: E402
 import row4_envelope as r4  # noqa: E402
 import row5_envelope as r5  # noqa: E402
 import row7_envelope as r7  # noqa: E402
@@ -114,6 +116,46 @@ class SkeletonShape(unittest.TestCase):
                 extra_options={"ngspice_options": dict(r7.NGSPICE_OPTIONS),
                                "ngspice_init": list(r7.NGSPICE_INIT)},
                 timeout_s=600))
+
+
+class TemplateHistory(unittest.TestCase):
+    def test_both_revisions_reproduce_after_a_template_rollback(self):
+        # Use the real requests and reports, but switch the active templates
+        # in a scratch tree. Both revisions must survive either selection.
+        records = ((r2, "20261226-081912-b2663cae"),
+                   (r5, "20261123-213711-06bd6576"),
+                   (r7, "20261121-001957-ed6b0587"))
+        clamp = "20261231-163546-988cceda"
+        with tempfile.TemporaryDirectory() as repo, mock.patch.object(re_, "REPO", repo):
+            history = Path(repo, r2.TEMPLATE).parent / "history"
+            shutil.copytree(Path(HERE, "testbench", "history"), history)
+            for driver, base in records:
+                current = Path(repo, driver.TEMPLATE)
+                for revision in ("pre529", "clamp529"):
+                    with self.subTest(row=driver.__name__, active=revision):
+                        shutil.copyfile(history / f"{driver.__name__}_{revision}.spice.tmpl",
+                                        current)
+                        problems = []
+                        for rid in (base, clamp):
+                            driver.check_record(rid, problems)
+                        self.assertEqual(problems, [])
+
+    def test_unknown_template_hash_is_rejected_even_if_the_deck_matches(self):
+        rid = "20261231-163546-988cceda"
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(r2, "ROOT", root):
+            record = Path(root, rid)
+            shutil.copytree(Path(HERE, "row2-envelope", rid), record)
+            path = record / "provenance.json"
+            prov = re_.read_json(path)
+            prov["input_sha256"][r2.TEMPLATE] = "0" * 64
+            path.write_text(json.dumps(prov))
+            files, _ = r2.summary_files(record)
+            re_.write_or_check(record, files, check=False)
+            problems = []
+            r2.check_record(rid, problems)
+            self.assertEqual(problems, [
+                f"{rid}: no template matches provenance input_sha256 for {r2.TEMPLATE}"
+            ])
 
 
 class GateChecks(unittest.TestCase):

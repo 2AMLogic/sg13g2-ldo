@@ -21,13 +21,18 @@ MMinp G1 FB TAIL TAIL pfet L=1U W=20U
 MMinn N1 VREF TAIL TAIL pfet L=1U W=20U
 MMn2 G1 N1 VSS VSS nfet L=1U W=5U
 MMn1 N1 N1 VSS VSS nfet L=1U W=5U
-MMn3 EAOUT G1 VSS VSS nfet L=1U W=20U
+MMn3 ND G1 VSS VSS nfet L=1U W=20U
 XCc EAOUT MZ cap_cmomi W=170U L=30U
 * Rz: rhigh w=1u l=28.81u b=39 (40 stripes) -- deck model 1642671.7 ohm, PDK ngspice model 1700012.2 ohm
 RRz MZ G1 VSS 1642671.666667 rhigh L=1159.42U W=1U
 MMinvp ENB EN VIN VIN pfet L=1U W=1U
 MMinvn ENB EN VSS VSS nfet L=1U W=1U
 MMpd G1 ENB VSS VSS nfet L=1U W=1U
+* Rg: rhigh w=1u l=6u b=0 (1 stripes) -- deck model 8660.0 ohm, PDK ngspice model 8660.0 ohm
+RRg ND EAOUT VSS 8660.000000 rhigh L=6U W=1U
+MMc1 C1 C1 VIN VIN pfet L=0.5U W=30U
+MMc2 C2 C2 C1 C1 pfet L=0.5U W=30U
+MMc3 EAOUT EAOUT C2 C2 pfet L=0.5U W=30U
 MMen EAOUT EN VIN VIN pfet L=0.5U W=40U
 MMbdis IBIAS EN VIN VIN pfet L=0.5U W=5U
 .ENDS sg13cmos5l_ldo_core_cmos5l

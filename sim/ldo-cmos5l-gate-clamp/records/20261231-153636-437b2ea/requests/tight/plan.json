@@ -1,0 +1,61 @@
+{
+ "rid": "20261231-153636-437b2ea",
+ "set": "tight",
+ "requested": 3,
+ "groups": [
+  {
+   "group": "g000_profile_new",
+   "cases": [
+    {
+     "kind": "profile",
+     "variant": "new",
+     "mos": "ss",
+     "res": "bcs",
+     "temp": -40,
+     "vin": 3.63,
+     "load_ohm": 1800,
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 250,
+     "id": "profile_new_ss_-40c_rbcs_v3630mv_r1800_c1000nf_e0_t250ns"
+    }
+   ]
+  },
+  {
+   "group": "g001_residual_new",
+   "cases": [
+    {
+     "kind": "residual",
+     "variant": "new",
+     "mos": "ff",
+     "res": "wcs",
+     "temp": 125,
+     "vin": 3.63,
+     "load_ohm": 36,
+     "cout_nf": 4700,
+     "esr_mohm": 0,
+     "tmax_ns": 25,
+     "id": "residual_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t25ns"
+    }
+   ]
+  },
+  {
+   "group": "g002_short_new",
+   "cases": [
+    {
+     "kind": "short",
+     "variant": "new",
+     "mos": "ff",
+     "res": "wcs",
+     "temp": 125,
+     "vin": 3.63,
+     "load_ohm": 36,
+     "cout_nf": 1000,
+     "esr_mohm": 0,
+     "tmax_ns": 250,
+     "id": "short_new_ff_125c_rwcs_v3630mv_r36_c1000nf_e0_t250ns"
+    }
+   ]
+  }
+ ]
+}

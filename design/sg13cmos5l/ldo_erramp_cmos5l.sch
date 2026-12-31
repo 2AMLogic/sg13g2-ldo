@@ -42,7 +42,7 @@ v {xschem version=3.4.7 file_version=1.3
 *                     |          |                    |
 *                    G1         N1                   OUT ---> (pass gate)
 *                     |          |                    |
-*                   [Mn2]      [Mn1] diode          [Mn3]  G=G1
+*                   [Mn2]      [Mn1] diode          [Mn3]  G=G1 (D via Rg, item 6)
 *                     |          |                    |
 *        VSS ---------+----------+--------------------+
 *
@@ -279,6 +279,20 @@ v {xschem version=3.4.7 file_version=1.3
 *    from the enable alone, and the flattened core copies (loop-gain bench,
 *    LVS reference) only gain one pin on Xamp.
 *
+* 6. PASS-GATE CLAMP (issue #529; DR-0022). Mn3 can drive OUT, which is the
+*    pass PMOS gate, to VSS, putting all of VDD (3.63 V) across a gate rated
+*    3.3 V. Two additions bound VDD - OUT:
+*
+*        VDD --[Mc1]--[Mc2]--[Mc3]--+-- OUT     three diode-connected HV PMOS,
+*                                   |           each body tied to its source
+*        Mn3 drain (ND) ---[Rg]-----+           rhigh w=1u l=6u
+*
+*    The diodes conduct only as VDD - OUT approaches the limit; Rg turns that
+*    current into voltage so Mn3 cannot pull OUT to VSS. Mc* use l=0.5u (the
+*    minimum length the HV 3.3 V VGS rating covers), an exception to item 4's
+*    l >= 1u. Cost: a few uA of Iq and some dropout; evidence in
+*    sim/ldo-cmos5l-gate-clamp/.
+*
 * NO CURRENT LIMIT, NO SOFT START, NO START-UP CIRCUIT. Same scope boundary
 * the SG13G2 branch drew; phases 3/4 and later increments own those.
 * DR-0001's carried-forward |Vsg| <= 3.3 V constraint binds whatever
@@ -354,7 +368,7 @@ N 1120 1000 1170 1000 {}
 C {lab_pin.sym} 1170 1000 0 0 {name=l28 lab=VSS}
 C {sg13cmos5l_pr/sg13_hv_nmos.sym} 1400 1000 0 0 {name=Mn3 model=sg13_hv_nmos w=20u l=1u ng=1 m=1}
 N 1420 970 1420 910 {}
-C {lab_pin.sym} 1420 910 0 0 {name=l29 lab=OUT}
+C {lab_pin.sym} 1420 910 0 0 {name=l29 lab=ND}
 N 1420 1030 1420 1090 {}
 C {lab_pin.sym} 1420 1090 0 0 {name=l30 lab=VSS}
 N 1380 1000 1340 1000 {}
@@ -398,6 +412,38 @@ N 1980 1000 1940 1000 {}
 C {lab_pin.sym} 1940 1000 0 0 {name=l47 lab=ENB}
 N 2020 1000 2070 1000 {}
 C {lab_pin.sym} 2070 1000 0 0 {name=l48 lab=VSS}
+C {sg13cmos5l_pr/rhigh.sym} 2300 1000 0 0 {name=Rg model=rhigh body=VSS w=1e-6 l=6e-6 b=0 m=1}
+N 2300 970 2300 910 {}
+C {lab_pin.sym} 2300 910 0 0 {name=l49 lab=ND}
+N 2300 1030 2300 1090 {}
+C {lab_pin.sym} 2300 1090 0 0 {name=l50 lab=OUT}
+C {sg13cmos5l_pr/sg13_hv_pmos.sym} 2600 200 0 0 {name=Mc1 model=sg13_hv_pmos w=30u l=0.5u ng=1 m=1}
+N 2620 170 2620 110 {}
+C {lab_pin.sym} 2620 110 0 0 {name=l51 lab=VDD}
+N 2620 230 2620 290 {}
+C {lab_pin.sym} 2620 290 0 0 {name=l52 lab=C1}
+N 2580 200 2540 200 {}
+C {lab_pin.sym} 2540 200 0 0 {name=l53 lab=C1}
+N 2620 200 2670 200 {}
+C {lab_pin.sym} 2670 200 0 0 {name=l54 lab=VDD}
+C {sg13cmos5l_pr/sg13_hv_pmos.sym} 2600 600 0 0 {name=Mc2 model=sg13_hv_pmos w=30u l=0.5u ng=1 m=1}
+N 2620 570 2620 510 {}
+C {lab_pin.sym} 2620 510 0 0 {name=l55 lab=C1}
+N 2620 630 2620 690 {}
+C {lab_pin.sym} 2620 690 0 0 {name=l56 lab=C2}
+N 2580 600 2540 600 {}
+C {lab_pin.sym} 2540 600 0 0 {name=l57 lab=C2}
+N 2620 600 2670 600 {}
+C {lab_pin.sym} 2670 600 0 0 {name=l58 lab=C1}
+C {sg13cmos5l_pr/sg13_hv_pmos.sym} 2600 1000 0 0 {name=Mc3 model=sg13_hv_pmos w=30u l=0.5u ng=1 m=1}
+N 2620 970 2620 910 {}
+C {lab_pin.sym} 2620 910 0 0 {name=l59 lab=C2}
+N 2620 1030 2620 1090 {}
+C {lab_pin.sym} 2620 1090 0 0 {name=l60 lab=OUT}
+N 2580 1000 2540 1000 {}
+C {lab_pin.sym} 2540 1000 0 0 {name=l61 lab=OUT}
+N 2620 1000 2670 1000 {}
+C {lab_pin.sym} 2670 1000 0 0 {name=l62 lab=C2}
 C {ipin.sym} -400 100 0 0 {name=p1 lab=INP}
 C {ipin.sym} -400 200 0 0 {name=p2 lab=INN}
 C {opin.sym} -400 300 0 0 {name=p3 lab=OUT}

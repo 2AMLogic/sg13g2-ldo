@@ -1,0 +1,108 @@
+{
+ "points": [
+  {
+   "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
+   "corner_status": "pass",
+   "error_diagnostics": 0,
+   "iq_i0_v2v97_a": 2.349230426918e-05,
+   "iq_i0_v2v97_a_status": "pass",
+   "iq_i0_v3v30_a": 2.349785761302e-05,
+   "iq_i0_v3v30_a_status": "pass",
+   "iq_i0_v3v63_a": 2.350236986911e-05,
+   "iq_i0_v3v63_a_status": "pass",
+   "iq_i50m_v2v97_a": 2.513998328169e-05,
+   "iq_i50m_v2v97_a_status": "pass",
+   "iq_i50m_v3v30_a": 2.508853530875e-05,
+   "iq_i50m_v3v30_a_status": "pass",
+   "iq_i50m_v3v63_a": 2.506126103957e-05,
+   "iq_i50m_v3v63_a_status": "pass",
+   "mos": "ss",
+   "n_steps_reported": 6,
+   "res_section": "res_typ",
+   "steps_all_ok": true,
+   "temp_c": 125
+  },
+  {
+   "corner_id": "mos_tt__res_typ__cap_typ/novdd/27C",
+   "corner_status": "pass",
+   "error_diagnostics": 0,
+   "iq_i0_v2v97_a": 2.283261913378e-05,
+   "iq_i0_v2v97_a_status": "pass",
+   "iq_i0_v3v30_a": 2.284041706323e-05,
+   "iq_i0_v3v30_a_status": "pass",
+   "iq_i0_v3v63_a": 2.284709406754e-05,
+   "iq_i0_v3v63_a_status": "pass",
+   "iq_i50m_v2v97_a": 2.301104103575e-05,
+   "iq_i50m_v2v97_a_status": "pass",
+   "iq_i50m_v3v30_a": 2.301524695281e-05,
+   "iq_i50m_v3v30_a_status": "pass",
+   "iq_i50m_v3v63_a": 2.301972082824e-05,
+   "iq_i50m_v3v63_a_status": "pass",
+   "mos": "tt",
+   "n_steps_reported": 6,
+   "res_section": "res_typ",
+   "steps_all_ok": true,
+   "temp_c": 27
+  }
+ ],
+ "summary": {
+  "all_graded_measurements_pass": true,
+  "all_graded_strictly_below_target": true,
+  "coordinates_exactly_once": true,
+  "corner_status_counts": {
+   "pass": 2
+  },
+  "definitive": false,
+  "envelope_status": "pass",
+  "error_diagnostics_total": 0,
+  "errored": 0,
+  "exclusions": [
+   "ideal 0.90 V reference: no on-chip reference-generator current is included",
+   "ideal 2 uA IBIAS sink: no on-chip bias-generator current is included (the sunk 2 uA itself flows through the core and IS included)",
+   "evidence is for the core WITHOUT the #190 current limiter",
+   "schematic level, corner grid only, no Monte Carlo (DR-0007 classifies the row deterministic)"
+  ],
+  "failed": 0,
+  "graded_declarations_exactly_once": true,
+  "graded_measurements": [
+   "iq_i0_v2v97_a",
+   "iq_i50m_v2v97_a",
+   "iq_i0_v3v30_a",
+   "iq_i50m_v3v30_a",
+   "iq_i0_v3v63_a",
+   "iq_i50m_v3v63_a"
+  ],
+  "inconclusive": 0,
+  "iq_definition": "|i(VIN)| - Iload per (Vin, Iload) operating point; the same quantity the legacy evidence base recorded as iq_a (includes the 2 uA mirror-reference leg and the divider standing current, excludes the load)",
+  "margin_fullload_ua": 4.86001671831,
+  "margin_noload_ua": 6.497630130890002,
+  "measurements_with_limits": 6,
+  "n_corners_reported": 2,
+  "n_expected": 2,
+  "passed": 2,
+  "probe": true,
+  "record_id": "20261231-172513-3baa5c70-probe",
+  "solver_convergence_setting_a": 5.003100000000001e-11,
+  "solver_convergence_setting_note": "NOT an error bound. The request pins .options reltol/abstol of the 'standard' profile; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. For the standard profile (reltol=1e-9 abstol=1e-15) the threshold at the largest current is ~5e-11 A (0.0002 % of the 30 uA limit). Full-load Iq is graded as a derived expr inside ngspice (klt sim analysis_steps, klayout-tools #2482), never as an offline subtraction. The observed change under tighter tolerances is a separate, measured quantity: see the paired record's row7-pair.json",
+  "solver_profile": "standard",
+  "target_iq_ua": 30.0,
+  "worst_fullload": {
+   "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
+   "iq_a": 2.513998328169e-05,
+   "iq_ua": 25.13998328169,
+   "measurement": "iq_i50m_v2v97_a",
+   "mos": "ss",
+   "res_section": "res_typ",
+   "temp_c": 125
+  },
+  "worst_noload": {
+   "corner_id": "mos_ss__res_typ__cap_typ/novdd/125C",
+   "iq_a": 2.350236986911e-05,
+   "iq_ua": 23.502369869109998,
+   "measurement": "iq_i0_v3v63_a",
+   "mos": "ss",
+   "res_section": "res_typ",
+   "temp_c": 125
+  }
+ }
+}

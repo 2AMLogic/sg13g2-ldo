@@ -1,0 +1,5 @@
+klt: batch job klt-sim-04c1780fcc500c686dfcf40e2b5e submitting to s3://<bucket>/jobs/klt-sim-04c1780fcc500c686dfcf40e2b5e
+klt sim: batch job klt-sim-04c1780fcc500c686dfcf40e2b5e: submitted
+klt sim: batch job klt-sim-04c1780fcc500c686dfcf40e2b5e launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-04c1780fcc500c686dfcf40e2b5e`
+klt sim: batch job klt-sim-04c1780fcc500c686dfcf40e2b5e: failed
+klt sim: batch job klt-sim-04c1780fcc500c686dfcf40e2b5e returned 2 corners (mos_ss__res_typ__cap_typ/novdd/-40C, mos_ss__res_wcs__cap_typ/novdd/-40C) that ran and errored; a plain --resume reuses them as they are (--resume --retry-errored re-runs each unit at most once)

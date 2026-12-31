@@ -464,7 +464,7 @@ class CommittedRecords(unittest.TestCase):
     def test_a_changed_pdk_pin_makes_the_cited_record_stale(self):
         # Scratch repo holding only the pin and the record's hashed inputs; the
         # record pins the projection of the REAL pin, the scratch pin differs.
-        rid = self.records()[0]
+        rid = "20261231-163546-988cceda"  # current inputs (#529)
         repo = os.path.join(self.tmp, "repo")
         for rel in [ev.PDK_PIN] + list(ev.INPUTS):
             os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True)
@@ -695,8 +695,8 @@ class SignoffItem5Coupling(Item5CitationFixture, unittest.TestCase):
     itself is the shared item5_citation_fixture (issue #381).
     """
 
-    RID = "20261121-001957-ed6b0587"             # the standard, cited matrix
-    TIGHT = "20261123-120423-ca4c931d"           # definitive tight-1e-10 pair
+    RID = "20261231-163546-988cceda"             # the standard, cited matrix
+    TIGHT = "20261231-164806-988cceda"           # definitive tight-1e-10 pair
 
     EV = ev
     ROW_ID = ev.ROW7_ID

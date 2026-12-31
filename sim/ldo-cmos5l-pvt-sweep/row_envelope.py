@@ -43,6 +43,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -573,6 +574,19 @@ def load_record(record_dir, rid, problems):
     return tuple(docs)
 
 
+def recorded_template(prov, template_rel):
+    """Find the exact revision for replay. Citations still use stale_inputs()
+    to check the active template at the recorded path."""
+    current = Path(REPO, template_rel)
+    recorded = (prov.get("input_sha256") or {}).get(template_rel)
+    if recorded == sha256_file(current):
+        return current
+    for path in sorted((current.parent / "history").glob("*.spice.tmpl")):
+        if recorded == sha256_file(path):
+            return path
+    return None
+
+
 def check_request_and_summary(record_dir, rid, problems, *, report, prov, slug,
                               request_files_fn, template_rel,
                               summarise_report, summary_md):
@@ -582,11 +596,13 @@ def check_request_and_summary(record_dir, rid, problems, *, report, prov, slug,
     load_record returned). With no readable report there is no summary to
     compare -- the request is still reconstructed and None comes back."""
     cs = coords(prov.get("probe", False))
-    with open(os.path.join(REPO, template_rel)) as f:
-        template_text = f.read()
-    want = request_files_fn(prov["substitutions"], cs, template_text)
-    problems += [f"{rid}: request {b}"
-                 for b in write_or_check(record_dir, want, check=True)]
+    template = recorded_template(prov, template_rel)
+    if template is None:
+        problems.append(f"{rid}: no template matches provenance input_sha256 for {template_rel}")
+    else:
+        want = request_files_fn(prov["substitutions"], cs, template.read_text())
+        problems += [f"{rid}: request {b}"
+                     for b in write_or_check(record_dir, want, check=True)]
     if report is None:
         return None
     files, summ = summary_files_from(report, prov, slug, summarise_report,

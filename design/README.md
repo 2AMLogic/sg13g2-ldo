@@ -382,6 +382,10 @@ DR-0002 Decision (b):
   source at `VSS`, drain at `OUT`, loaded by the `Mload2` `sg13_hv_pmos`
   current source from the rail.
 - **Compensation** — `Cc` (MoM) in series with `Rz` from `OUT` back to `G1`.
+- **Pass-gate clamp** (#529, DR-0022) — `Rg` (`rhigh` w=1u l=6u) between
+  `Mn3`'s drain and `OUT`, plus three diode-connected `sg13_hv_pmos`
+  `Mc1`..`Mc3` (w=30u l=0.5u, body on own source) from the rail to `OUT`, so
+  the amplifier cannot pull the pass gate more than 3.3 V below `VIN`.
 - **Disable pull-down** (#89) — `Mpd` (`sg13_hv_nmos` w=1u l=1u) from `G1`
   to `VSS`, gated by `ENB` from a local `Minvp`/`Minvn` inverter on `EN`.
   Off when enabled; holds `Mn3` off when `EN` is low, so the disabled supply

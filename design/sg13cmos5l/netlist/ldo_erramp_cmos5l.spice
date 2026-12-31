@@ -10,10 +10,14 @@ XMinp G1 INP TAIL TAIL sg13_hv_pmos w=20u l=1u ng=1 m=1
 XMinn N1 INN TAIL TAIL sg13_hv_pmos w=20u l=1u ng=1 m=1
 XMn2 G1 N1 VSS VSS sg13_hv_nmos w=5u l=1u ng=1 m=1
 XMn1 N1 N1 VSS VSS sg13_hv_nmos w=5u l=1u ng=1 m=1
-XMn3 OUT G1 VSS VSS sg13_hv_nmos w=20u l=1u ng=1 m=1
+XMn3 ND G1 VSS VSS sg13_hv_nmos w=20u l=1u ng=1 m=1
 XCc OUT MZ cap_cmomi w=170e-6 l=30e-6 mmin=1 mmax=4 feed=double subblock=0 m=1 mm_ok=1
 XRz MZ G1 VSS rhigh w=1e-6 l=28.81e-6 m=1 b=39
 XMinvp ENB EN VDD VDD sg13_hv_pmos w=1u l=1u ng=1 m=1
 XMinvn ENB EN VSS VSS sg13_hv_nmos w=1u l=1u ng=1 m=1
 XMpd G1 ENB VSS VSS sg13_hv_nmos w=1u l=1u ng=1 m=1
+XRg ND OUT VSS rhigh w=1e-6 l=6e-6 m=1 b=0
+XMc1 C1 C1 VDD VDD sg13_hv_pmos w=30u l=0.5u ng=1 m=1
+XMc2 C2 C2 C1 C1 sg13_hv_pmos w=30u l=0.5u ng=1 m=1
+XMc3 OUT OUT C2 C2 sg13_hv_pmos w=30u l=0.5u ng=1 m=1
 .ends

@@ -397,7 +397,7 @@ EOF
 }
 # Topology mutation: move Mn3's gate off G1 onto N1. Nothing about the drawn
 # geometry changes -- only the reference's claim about which net drives it.
-control topology-control 's/^MMn3 EAOUT G1 VSS VSS/MMn3 EAOUT N1 VSS VSS/' \
+control topology-control 's/^MMn3 ND G1 VSS VSS/MMn3 ND N1 VSS VSS/' \
   "Mn3 gate G1 -> N1"
 # Parameter mutation: Mpass 1% narrower (2800 -> 2772 um). A 1% error is the
 # scale a mis-counted finger row would NOT produce -- it is deliberately
@@ -418,6 +418,9 @@ control parameter-control 's/^MMpass \(.*\) W=2800U/MMpass \1 W=2772U/' \
 # The G1 disable pull-down (#89): a reference without it must not match the
 # layout that draws it.
 control pulldown-presence-control '@drop:^MMpd ' "Mpd deleted from the reference"
+# The pass-gate clamp (#529): neither half may go missing unnoticed.
+control clamp-diode-control '@drop:^MMc2 ' "Mc2 deleted from the reference"
+control clamp-resistor-control 's/^RRg ND EAOUT/RRg ND G1/' "Rg EAOUT -> G1"
 control cap-presence-control '@drop:^XCc ' "Cc deleted from the reference"
 control cap-topology-control 's/^XCc EAOUT MZ/XCc EAOUT G1/' "Cc MZ -> G1"
 control cap-parameter-control 's/^XCc \(.*\)W=170U L=30U/XCc \1W=85U L=30U/' \

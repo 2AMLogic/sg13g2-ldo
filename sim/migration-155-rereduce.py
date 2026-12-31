@@ -47,7 +47,9 @@ import item5_grid  # noqa: E402
 import row10_margins as rm  # noqa: E402
 
 NEW_PVT = "20261012-060932-c53f0177"
-OLD_PVT = ev.RECORD_ID
+# The old-pin record this comparison is about, fixed: item5_evidence.RECORD_ID
+# follows the currently selected record (#529 moved it).
+OLD_PVT = "20261011-070111-5391c68"
 NEW_DOE = "20261012-080951-142dac4a"
 OLD_DOE = rm.DATASETS["doe"]["record_id"]
 

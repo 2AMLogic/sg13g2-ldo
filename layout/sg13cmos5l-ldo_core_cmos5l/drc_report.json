@@ -232,7 +232,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:06d92e1aadb8b51614016f2f5d953c8bd0674380267f8ab90c2b0cca59576629",
+      "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
       "role": "layout"
     },
     "klayout_version_mismatch": false

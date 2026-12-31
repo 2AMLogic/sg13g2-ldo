@@ -1,0 +1,149 @@
+{
+ "rid": "20261231-153636-437b2ea",
+ "set": "tight",
+ "requested": 3,
+ "limit_v": 3.3,
+ "git_sha": "0fbcd5121153f464c697b8bd0b081fa7208434ef",
+ "client_klt": "klt 0.10.18.dev19+gfea19da94d5e",
+ "pdk_pinned_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+ "source_sha256": {
+  "sim/ldo-cmos5l-gate-clamp/clamp_campaign.py": "27341737dc6de9a919a5d645155b05802c634a12af8b728f1607c8cae4c62b1f",
+  "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
+  "sim/ldo-cmos5l-gate-clamp/control_core_8a515b27.spice": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+  "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice": "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804"
+ },
+ "jobs": [
+  {
+   "group": "g000_profile_new",
+   "job_id": "klt-sim-70be0bc5c02e731bb9db27e0536f",
+   "runner_klt_version": "0.10.9",
+   "ngspice_version": null,
+   "models_lib_sha256": "d7faff1ff86b7c5af38cadf98e11f325eaa82f06bc657d148df7cc0c3b9b60b4"
+  },
+  {
+   "group": "g001_residual_new",
+   "job_id": "klt-sim-e27e692262835e9350d5a0e08bb6",
+   "runner_klt_version": "0.10.9",
+   "ngspice_version": null,
+   "models_lib_sha256": "98e6ee6e63f1e27407d0646ab59b434c87bef71a6974f5773753cd0026e2baf7"
+  },
+  {
+   "group": "g002_short_new",
+   "job_id": "klt-sim-5ba56b63baa138fc6950d1ee12f1",
+   "runner_klt_version": "0.10.9",
+   "ngspice_version": null,
+   "models_lib_sha256": "98e6ee6e63f1e27407d0646ab59b434c87bef71a6974f5773753cd0026e2baf7"
+  }
+ ],
+ "errors": [],
+ "summary": {
+  "new/profile/top/mpass": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 2.948617851512216,
+   "case": "profile_new_ss_-40c_rbcs_v3630mv_r1800_c1000nf_e0_t250ns",
+   "peak_t_s": "0.001005249878481251"
+  },
+  "new/profile/top/mc1": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.982872698818309,
+   "case": "profile_new_ss_-40c_rbcs_v3630mv_r1800_c1000nf_e0_t250ns",
+   "peak_t_s": "0.001005249878481251"
+  },
+  "new/profile/top/mc2": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.982872592180652,
+   "case": "profile_new_ss_-40c_rbcs_v3630mv_r1800_c1000nf_e0_t250ns",
+   "peak_t_s": "0.001005249878481251"
+  },
+  "new/profile/top/mc3": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.982872560513255,
+   "case": "profile_new_ss_-40c_rbcs_v3630mv_r1800_c1000nf_e0_t250ns",
+   "peak_t_s": "0.001005249878481251"
+  },
+  "new/residual/top/mpass": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 2.461178036690831,
+   "case": "residual_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t25ns",
+   "peak_t_s": "0.001058091202437106"
+  },
+  "new/residual/top/mc1": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.8203926788969809,
+   "case": "residual_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t25ns",
+   "peak_t_s": "0.001058091202437106"
+  },
+  "new/residual/top/mc2": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.8203926788969351,
+   "case": "residual_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t25ns",
+   "peak_t_s": "0.001058091202437106"
+  },
+  "new/residual/top/mc3": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.8203926788969149,
+   "case": "residual_new_ff_125c_rwcs_v3630mv_r36_c4700nf_e0_t25ns",
+   "peak_t_s": "0.001058091202437106"
+  },
+  "new/short/top/mpass": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 2.467013559177979,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c1000nf_e0_t250ns",
+   "peak_t_s": "0.001084740725741646"
+  },
+  "new/short/top/mc1": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.8223378530593557,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c1000nf_e0_t250ns",
+   "peak_t_s": "0.001084740725741646"
+  },
+  "new/short/top/mc2": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.8223378530593362,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c1000nf_e0_t250ns",
+   "peak_t_s": "0.001084740725741646"
+  },
+  "new/short/top/mc3": {
+   "rows": 1,
+   "pass": 1,
+   "fail": 0,
+   "missing": 0,
+   "peak_v": 0.8223378530592871,
+   "case": "short_new_ff_125c_rwcs_v3630mv_r36_c1000nf_e0_t250ns",
+   "peak_t_s": "0.001084740725741646"
+  }
+ }
+}
