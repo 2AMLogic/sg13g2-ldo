@@ -384,6 +384,26 @@ _MODEL_FAIL_RE = re.compile(
     r"Unknown model type|fatal error", re.IGNORECASE)
 
 
+def recorded_netlist(rid):
+    """The design netlist revision record `rid` overrode: the committed one, or
+    a superseded one kept under testbench/history/ (#529), picked by the 1x/1x
+    copy digest in the record's manifest (that copy is the netlist itself). A
+    record matching neither is checked against the committed netlist and reads
+    stale."""
+    current = os.path.join(HERE, "..", "..", "design", "sg13cmos5l", "netlist",
+                           "ldo_core_cmos5l.spice")
+    history = os.path.join(HERE, "testbench", "history")
+    recorded = {m.get("design_netlist_sha256") for m in _manifest(rid)
+                if os.path.basename(m.get("design_netlist", "")) == design_copy_name(BASELINE_KEY)}
+    candidates = [current] + [os.path.join(history, n) for n in sorted(os.listdir(history))
+                              if n.endswith(".spice")]
+    for path in candidates:
+        digest = sha256_file(path, 64)
+        if any(r and digest.startswith(r) for r in recorded):
+            return path
+    return current
+
+
 def deck_provenance(record, corners_dir):
     """{point_id: (ok, why)} -- from the committed fleet provenance, that
     the override is what the worker simulated, per deck:
@@ -400,8 +420,7 @@ def deck_provenance(record, corners_dir):
     pts = os.path.join(prov, "points.tsv")
     if not os.path.isfile(pts):
         return out
-    with open(os.path.join(HERE, "..", "..", "design", "sg13cmos5l", "netlist",
-                           "ldo_core_cmos5l.spice"), encoding="utf-8", newline="") as fh:
+    with open(recorded_netlist(record), encoding="utf-8", newline="") as fh:
         committed = fh.read()
     want = {}
     for rdiv, cc in POINTS:
@@ -748,8 +767,7 @@ def record_md_text(rid):
     copies = {}
     for m in manifest:
         copies.setdefault(os.path.basename(m["design_netlist"]), m["design_netlist_sha256"])
-    committed_sha = sha256_file(os.path.join(sim, "..", "..", "design", "sg13cmos5l", "netlist",
-                                             "ldo_core_cmos5l.spice"), 16)
+    committed_sha = sha256_file(recorded_netlist(rid), 16)
     pdk = manifest[0]["pdk"] if manifest else "unknown"
     git_sha = rid.split("-")[2] if rid.count("-") >= 2 else "unknown"
     prov = os.path.join(sim, "corners", rid, "_batch")
