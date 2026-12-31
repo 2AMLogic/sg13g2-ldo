@@ -33,13 +33,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:2d09fcd98fa9ffde88d02ec01deb0a2ff49072493aa3523ad8d305ace75481b7",
+        "content_hash": "sha256:a8854b79a5ec0e0dc6de9ffa253d19acd12a81126f135bc50d2c4b77188ce555",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:2d09fcd98fa9ffde88d02ec01deb0a2ff49072493aa3523ad8d305ace75481b7",
+          "content_hash": "sha256:a8854b79a5ec0e0dc6de9ffa253d19acd12a81126f135bc50d2c4b77188ce555",
           "input_verified": true,
           "members": [
             {
@@ -47,7 +47,7 @@
                 "path": "design/README.md",
                 "scope": "repo"
               },
-              "content_hash": "sha256:ee06d9f1714b4fc7d04cafab58f856c78da407d0548387dfd8f420153f151760",
+              "content_hash": "sha256:434fdbc1082a70c1bc27680fb18b06125e69c1d0c2a3eeeefe995c4a3bed31a2",
               "status": "verified"
             },
             {
@@ -79,7 +79,7 @@
                 "path": "design/sg13cmos5l/ldo_erramp_cmos5l.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:3edb4c9f395cca18144bf1adc2ffad1ee2742e2c5f46754ced29a41c57f97f6b",
+              "content_hash": "sha256:0fb9d25458ab9b300ca2601a77d4409e615c82f170be9ede89279c4fee30cb20",
               "status": "verified"
             },
             {
@@ -111,7 +111,7 @@
                 "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+              "content_hash": "sha256:1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
               "status": "verified"
             },
             {
@@ -119,7 +119,7 @@
                 "path": "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
+              "content_hash": "sha256:907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
               "status": "verified"
             },
             {
@@ -181,7 +181,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:564df1dcde52c733605925a1e8edb6ce29e1f9cb134313de68b577ff72fd589b",
+        "content_hash": "sha256:5b86ee41a2a2f448cce4c6a2138df89c721a61de2db9137a5feac371ee5ade90",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -190,7 +190,7 @@
             "path": "signoff/evidence/item2-layout.inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:564df1dcde52c733605925a1e8edb6ce29e1f9cb134313de68b577ff72fd589b",
+          "content_hash": "sha256:5b86ee41a2a2f448cce4c6a2138df89c721a61de2db9137a5feac371ee5ade90",
           "input_verified": true,
           "summary": "The SG13CMOS5L layout GDS stream and its generator are committed; every constituent hash matches the inventory. Freshness/identity only: DRC/LVS/ERC are the separate item 3/4/11 citations.",
           "source": "signoff/evidence/item2-layout.inventory.json"
@@ -212,7 +212,7 @@
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:06d92e1aadb8b51614016f2f5d953c8bd0674380267f8ab90c2b0cca59576629",
+        "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -274,7 +274,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:03e88f9d7801813527c7b4494f8406b2ef8e808a5b1bfbbffbe8405884593937",
+        "content_hash": "sha256:6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
         "input_verified": true,
         "exit_status": 0
       }
@@ -294,7 +294,7 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "sim/ldo-cmos5l-pvt-sweep/row4-envelope/20261116-080410-7ade0c8f/report.json",
+          "citation": "sim/ldo-cmos5l-pvt-sweep/row4-envelope/20261231-154006-0fbcd512/report.json",
           "rows": [
             "dr0007-row4-dropout"
           ],
@@ -422,14 +422,14 @@
         "command": null,
         "kind": "pex",
         "check_status": "pass",
-        "content_hash": "sha256:06d92e1aadb8b51614016f2f5d953c8bd0674380267f8ab90c2b0cca59576629",
+        "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
         "input_verified": null,
         "exit_status": 0,
         "pex_inputs": [
           {
             "role": "testbenches[0].request",
             "path": ".klt/pex-row4-request/request.json",
-            "sha256": "sha256:b7143b7571e310b8cc354558750fcab63be9e5f8f4fe327834ccd25f977846f7",
+            "sha256": "sha256:34228ed5aa83d74bb3025697b3f047adbdfd5dd5deb6ce5f0dd42924132e2a4d",
             "status": "unverifiable"
           },
           {
@@ -441,13 +441,13 @@
           {
             "role": "testbenches[0].schematic_netlist",
             "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-            "sha256": "sha256:08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+            "sha256": "sha256:1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
             "status": "verified"
           },
           {
             "role": "reference_netlist",
             "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-            "sha256": "sha256:08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+            "sha256": "sha256:1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
             "status": "verified"
           }
         ],
@@ -473,7 +473,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:05b12eb3c0a409d10247d27641e63558c63eee48882ba6c29865cc8cf8c446ff",
+        "content_hash": "sha256:c67456cf0a92b40a2c105c5eb57585b4cd2d671766bc65cb8c37241e130761f4",
         "input_verified": null,
         "exit_status": 0,
         "attestation": {
@@ -573,7 +573,7 @@
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:06d92e1aadb8b51614016f2f5d953c8bd0674380267f8ab90c2b0cca59576629",
+        "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
@@ -582,7 +582,7 @@
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:06d92e1aadb8b51614016f2f5d953c8bd0674380267f8ab90c2b0cca59576629",
+            "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
             "input_verified": true,
             "exit_status": 0
           },
@@ -591,7 +591,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:03e88f9d7801813527c7b4494f8406b2ef8e808a5b1bfbbffbe8405884593937",
+            "content_hash": "sha256:6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
             "input_verified": true,
             "exit_status": 0
           }
@@ -608,11 +608,15 @@
           "tapcell_master": null,
           "power_connectivity_status": "unchecked",
           "ties_checked_by_assertion": [
+            "erc.missing_tie:[\"nwell_tie_C1\"]",
+            "erc.missing_tie:[\"nwell_tie_C2\"]",
             "erc.missing_tie:[\"nwell_tie_TAIL\"]",
             "erc.missing_tie:[\"nwell_tie_VIN\"]",
             "erc.missing_tie:[\"substrate_tie_VSS\"]"
           ],
           "ties_checked_by_well_assertion": [
+            "erc.missing_tie:[\"nwell_tie_C1\"]",
+            "erc.missing_tie:[\"nwell_tie_C2\"]",
             "erc.missing_tie:[\"nwell_tie_TAIL\"]",
             "erc.missing_tie:[\"nwell_tie_VIN\"]",
             "erc.missing_tie:[\"substrate_tie_VSS\"]"

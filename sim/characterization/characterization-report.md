@@ -18,7 +18,7 @@
 - Circuit record (explicitly selected, hash-pinned): `ldo-cmos5l-pvt-sweep` / `20261231-163603-988cceda`
 - Bare-device context record: `20260909-220347-ed18110` (never used as a closed-loop measurement)
 - Startup campaign (explicitly selected, hash-pinned, proposed methodology): `20261231-163602-988cced` stage `grid`
-- Selection file: `sim/characterization/selection.json` sha256 `97e20c076de925d2b203c8ec31c5f6f35368d0e9414372b4e5f7926fda8ce7a9`
+- Selection file: `sim/characterization/selection.json` sha256 `d3283e1a66d6828df78f8a2d7875472fb87c0407f557a543634bea28354054c8`
 - Design freshness: **current**
 
 | Role | Path | sha256 | Pinned |
