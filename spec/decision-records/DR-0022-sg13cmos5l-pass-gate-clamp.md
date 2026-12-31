@@ -56,6 +56,6 @@ each clamp device for every case.
 `XMn3`'s drain and the enable devices keep their earlier stress posture
 (DR-0008 addendum). Row 8 (current limit, short survival) and row 9 (startup)
 keep their own evidence requirements; #190 remains the limiter integration.
-The body diodes and the MOS `V_DS` rating were not newly assessed. No mismatch
-Monte Carlo was run on the clamp, and the item-6 Monte Carlo yield evidence
-cited by `signoff/` still describes the unclamped core.
+The body diodes and the MOS `V_DS` rating were not newly assessed. The mismatch Monte Carlo record is historical evidence for the unclamped
+core. The active item-6 signoff declaration leaves row 2 uncovered until
+a mismatch campaign exercises the clamped design.

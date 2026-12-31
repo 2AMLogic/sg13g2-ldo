@@ -1,5 +1,14 @@
 """Offline tests for clamp_campaign.py: no simulator, no PDK."""
+import contextlib
+import csv
+import io
+import json
+import shutil
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 import clamp_campaign as cc
 
@@ -20,7 +29,11 @@ class Verdict(unittest.TestCase):
         self.assertEqual(kinds[("profile", "new")], 151)
         self.assertEqual(kinds[("dc", "new")], 135)
         self.assertEqual(kinds[("dc", "control")], 135)
-        self.assertIn(("short", "control"), kinds)
+        for variant in ("new", "control"):
+            shorts = [c for c in cases if c["kind"] == "short" and c["variant"] == variant]
+            self.assertEqual({c["cout_nf"] for c in shorts}, {1000, 4700})
+            self.assertIn(cc.extension_short(variant), shorts)
+            self.assertEqual(cc.extension_short(variant)["load_ohm"], 36)
 
     def test_every_request_is_a_full_cross_product(self):
         for g in cc.groups(cc.main_cases()):
@@ -28,6 +41,145 @@ class Verdict(unittest.TestCase):
             for axis in ({cc.section(c) for c in g}, {c["temp"] for c in g}, {c["vin"] for c in g}):
                 n *= len(axis)
             self.assertEqual(n, len(g))
+
+
+class Collector(unittest.TestCase):
+    """Replay a real report and its saved waveform through the CSV writer."""
+    rid = "20261231-153636-437b2ea"
+    group = "g017_short_new"
+    bench = Path("sim/ldo-cmos5l-gate-clamp")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.record = Path(cc.HERE) / "records" / cls.rid
+        cls.request = cls.record / "requests/main" / cls.group
+        original = json.loads((cls.record / "requests/main/plan.json").read_text())
+        cls.case = next(g for g in original["groups"] if g["group"] == cls.group)["cases"][0]
+        cls.trace = cc.sc.read_trace(cls.record / "traces" / (cls.case["id"] + ".csv.gz"))
+        cls.trace = {"time": cls.trace.pop("t"), **cls.trace}
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        self.rec = root / self.bench / "records" / self.rid
+        self.gd = self.rec / "requests/main" / self.group
+        self.gd.mkdir(parents=True)
+        self.args = SimpleNamespace(rid=self.rid, set="main", concurrency=1)
+        for filename in ("tb.spice", "request.json", "osdi-inventory.json"):
+            shutil.copyfile(self.request / filename, self.gd / filename)
+        shutil.copyfile(self.record / cc.sc.PREAMBLE_NAME, self.rec / cc.sc.PREAMBLE_NAME)
+        manifest = json.loads((self.record / "main.manifest.json").read_text())
+        plan = {k: manifest[k] for k in ("rid", "set", "source_sha256", "git_sha", "pdk_pinned_commit")}
+        plan.update(requested=1, groups=[{"group": self.group, "cases": [self.case],
+                                         "tb_sha256": cc.sha256_file(self.gd / "tb.spice")}],
+                    preamble_sha256=cc.sha256_file(self.rec / cc.sc.PREAMBLE_NAME))
+        (self.gd.parent / "plan.json").write_text(json.dumps(plan))
+        self.report = json.loads((self.request / "report.json").read_text())
+        self.raw = root / "waveform.raw"
+        self.raw.touch()
+        self.report["corners"][0]["artifacts"]["raw"] = str(self.raw)
+        self.data = {k: list(v) for k, v in self.trace.items()}
+        # The design checkout changes between plan and collect.
+        target = Path(cc.NETLISTS["new"]).relative_to(cc.REPO)
+        self.design = root / target
+        self.design.parent.mkdir(parents=True)
+        shutil.copyfile(cc.NETLISTS["control"], self.design)
+        patch = mock.patch.multiple(cc, REPO=str(root), HERE=str(root / self.bench),
+                                    NETLISTS={"new": str(self.design)})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def collect(self):
+        (self.gd / "report.json").write_text(json.dumps(self.report))
+        with mock.patch.object(cc.bb, "read_raw", return_value=(list(self.data), self.data, False, "")), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc = cc.cmd_collect(self.args)
+        with (self.rec / "main.csv").open() as f:
+            return rc, list(csv.DictReader(f))
+
+    def assert_missing(self, why):
+        rc, rows = self.collect()
+        self.assertEqual(rc, 1)
+        self.assertEqual(len(rows), 4)
+        for row in rows:
+            self.assertEqual(row["verdict"], "missing")
+            self.assertIn(why, row["why"])
+            self.assertEqual(row["peak_v"], "")
+
+    def test_replay_records_submitted_core_after_checkout_changes(self):
+        rc, rows = self.collect()
+        self.assertEqual(rc, 0)
+        self.assertEqual([r["verdict"] for r in rows], ["pass"] * 4)
+        mp = next(r for r in rows if r["device"] == "mpass")
+        self.assertAlmostEqual(float(mp["peak_v"]), 2.4670, places=4)
+        self.assertEqual(float(mp["peak_v"]), max(float(mp[k + "_peak_v"])
+                                                  for k in ("apply", "hold", "release")))
+        m = json.loads((self.rec / "main.manifest.json").read_text())
+        path = self.design.relative_to(cc.REPO).as_posix()
+        measured = [e["sha256"] for e in self.report["environment"]["netlist_closure"] if e["path"] == path]
+        self.assertEqual(measured, [m["source_sha256"][path]])
+        self.assertNotEqual(cc.sha256_file(self.design), measured[0])
+
+    def test_pre_submit_design_edit_stops_before_dispatch(self):
+        with mock.patch.object(cc.subprocess, "call") as call:
+            with self.assertRaisesRegex(cc.Error, "changed after planning"):
+                cc.cmd_submit(self.args)
+            call.assert_not_called()
+
+    def test_report_error_even_with_usable_raw(self):
+        self.report["error"] = {"message": "job failed"}
+        self.assert_missing("report error")
+
+    def test_failed_report(self):
+        self.report["status"] = "fail"
+        self.assert_missing("report status")
+
+    def test_failed_batch_exit(self):
+        self.report["environment"]["remote"]["exit_code"] = "1"
+        self.assert_missing("batch job state")
+
+    def test_failed_corner_even_with_usable_raw(self):
+        self.report["corners"][0]["status"] = "fail"
+        self.assert_missing("corner status")
+
+    def test_terminal_sample_only(self):
+        self.data = {k: v[-1:] for k, v in self.data.items()}
+        self.assert_missing("too few time samples")
+
+    def test_nan_during_hold_is_not_a_peak(self):
+        self.data["v(xtop.eaout)"][len(self.data["time"]) // 2] = float("nan")
+        self.assert_missing("non-finite")
+
+    def test_missing_device_probe_invalidates_the_case(self):
+        del self.data["v(xtop.xamp.c1)"]
+        self.assert_missing("not in rawfile")
+
+    def test_measured_overstress_is_a_failed_verdict(self):
+        self.data["v(xtop.eaout)"][len(self.data["time"]) // 2] = 0.0
+        rc, rows = self.collect()
+        self.assertEqual(rc, 3)
+        mp = next(r for r in rows if r["device"] == "mpass")
+        self.assertEqual(mp["verdict"], "fail")
+        self.assertAlmostEqual(float(mp["hold_peak_v"]), 3.63)
+
+    def test_gap_during_hold(self):
+        for v in self.data.values():
+            del v[6000:7000]
+        self.assert_missing("gap exceeds")
+
+    def test_unresolved_release_edge(self):
+        i = [i for i, t in enumerate(self.data["time"]) if not 0.011 < t < 0.0110001]
+        self.data = {k: [v[j] for j in i] for k, v in self.data.items()}
+        self.assert_missing("no sample inside stimulus edge")
+
+    def test_wrong_submitted_core(self):
+        self.report["environment"]["netlist_closure"][-1]["sha256"] = cc.sha256_file(self.design)
+        self.assert_missing("submitted netlist closure")
+
+    def test_wrong_worker_core(self):
+        self.report["environment"]["remote"]["runner_netlist_closure"][-1]["sha256"] = cc.sha256_file(self.design)
+        self.assert_missing("worker netlist closure")
 
 
 if __name__ == "__main__":

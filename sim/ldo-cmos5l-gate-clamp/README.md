@@ -21,8 +21,9 @@ Stimuli:
   forced to 0 V, on the 135-point grid.
 - `residual`: at FF / res_wcs / 125 C / 3.63 V, 4.7 uF, a 50 us disable and
   re-enable with charge left on the output, at no load and 36 ohm.
-- `short`: same corner, 1 uF, from 36 ohm regulation; DR-0017 shunt (10 mohm,
-  100 ns edges) applied at 1 ms, released at 11 ms.
+- `short`: same corner, from 36 ohm regulation. The DR-0017 shunt (10 mohm,
+  100 ns edges) is applied at 1 ms and released at 11 ms. The record
+  above covers 1 uF. The current planner also requests 4.7 uF at zero ESR.
 - Control: the unmodified core (`control_core_8a515b27.spice`) on the DC grid
   and at the worst recorded extension point.
 
@@ -61,3 +62,19 @@ python3 clamp_campaign.py submit  --rid <rid> --set main
 python3 clamp_campaign.py collect --rid <rid> --set main
 # then --set tight
 ```
+
+To append only the 4.7 uF extension, use a fresh run ID and run `plan`,
+`submit` and `collect` with `--set short-extension`. This submits three
+single-corner batch requests at FF / WCS / 125 °C / 3.63 V and 36 Ω.
+Both cores run at a maximum step of 1 µs and the repaired core also runs
+at 250 ns. The short-case CSV gives the unrounded peak for each device
+during application (1–1.0001 ms), hold (1.0001–11 ms), and release through
+recovery (11–16 ms). The overall peak includes pre-fault regulation.
+
+Planning records the input digests. Submission checks the deck and its
+includes, and collection compares the report's submitted paths and digests
+with the plan and the worker's measured include digests. Collection requires
+a successful job and corner, finite probe values, time coverage at the
+requested maximum step and samples at both ends and inside each stimulus
+edge. Exit 1 indicates incomplete evidence. Exit 3 indicates a measured
+limit violation on the repaired core. Control violations appear in the CSV.

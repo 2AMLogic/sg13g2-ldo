@@ -128,6 +128,22 @@ class DeckVersioningTests(unittest.TestCase):
                 cited_hist += ent["path"].endswith("/" + HISTORICAL)
         self.assertGreater(cited_hist, 0, "no raw report cites the historical deck")
 
+    def test_active_row2_yield_citations_match_the_current_core(self):
+        manifest = json.loads((ROOT / "signoff/sg13g2-ldo.json").read_text())
+        citations = manifest["evidence"].get("6", [])
+        for citation in citations if isinstance(citations, list) else [citations]:
+            if "dr0007-row2-output" not in citation.get("rows", []):
+                continue
+            report = ROOT / citation["file"]
+            if not report.is_relative_to(HERE / "records"):
+                continue  # This check knows the row-2 campaign's record format.
+            with self.subTest(citation=citation["file"]):
+                raw = report.parent.parent / "raw/row2-mc.sim.json"
+                closure = json.loads(raw.read_text())["environment"]["netlist_closure"]
+                self.assertEqual([e["sha256"] for e in closure
+                                  if e["path"] == CORE.relative_to(ROOT).as_posix()],
+                                 [sha256(CORE)], "active yield citation ran a different core")
+
     def test_live_requests_select_successor(self):
         found = sorted(Path(p).name for p in glob.glob(str(HERE / "request-row2-*.json")))
         for name in LIVE_REQUESTS:

@@ -12,17 +12,20 @@ runs ngspice. Records are append-only under records/<rid>/.
 Sets: `main` (135-point startup profile + 16-point extension + DC states on
 the 135-point grid + residual re-enable and switched short at the worst
 extension point, with the unmodified core as control there), `tight` (the
-binding case of every kind rerun with the maximum timestep divided by 4).
+binding case of every kind rerun with the maximum timestep divided by 4),
+and `short-extension` (both cores at 4.7 uF and the finer repaired run).
 
 A case passes only if the peak UNROUNDED |V(source) - V(gate)| of every
 checked device is <= 3.3 V. A missing, errored or unconverged corner is
 `missing` and cannot pass.
 """
 import argparse
+from bisect import bisect_left, bisect_right
 import concurrent.futures
 import csv
 import gzip
 import json
+import math
 import os
 import subprocess
 import sys
@@ -34,6 +37,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import batch_backend as bb  # noqa: E402
 import startup_campaign as sc  # noqa: E402
 from file_hash import sha256_file  # noqa: E402
+from pdk_pin import verify_pdk_pin  # noqa: E402
 
 PDK = sc.PDK
 LIMIT_V = 3.3
@@ -57,6 +61,13 @@ DC_DUTS = {  # name: (enabled, load resistor ohm | None, hard short)
     "short": (True, None, True),
 }
 WORST = dict(mos="ff", res="wcs", temp=125, vin=3.63)  # recorded worst ext point
+STOP_S = {"profile": 15e-3, "residual": 4e-3, "short": 16e-3, "dc": 2e-6}
+# Each PWL ramp must have samples inside the edge, including the 100 ns
+# short edges that are narrower than the nominal maximum timestep.
+EDGES_S = {"profile": [(1e-3, 1.001e-3), (7e-3, 7.001e-3), (9e-3, 9.001e-3)],
+           "residual": [(1e-3, 1.001e-3), (1.05e-3, 1.051e-3)],
+           "short": [(1e-3, 1.0001e-3), (11e-3, 11.0001e-3)], "dc": []}
+TIME_EPS_S = 1e-12  # comparing PWL breakpoints to ngspice's floating-point times
 
 
 class Error(Exception):
@@ -130,9 +141,8 @@ def body(case, preamble, design):
 
 
 def tran(case):
-    stop = {"profile": "15m", "residual": "4m", "short": "16m", "dc": "2u"}[case["kind"]]
     step = f"{case['tmax_ns']}n"
-    return f"{step} {stop} 0 {step}"
+    return f"{step} {STOP_S[case['kind']]:g} 0 {step}"
 
 
 def case_id(c):
@@ -147,6 +157,10 @@ def mk(kind, p, variant="new", load_ohm=1800, cout_nf=1000, esr_mohm=0, tmax_ns=
              tmax_ns=tmax_ns)
     c["id"] = case_id(c)
     return c
+
+
+def extension_short(variant, tmax_ns=1000):
+    return mk("short", WORST, variant, load_ohm=36, cout_nf=4700, tmax_ns=tmax_ns)
 
 
 def main_cases():
@@ -165,6 +179,7 @@ def main_cases():
         cases.append(mk("residual", WORST, v, load_ohm=36, cout_nf=4700, tmax_ns=100))
         cases.append(mk("residual", WORST, v, load_ohm=0, cout_nf=4700, tmax_ns=100))
         cases.append(mk("short", WORST, v, load_ohm=36, cout_nf=1000, tmax_ns=1000))
+        cases.append(extension_short(v))
     return list({c["id"]: c for c in cases}.values())
 
 
@@ -174,8 +189,9 @@ def tight_cases(rid):
     out = []
     for kind in ("profile", "residual", "short"):
         sel = [r for r in rows if r["case"] in by_id and by_id[r["case"]]["kind"] == kind
-               and by_id[r["case"]]["variant"] == "new" and r["device"] == "mpass"
-               and r["verdict"] != "missing"]
+               and by_id[r["case"]]["variant"] == "new" and r["device"] == "mpass"]
+        if not sel or any(r["verdict"] not in ("pass", "fail") for r in sel):
+            raise Error(f"cannot identify binding {kind} peak with incomplete results")
         worst = max(sel, key=lambda r: float(r["peak_v"]))
         c = dict(by_id[worst["case"]])
         c["tmax_ns"] = c["tmax_ns"] // 4
@@ -210,16 +226,39 @@ def set_dir(rid, name):
     return os.path.join(HERE, "records", rid, "requests", name)
 
 
+def planned_closure(plan, group, gd):
+    """Repo paths as klt reports them, with the digests captured by plan."""
+    variant = group["cases"][0]["variant"]
+    design = os.path.relpath(NETLISTS[variant], REPO)
+    preamble = os.path.join(HERE, "records", plan["rid"], sc.PREAMBLE_NAME)
+    return {design: plan["source_sha256"][design],
+            os.path.relpath(preamble, REPO): plan["preamble_sha256"],
+            os.path.relpath(os.path.join(gd, "tb.spice"), REPO): group["tb_sha256"]}
+
+
 def cmd_plan(a):
-    cases = main_cases() if a.set == "main" else tight_cases(a.rid)
+    if a.set == "short-extension":
+        cases = [extension_short("control"), extension_short("new"), extension_short("new", 250)]
+    else:
+        cases = main_cases() if a.set == "main" else tight_cases(a.rid)
     sd = set_dir(a.rid, a.set)
     if os.path.exists(sd):
         raise Error(f"{sd} exists (append-only)")
-    os.makedirs(sd)
     pdk_root = os.environ["PDK_ROOT"]
+    pdk_commit = verify_pdk_pin(pdk_root, PDK, os.path.join(REPO, "sim", "pdk-cmos5l.json"))
     osdi_dir = os.path.join(pdk_root, PDK, "libs.tech", "ngspice", "osdi")
     staged = sc.staged_osdi(osdi_dir)
-    preamble = sc.write_preamble(os.path.join(HERE, "records", a.rid))
+    sources = [__file__, *(NETLISTS[v] for v in sorted({c["variant"] for c in cases}))]
+    source_sha = {os.path.relpath(p, REPO): sha256_file(p) for p in sources}
+    rec = os.path.join(HERE, "records", a.rid)
+    if a.set == "tight":
+        with open(os.path.join(rec, "main.manifest.json")) as f:
+            main = json.load(f)
+        design = os.path.relpath(NETLISTS["new"], REPO)
+        if main["source_sha256"].get(design) != source_sha[design]:
+            raise Error("binding cases were measured on a different design")
+    os.makedirs(sd)
+    preamble = sc.write_preamble(rec)
     index = []
     for n, g in enumerate(groups(cases)):
         first = g[0]
@@ -257,23 +296,41 @@ def cmd_plan(a):
             json.dump(req, f, indent=1)
             f.write("\n")
         sc.write_osdi_inventory(gd, rp, staged)
-        index.append({"group": gname, "cases": g})
+        index.append({"group": gname, "cases": g, "tb_sha256": sha256_file(os.path.join(gd, "tb.spice"))})
     with open(os.path.join(sd, "plan.json"), "w") as f:
-        json.dump({"rid": a.rid, "set": a.set, "requested": len(cases), "groups": index}, f, indent=1)
+        json.dump({"rid": a.rid, "set": a.set, "requested": len(cases), "groups": index,
+                   "git_sha": subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"], text=True).strip(),
+                   "source_sha256": source_sha, "preamble_sha256": sha256_file(preamble),
+                   "pdk_pinned_commit": pdk_commit}, f, indent=1)
         f.write("\n")
     print(f"{len(cases)} cases in {len(index)} requests")
 
 
 def cmd_submit(a):
     sd = set_dir(a.rid, a.set)
-    plan = json.load(open(os.path.join(sd, "plan.json")))
+    with open(os.path.join(sd, "plan.json")) as f:
+        plan = json.load(f)
+    if os.path.exists(os.path.join(HERE, "records", a.rid, f"{a.set}.csv")):
+        raise Error("set already collected (append-only)")
+
+    # Verify all planned decks before dispatch. The collector independently
+    # checks the worker evidence to close the race between this read and staging.
+    if not plan.get("source_sha256"):
+        raise Error("plan has no design identity; plan a fresh record")
+    for g in plan["groups"]:
+        gd = os.path.join(sd, g["group"])
+        for path, expected in planned_closure(plan, g, gd).items():
+            if sha256_file(os.path.join(REPO, path)) != expected:
+                raise Error(f"{path} changed after planning; plan a fresh record")
 
     def one(name):
         gd = os.path.join(sd, name)
         rp = os.path.join(gd, "report.json")
         if os.path.exists(rp):
             try:
-                if json.load(open(rp)).get("corners"):
+                with open(rp) as f:
+                    previous = json.load(f)
+                if isinstance(previous, dict) and previous.get("status") == "pass" and previous.get("corners"):
                     return name, "kept"
             except ValueError:
                 pass
@@ -283,9 +340,12 @@ def cmd_submit(a):
                                   "--format", "json"], stdout=out, stderr=err)
         return name, rc
 
+    failed = False
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.concurrency) as ex:
         for name, rc in ex.map(one, [g["group"] for g in plan["groups"]]):
             print(name, rc, flush=True)
+            failed |= rc not in (0, "kept")
+    return int(failed)
 
 
 def peaks(t, src, gate):
@@ -297,46 +357,150 @@ def peaks(t, src, gate):
     return best, at
 
 
+def short_phase_peaks(t, src, gate):
+    application, release = EDGES_S["short"]
+    phases = {"apply": application, "hold": (application[1], release[0]),
+              "release": (release[0], STOP_S["short"])}
+    result = {}
+    for name, (start, end) in phases.items():
+        i = bisect_left(t, start - TIME_EPS_S)
+        j = bisect_right(t, end + TIME_EPS_S)
+        result[f"{name}_peak_v"] = max(abs(src[k] - gate[k]) for k in range(i, j))
+    return result
+
+
+def check_waveform(case, names, data, complex_values):
+    if complex_values or not names or names[0] != "time":
+        raise Error("expected a real transient time axis")
+    t = data["time"]
+    if len(t) < 2:
+        raise Error("too few time samples")
+    for name, values in data.items():
+        if len(values) != len(t) or not all(map(math.isfinite, values)):
+            raise Error(f"incomplete or non-finite vector {name}")
+    kind = case["kind"]
+    # Allow floating-point noise when comparing SPICE times in seconds.
+    tol = TIME_EPS_S
+    if abs(t[0]) > tol or abs(t[-1] - STOP_S[kind]) > tol:
+        raise Error(f"time axis does not cover [0, {STOP_S[kind]:g}] s")
+    max_gap = case["tmax_ns"] * 1e-9 + tol
+    if any(not 0 < b - a <= max_gap for a, b in zip(t, t[1:])):
+        raise Error("non-increasing time or gap exceeds requested maximum timestep")
+    for start, end in EDGES_S[kind]:
+        for boundary in (start, end):
+            i = bisect_left(t, boundary - tol)
+            if t[i] > boundary + tol:
+                raise Error(f"missing stimulus breakpoint at {boundary:g} s")
+        if t[bisect_left(t, start + tol)] >= end - tol:
+            raise Error(f"no sample inside stimulus edge {start:g}..{end:g} s")
+    # Validate all probes before grading even one device from the case.
+    required = ["v(vin)"]
+    if kind == "dc":
+        for dut in DC_DUTS:
+            required.extend([f"v(out_{dut})", f"i(vi{dut})", *saves("x" + dut, case["variant"]).split()])
+    else:
+        required.extend(["v(vout)", "v(en)", *saves("xtop", case["variant"]).split()])
+    for probe in required:
+        bb.vec(data, probe)
+
+
+def check_netlist_closure(expected, env):
+    entries = env.get("netlist_closure")
+    if (not isinstance(entries, list) or len(entries) != len(expected)
+            or any(not isinstance(e, dict) or e.get("scope") != "repo"
+                   for e in entries)
+            or {e.get("path"): e.get("sha256") for e in entries} != expected):
+        raise Error("submitted netlist closure differs from the planned paths or digests")
+    remote = env.get("remote") or {}
+    measured = remote.get("runner_netlist_closure")
+    if (remote.get("netlist_closure_verified_by") != "worker" or not isinstance(measured, list)
+            or len(measured) != len(expected)):
+        raise Error("missing worker-verified netlist closure")
+    # klt rewrites include paths in the top-level deck for staging. The
+    # preamble and flat DUT netlist must arrive byte-for-byte on the worker.
+    includes = [digest for path, digest in expected.items() if os.path.basename(path) != "tb.spice"]
+    digests = [e.get("sha256") for e in measured if isinstance(e, dict)]
+    if len(digests) != len(expected) or any(digests.count(d) != 1 for d in includes):
+        raise Error("worker netlist closure does not contain the planned includes")
+
+
+def read_case(case, corner):
+    if corner.get("status") != "pass":
+        raise Error(f"corner status {corner.get('status')!r}")
+    path, problem = sc.corner_raw(corner)
+    if problem:
+        raise Error(problem)
+    try:
+        names, data, complex_values, _ = bb.read_raw(path)
+        check_waveform(case, names, data, complex_values)
+        return data, sha256_file(path)
+    except (bb.BackendError, OSError, ValueError, TypeError, IndexError, KeyError) as exc:
+        raise Error(f"invalid rawfile: {exc}") from exc
+
+
+def read_group(plan, group, gd):
+    with open(os.path.join(gd, "report.json")) as f:
+        report = json.load(f)
+    if not isinstance(report, dict):
+        raise Error("report is not an object")
+    problems = sc.report_error_problems(report, False)
+    if report.get("status") != "pass":
+        problems.append(f"report status {report.get('status')!r}")
+    corners = sc.index_corners(report, problems)
+    expected = {(section(c), float(c["temp"]), round(c["vin"], 2)) for c in group["cases"]}
+    if set(corners) != expected:
+        problems.append("report corners differ from the planned cases")
+    if problems:
+        raise Error("; ".join(problems))
+    staged, problems = sc.expected_osdi(gd, group["group"])
+    if staged is not None:
+        problems = sc.ambiguous_osdi_problems(report, staged) or bb.osdi_provenance_problems(report, staged)
+    if problems:
+        raise Error("; ".join(problems))
+    env = report.get("environment") or {}
+    check_netlist_closure(planned_closure(plan, group, gd), env)
+    remote = env["remote"]
+    if remote.get("state") != "done" or str(remote.get("exit_code")) != "0":
+        raise Error(f"batch job state {remote.get('state')!r}, exit {remote.get('exit_code')!r}")
+    job = {"group": group["group"], "job_id": remote.get("job_id"),
+           "client_klt_version": remote.get("client_klt_version"),
+           "runner_klt_version": remote.get("runner_klt_version"),
+           "ngspice_version": env.get("ngspice_version") or env.get("engine_version"),
+           "models_lib_sha256": env.get("models_lib_sha256")}
+    return corners, job
+
+
 def cmd_collect(a):
     sd = set_dir(a.rid, a.set)
-    plan = json.load(open(os.path.join(sd, "plan.json")))
+    with open(os.path.join(sd, "plan.json")) as f:
+        plan = json.load(f)
     rec = os.path.join(HERE, "records", a.rid)
+    if not plan.get("source_sha256"):
+        raise Error("plan lacks source identities; plan a fresh record")
     rows, jobs, traces, errors = [], [], {}, []
     for g in plan["groups"]:
         gd = os.path.join(sd, g["group"])
+        group_error = ""
         try:
-            rep = json.load(open(os.path.join(gd, "report.json")))
-        except (OSError, ValueError) as e:
-            rep = {}
-            errors.append(f"{g['group']}: no report ({e})")
-        problems = []
-        by = sc.index_corners(rep, problems) if rep else {}
-        if rep:
-            staged, p = sc.expected_osdi(gd, g["group"])
-            if staged is not None:
-                p = sc.ambiguous_osdi_problems(rep, staged) or bb.osdi_provenance_problems(rep, staged)
-            problems += p
-            env = rep.get("environment") or {}
-            rem = env.get("remote") or {}
-            jobs.append({"group": g["group"], "job_id": rem.get("job_id"),
-                         "runner_klt_version": rem.get("runner_klt_version"),
-                         "ngspice_version": env.get("ngspice_version"),
-                         "models_lib_sha256": env.get("models_lib_sha256")})
+            by, job = read_group(plan, g, gd)
+            jobs.append(job)
+        except (OSError, ValueError, Error, AttributeError, TypeError, KeyError) as exc:
+            by, group_error = {}, str(exc)
+            errors.append(f"{g['group']}: {group_error}")
         for c in g["cases"]:
             key = (section(c), float(c["temp"]), round(c["vin"], 2))
             m = by.get(key, [])
-            data, why, rawsha = None, "; ".join(problems), ""
+            data, why, rawsha = None, group_error, ""
             if not why and len(m) != 1:
                 why = f"{len(m)} report corners"
             if not why:
-                raw, why = sc.corner_raw(m[0])
-                if raw:
-                    names, data, _, _ = bb.read_raw(raw)
-                    rawsha = sha256_file(raw)
-                    t = data[names[0]]
-                    stop = {"profile": 15e-3, "residual": 4e-3, "short": 16e-3, "dc": 2e-6}[c["kind"]]
-                    if t[-1] < 0.999 * stop:
-                        data, why = None, f"run stopped at {t[-1]:g} s"
+                try:
+                    data, rawsha = read_case(c, m[0])
+                    t = data["time"]
+                except Error as exc:
+                    why = str(exc)
+            if why and not group_error:
+                errors.append(f"{c['id']}: {why}")
             duts = list(DC_DUTS) if c["kind"] == "dc" else ["top"]
             for d in duts:
                 for dev, (s, gt) in pairs_for(c["variant"]).items():
@@ -348,27 +512,25 @@ def cmd_collect(a):
                     if data is None:
                         row.update(verdict="missing", why=why)
                     else:
-                        try:
-                            sv = bb.vec(data, f"v({internal('x' + d, c['variant'], s)})")
-                            gv = bb.vec(data, f"v({internal('x' + d, c['variant'], gt)})")
-                            vo = bb.vec(data, "v(vout)" if d == "top" else f"v(out_{d})")
-                        except bb.BackendError as e:
-                            row.update(verdict="missing", why=str(e))
-                            rows.append(row)
-                            continue
+                        sv = bb.vec(data, f"v({internal('x' + d, c['variant'], s)})")
+                        gv = bb.vec(data, f"v({internal('x' + d, c['variant'], gt)})")
+                        vo = bb.vec(data, "v(vout)" if d == "top" else f"v(out_{d})")
                         pk, at = peaks(t, sv, gv)
                         row.update(peak_v=repr(pk), peak_t_s="DC" if d != "top" else repr(at),
                                    vout_at_peak_v=repr(vo[t.index(at)]), vout_min_v=repr(min(vo)),
                                    vout_max_v=repr(max(vo)), vout_end_v=repr(vo[-1]),
                                    verdict="pass" if pk <= LIMIT_V else "fail", why="")
+                        if c["kind"] == "short":
+                            row.update(short_phase_peaks(t, sv, gv))
                         if d != "top":
                             row["iin_a"] = repr(-bb.vec(data, f"i(vi{d})")[-1])
                         if d == "top" and dev == "mpass":
-                            traces[c["id"]] = (pk, c, data, names[0])
+                            traces[c["id"]] = (pk, c, data, "time")
                     rows.append(row)
     keys = ["case", "kind", "variant", "state", "device", "mos", "res", "temp", "vin", "load_ohm",
             "cout_nf", "esr_mohm", "tmax_ns", "peak_v", "peak_t_s", "vout_at_peak_v", "vout_min_v",
-            "vout_max_v", "vout_end_v", "iin_a", "verdict", "why", "raw_sha256"]
+            "vout_max_v", "vout_end_v", "iin_a", "verdict", "why", "raw_sha256",
+            "apply_peak_v", "hold_peak_v", "release_peak_v"]
     with open(os.path.join(rec, f"{a.set}.csv"), "x", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys, restval="", lineterminator="\n")
         w.writeheader()
@@ -380,12 +542,15 @@ def cmd_collect(a):
         if k not in keep or pk > keep[k][0]:
             keep[k] = (pk, cid, c, data, tname)
     chosen = {v[1] for v in keep.values()} | {i for i, v in traces.items() if v[1]["kind"] != "profile"}
-    os.makedirs(os.path.join(rec, "traces"), exist_ok=True)
+    trace_dir = os.path.join(rec, "traces")
+    if a.set == "short-extension":
+        trace_dir = os.path.join(trace_dir, a.set)  # cases can also belong to main/tight
+    os.makedirs(trace_dir, exist_ok=True)
     for cid in sorted(chosen):
         _, c, data, tname = traces[cid]
         cols = [tname, "v(vin)", "v(en)", "v(vout)"] + saves("xtop", c["variant"]).split()
         vecs = [data[tname]] + [bb.vec(data, n) for n in cols[1:]]
-        with gzip.GzipFile(os.path.join(rec, "traces", f"{cid}.csv.gz"), "wb", mtime=0) as gz:
+        with gzip.GzipFile(os.path.join(trace_dir, f"{cid}.csv.gz"), "xb", mtime=0) as gz:
             gz.write((",".join(["t"] + cols[1:]) + "\n").encode())
             for r in zip(*vecs):
                 gz.write((",".join(f"{x:.9g}" for x in r) + "\n").encode())
@@ -397,32 +562,31 @@ def cmd_collect(a):
         s[r["verdict"]] += 1
         if r["verdict"] != "missing" and float(r["peak_v"]) > s["peak_v"]:
             s.update(peak_v=float(r["peak_v"]), case=r["case"], peak_t_s=r["peak_t_s"])
-    srcs = [os.path.abspath(__file__), *NETLISTS.values(),
-            os.path.join(REPO, "design", "sg13cmos5l", "netlist", "ldo_erramp_cmos5l.spice")]
     meta = {"rid": a.rid, "set": a.set, "requested": plan["requested"], "limit_v": LIMIT_V,
-            "git_sha": subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True,
-                                      text=True).stdout.strip(),
-            "client_klt": subprocess.run(["klt", "--version"], capture_output=True, text=True).stdout.strip(),
-            "pdk_pinned_commit": json.load(open(os.path.join(REPO, "sim", "pdk-cmos5l.json")))["pinned_commit"],
-            "source_sha256": {os.path.relpath(p, REPO): sha256_file(p) for p in srcs},
+            "git_sha": plan["git_sha"], "pdk_pinned_commit": plan["pdk_pinned_commit"],
+            "source_sha256": plan["source_sha256"], "collector_sha256": sha256_file(__file__),
             "jobs": jobs, "errors": errors, "summary": summary}
     with open(os.path.join(rec, f"{a.set}.manifest.json"), "x") as f:
         json.dump(meta, f, indent=1)
         f.write("\n")
     for k, s in sorted(summary.items()):
         print(f"{k:32s} {s['pass']:4d}/{s['rows']:<4d} fail={s['fail']} missing={s['missing']} peak={s['peak_v']:.6f}")
-    print(errors)
+    for error in errors:
+        print(error, file=sys.stderr)
+    if errors:
+        return 1
+    return 3 if any(r["variant"] == "new" and r["verdict"] == "fail" for r in rows) else 0
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("plan", "submit", "collect"))
     ap.add_argument("--rid", required=True)
-    ap.add_argument("--set", choices=("main", "tight"), default="main")
+    ap.add_argument("--set", choices=("main", "tight", "short-extension"), default="main")
     ap.add_argument("--concurrency", type=int, default=8)
     a = ap.parse_args()
-    {"plan": cmd_plan, "submit": cmd_submit, "collect": cmd_collect}[a.cmd](a)
+    return {"plan": cmd_plan, "submit": cmd_submit, "collect": cmd_collect}[a.cmd](a)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

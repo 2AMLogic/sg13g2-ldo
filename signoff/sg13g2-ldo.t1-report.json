@@ -346,51 +346,12 @@
       "reason": "partial_coverage",
       "graded_by_build": true,
       "citation": null,
-      "citations_graded": [
-        {
-          "citation": "sim/ldo-cmos5l-monte-carlo/records/20261012-093854-934dbd7/yield/tt_27C.yield.json",
-          "rows": [
-            "dr0007-row2-output"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
-          "citation": "sim/ldo-cmos5l-monte-carlo/records/20261012-093854-934dbd7/yield/ff_rwcs_125C.yield.json",
-          "rows": [
-            "dr0007-row2-output"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
-          "citation": "sim/ldo-cmos5l-monte-carlo/records/20261012-093854-934dbd7/yield/fs_rbcs_-40C.yield.json",
-          "rows": [
-            "dr0007-row2-output"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
-          "citation": "sim/ldo-cmos5l-monte-carlo/records/20261012-093854-934dbd7/yield/sf_rwcs_125C.yield.json",
-          "rows": [
-            "dr0007-row2-output"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
-          "citation": "sim/ldo-cmos5l-monte-carlo/records/20261012-093854-934dbd7/yield/ss_rbcs_-40C.yield.json",
-          "rows": [
-            "dr0007-row2-output"
-          ],
-          "status": "met",
-          "reason": null
-        }
-      ],
+      "citations_graded": [],
       "detail": {
         "failed_rows": [],
-        "uncovered_rows": [],
+        "uncovered_rows": [
+          "dr0007-row2-output"
+        ],
         "declared_gaps": [
           {
             "id": "dr0007-row8-current-limit",
@@ -400,9 +361,7 @@
         "unratified_rows": [
           "dr0007-row2-output"
         ],
-        "row_sources": {
-          "dr0007-row2-output": "asserted"
-        }
+        "row_sources": {}
       }
     },
     {
