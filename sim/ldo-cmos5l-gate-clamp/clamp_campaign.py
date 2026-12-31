@@ -11,7 +11,7 @@ runs ngspice. Records are append-only under records/<rid>/.
 
 Sets: `main` (135-point startup profile + 16-point extension + DC states on
 the 135-point grid + residual re-enable and switched short at the worst
-extension point, with the unmodified core as control there), `tight` (the
+extension point at 1 uF, with the unmodified core as control there), `tight` (the
 binding case of every kind rerun with the maximum timestep divided by 4),
 and `short-extension` (both cores at 4.7 uF and the finer repaired run).
 
@@ -179,7 +179,6 @@ def main_cases():
         cases.append(mk("residual", WORST, v, load_ohm=36, cout_nf=4700, tmax_ns=100))
         cases.append(mk("residual", WORST, v, load_ohm=0, cout_nf=4700, tmax_ns=100))
         cases.append(mk("short", WORST, v, load_ohm=36, cout_nf=1000, tmax_ns=1000))
-        cases.append(extension_short(v))
     return list({c["id"]: c for c in cases}.values())
 
 
@@ -198,6 +197,11 @@ def tight_cases(rid):
         c["id"] = case_id(c)
         out.append(c)
     return out
+
+
+def short_extension_cases():
+    """The 4.7 uF switched short, its own set so `main` stays as recorded."""
+    return [extension_short("control"), extension_short("new"), extension_short("new", 250)]
 
 
 def section(c):
@@ -238,7 +242,7 @@ def planned_closure(plan, group, gd):
 
 def cmd_plan(a):
     if a.set == "short-extension":
-        cases = [extension_short("control"), extension_short("new"), extension_short("new", 250)]
+        cases = short_extension_cases()
     else:
         cases = main_cases() if a.set == "main" else tight_cases(a.rid)
     sd = set_dir(a.rid, a.set)

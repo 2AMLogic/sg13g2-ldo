@@ -31,9 +31,25 @@ class Verdict(unittest.TestCase):
         self.assertEqual(kinds[("dc", "control")], 135)
         for variant in ("new", "control"):
             shorts = [c for c in cases if c["kind"] == "short" and c["variant"] == variant]
-            self.assertEqual({c["cout_nf"] for c in shorts}, {1000, 4700})
-            self.assertIn(cc.extension_short(variant), shorts)
-            self.assertEqual(cc.extension_short(variant)["load_ohm"], 36)
+            self.assertEqual({c["cout_nf"] for c in shorts}, {1000})
+
+    def test_short_extension_is_the_worst_extension_point_on_both_cores(self):
+        cases = cc.short_extension_cases()
+        self.assertEqual([(c["variant"], c["tmax_ns"]) for c in cases],
+                         [("control", 1000), ("new", 1000), ("new", 250)])
+        for c in cases:
+            self.assertEqual({k: c[k] for k in cc.WORST}, cc.WORST)
+            self.assertEqual((c["kind"], c["load_ohm"], c["cout_nf"], c["esr_mohm"]),
+                             ("short", 36, 4700, 0))
+
+    def test_committed_records_cover_exactly_what_the_planner_plans(self):
+        for name, planned in (("main", cc.main_cases()),
+                              ("short-extension", cc.short_extension_cases())):
+            found = sorted(Path(cc.HERE, "records").glob(f"*/{name}.csv"))
+            self.assertTrue(found, f"no committed {name} record")
+            with open(found[-1], newline="") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual({r["case"] for r in rows}, {c["id"] for c in planned}, name)
 
     def test_every_request_is_a_full_cross_product(self):
         for g in cc.groups(cc.main_cases()):
