@@ -1,0 +1,18 @@
+* SG13CMOS5L output accuracy, DR-0007 row 2 (Open).
+* row2_envelope.py supplies the corner models, temperature, OSDI preload
+* and eight operating points. Each step alters Vin and Iload and grades
+* v(vout) against the inclusive 1.764 V to 1.836 V window in request.json.
+* Same enabled core and ideal reference as the row-5 regulation bench.
+
+.options tnom=27
+
+.include "@@DESIGN_NETLIST@@"
+
+Vin VIN 0 dc 3.30
+Vref VREF 0 dc 0.90
+Ibias IBIAS 0 dc 2u
+Iload VOUT 0 dc 0
+Cout VOUT 0 1u
+
+* EN follows VIN.
+Xtop VIN VOUT 0 VREF IBIAS VIN ldo_core_cmos5l

@@ -62,6 +62,7 @@ GATED_RECORDS = {
     "20261011-070111-5391c68": {"baseline": "20261010-025634-60a3e81", "md": True},
     "20261012-042925-c53f0177": {"baseline": "20261010-025634-60a3e81", "md": True},
     "20261012-060932-c53f0177": {"baseline": "20261010-025634-60a3e81", "md": True},
+    "20261231-163603-988cceda": {"baseline": "20261010-025634-60a3e81", "md": True},
 }
 
 # Records this generator can no longer regenerate, with the reason. Not a

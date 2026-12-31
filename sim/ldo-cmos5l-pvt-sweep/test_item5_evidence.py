@@ -146,7 +146,7 @@ class Committed(unittest.TestCase):
         counts = {}
         for a in self.points.values():
             counts[a["dropout_status"]] = counts.get(a["dropout_status"], 0) + 1
-        self.assertEqual(counts, {"floor_limited_upper_bound": 36, "resolved_crossing": 9})
+        self.assertEqual(counts, {"floor_limited_upper_bound": 25, "resolved_crossing": 20})
 
     def test_negative_control_perturbed_raw_grid_fails_reproduction(self):
         c, t, r, p = next(ev.point_files())

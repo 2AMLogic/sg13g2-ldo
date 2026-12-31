@@ -16,6 +16,7 @@ import row10_record as rr  # noqa: E402
 OLD_RID = "20261011-051956-eda9285"   # #89, 100 MHz ceiling; historical, still reproduces
 RID = "20261011-070111-5391c68"       # #128, 10 GHz ceiling
 NEW_PIN_RID = "20261012-060932-c53f0177"  # #155, same grid re-run on the re-stamped PDK
+CLAMP_RID = "20261231-163603-988cceda"    # #529, pass-gate clamp
 
 
 class Committed(unittest.TestCase):
@@ -26,7 +27,7 @@ class Committed(unittest.TestCase):
         cls.old = rr.build(OLD_RID, cls.found[OLD_RID])
 
     def test_discovers_only_wrapper_outputs(self):
-        self.assertEqual(set(self.found), {OLD_RID, RID, NEW_PIN_RID})
+        self.assertEqual(set(self.found), {OLD_RID, RID, NEW_PIN_RID, CLAMP_RID})
         for cfg in rm.DATASETS.values():
             self.assertNotIn(cfg["record_id"], self.found)
 

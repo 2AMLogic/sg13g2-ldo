@@ -42,6 +42,14 @@ each clamp device for every case.
   record `row2-envelope/20261231-154006-0fbcd512` kept that failure (a
   reported `VOUT` of 1.96 V that no device current can support). The row 2, 5
   and 7 benches set `.options itl1=1000`. No tolerance or limit changed.
+  Earlier records reproduce against the template revision they recorded, kept
+  under `sim/ldo-cmos5l-pvt-sweep/testbench/history/`.
+
+- Stability and PSRR are essentially unchanged on the 45-point sweep
+  (`20261231-163603-988cceda` against `20261011-070111-5391c68`: worst phase
+  margin 53.86 from 53.87 deg, worst gain margin 13.58 from 13.84 dB, worst
+  PSRR at 1 kHz 53.65 from 53.64 dB). Row 9 startup stays failing as before
+  (0 of 135 pass, on both cores).
 
 ## Not covered
 
@@ -49,4 +57,5 @@ each clamp device for every case.
 (DR-0008 addendum). Row 8 (current limit, short survival) and row 9 (startup)
 keep their own evidence requirements; #190 remains the limiter integration.
 The body diodes and the MOS `V_DS` rating were not newly assessed. No mismatch
-Monte Carlo was run on the clamp.
+Monte Carlo was run on the clamp, and the item-6 Monte Carlo yield evidence
+cited by `signoff/` still describes the unclamped core.

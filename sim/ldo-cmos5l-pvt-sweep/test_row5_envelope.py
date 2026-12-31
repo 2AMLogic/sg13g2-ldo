@@ -460,8 +460,8 @@ class SignoffItem5Coupling(Item5CitationFixture, unittest.TestCase):
     item5_citation_fixture (issue #381).
     """
 
-    RID = "20261123-213711-06bd6576"             # the committed definitive record
-    PROBE = "20261123-213537-06bd6576-probe"     # its 2-corner probe sibling
+    RID = "20261231-163546-988cceda"             # the committed definitive record
+    PROBE = "20261231-172513-3baa5c70-probe"     # its 2-corner probe sibling
 
     EV = ev
     ROW_ID = ev.ROW5_ID
