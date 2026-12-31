@@ -147,7 +147,11 @@ Per item:
     `python3 sim/ldo-cmos5l-pvt-sweep/row7_envelope.py check`
     (CI, offline, stdlib-only, no PDK and no simulator) re-derive every
     committed record's request files from the template plus the record's own
-    provenance, re-derive its summary files from the envelope, and re-check
+    provenance. The template SHA-256 in `provenance.json` must match the
+    active template or a copy in `sim/ldo-cmos5l-pvt-sweep/testbench/history/`.
+    Keep both revisions there when switching templates so a rollback can
+    reproduce records from either revision. The checks re-derive each
+    record's summary files from the envelope and re-check
     the envelope's recorded input hash against the committed `tb.spice`, its
     `models_lib_sha256` against the committed `corners.lib`, the recorded
     `limits` against the row gates, and the `spec_row` tags. The row-4 one

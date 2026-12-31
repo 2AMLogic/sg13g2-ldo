@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 151/151 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 157/157 attestation checks passed (klt signoff --attest)",
   "source": "signoff/evidence/item9-testbenches.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 151,
-    "passed_count": 151,
+    "check_count": 157,
+    "passed_count": 157,
     "checks": [
       {
         "check": "present",
@@ -521,7 +521,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/row_envelope.py",
         "passed": true,
-        "content_hash": "sha256:fb433e71b7d2636dcfd229c69eed1878cbb385e0635abbf8dab9aec666319203"
+        "content_hash": "sha256:6440be422a80499de4a97d4524aec94b898785d539566e768f219d2390644530"
       },
       {
         "check": "present",
@@ -668,7 +668,7 @@
         "role": "testbench",
         "path": "sim/ldo-cmos5l-pvt-sweep/test_row_envelope.py",
         "passed": true,
-        "content_hash": "sha256:21dd5a20a94a7d54ca6b6ab44d4125ee9bd000f493cde8e15e8584ae42849755"
+        "content_hash": "sha256:77fd8d86e85df971af90bb54286784e1148074bf812bb39e71956a338f269004"
       },
       {
         "check": "present",
@@ -704,6 +704,48 @@
         "path": "sim/ldo-cmos5l-pvt-sweep/test_sweep_report.py",
         "passed": true,
         "content_hash": "sha256:fd8d86bf700d568dd9dfc23110cfb6966ee728958892788f204b9ca6fa3c17cf"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/ldo-cmos5l-pvt-sweep/testbench/history/row2_envelope_clamp529.spice.tmpl",
+        "passed": true,
+        "content_hash": "sha256:3e1c8be5a03ac86f0533d3867ceee3cc4d8c5a4daa61fc58284f6b431cfd2e97"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/ldo-cmos5l-pvt-sweep/testbench/history/row2_envelope_pre529.spice.tmpl",
+        "passed": true,
+        "content_hash": "sha256:b0f5f6b9ab611202c1bcf0de50d8f166bccbb6e156cf21b91dbccb56075fd983"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/ldo-cmos5l-pvt-sweep/testbench/history/row5_envelope_clamp529.spice.tmpl",
+        "passed": true,
+        "content_hash": "sha256:1aba8f6aab26c919efa3f72b589c98d88742ee49f27db620b4dabf9439d32ba0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/ldo-cmos5l-pvt-sweep/testbench/history/row5_envelope_pre529.spice.tmpl",
+        "passed": true,
+        "content_hash": "sha256:2e0cb9b4daf6f854d67bb467394dbda2214779b92d0bca2003f32c5429c97742"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/ldo-cmos5l-pvt-sweep/testbench/history/row7_envelope_clamp529.spice.tmpl",
+        "passed": true,
+        "content_hash": "sha256:d3d0a26c611e611ba6d94c413043c6fb34959a545dfe5ad855a55ec90244d651"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/ldo-cmos5l-pvt-sweep/testbench/history/row7_envelope_pre529.spice.tmpl",
+        "passed": true,
+        "content_hash": "sha256:97844d22fffc5fad6e7f2e577853eacd91481ddbd14b2af967cc63b05e4d8ba6"
       },
       {
         "check": "present",
@@ -1090,7 +1132,7 @@
         "path": "signoff/evidence/item9-testbenches.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:e3d77683821becb39ab0bb1c449e1de6a4c0541063085dae51428a653e79875b"
+      "content_hash": "sha256:d71b705599a06f9aabacafc45e98ca5c35297a04770b39bcdd8d708affdf1a08"
     }
   }
 }
