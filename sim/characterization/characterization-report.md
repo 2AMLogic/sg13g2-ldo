@@ -15,51 +15,51 @@
 
 ## Selection and sources
 
-- Circuit record (explicitly selected, hash-pinned): `ldo-cmos5l-pvt-sweep` / `20261011-070111-5391c68`
+- Circuit record (explicitly selected, hash-pinned): `ldo-cmos5l-pvt-sweep` / `20261231-163603-988cceda`
 - Bare-device context record: `20260909-220347-ed18110` (never used as a closed-loop measurement)
-- Startup campaign (explicitly selected, hash-pinned, proposed methodology): `20261011-070146-0c95530` stage `grid`
-- Selection file: `sim/characterization/selection.json` sha256 `effa0873954b941ec1e29f9bdbbbc308d5921f0c8c0d0de91ce0f0c213ed0ac4`
+- Startup campaign (explicitly selected, hash-pinned, proposed methodology): `20261231-163602-988cced` stage `grid`
+- Selection file: `sim/characterization/selection.json` sha256 `97e20c076de925d2b203c8ec31c5f6f35368d0e9414372b4e5f7926fda8ce7a9`
 - Design freshness: **current**
 
 | Role | Path | sha256 | Pinned |
 |---|---|---|---|
 | bare_device_screening_csv | `sim/pass-device-screening/records/20260909-220347-ed18110.csv` | `5652ffd472abe8c279348efe2665cec2161be0c974bc9bd40f84be7011b020fe` | yes |
-| circuit_cc_tolerance_csv | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.cc-tolerance.csv` | `e5a6b19d220a655e2517e08e67ff1f2beb4cdd25bcc78e0a37bf4ea24d6a0320` | yes |
-| circuit_pvt_csv | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` | `b7a41cfeccfe3100758daf0ef8de87ea765ef4d77a1c987aba4d57f373eb6e6d` | yes |
-| circuit_record_md | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.md` | `1c63b44f4ea0032ce4dc6317ceae8a93eac919b6dbda09eb1a19baaec9077e9b` | yes |
-| dc_coverage_inventory_json | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/coverage-inventory.json` | `87fb438c820002e11d5eca42507d89b670e75c50c59adeb6668a1a5aebcac0a5` | yes |
-| dc_informational_summary_csv | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` | `e6e16b6107569201961f8daac844a3d356f44d81a43cbe77e56c9d01ed279641` | yes |
-| design_netlist_freshness | `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice` | `08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57` | yes |
-| design_netlist_freshness | `design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice` | `75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4` | yes |
+| circuit_cc_tolerance_csv | `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.cc-tolerance.csv` | `8e5aa6898b17a7de67c69e9b6403715442e18639beba3129bec8fe2fab51db9a` | yes |
+| circuit_pvt_csv | `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` | `1a055e51df43979deb4dc41645e6b469a6833f88ce0bd923246414346aa05b8e` | yes |
+| circuit_record_md | `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.md` | `ffee682ab2e61999cd17f1a568a81b13bc4aefc84f6d606693ac4c0b8c0d9f22` | yes |
+| dc_coverage_inventory_json | `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/coverage-inventory.json` | `4c0e286d93f47ad7d87ef3417e4a44831864895c767d17fd37cf4e068ebee076` | yes |
+| dc_informational_summary_csv | `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv` | `0fe9780f7e67be01203deb6da367ed64228909b23451bf18acb40a20294bfbd2` | yes |
+| design_netlist_freshness | `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice` | `1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3` | yes |
+| design_netlist_freshness | `design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice` | `907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804` | yes |
 | ratification_record | `spec/decision-records/DR-0007-target-spec-row-ratification.md` | `74496ee0800de6de36ff2f045796a7c2f802f6d647439255df5a8c8e69451556` | recorded |
-| row10_classification_csv | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv` | `59f7ef734078ded1fadb74460674cccb0685b2369c867c873bb4a331e375d17f` | yes |
-| row10_classification_json | `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.json` | `5b41ddab09eb2db87e9abe55fd5cd9757742020db35405b62a36733d0818ae9e` | yes |
+| row10_classification_csv | `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.csv` | `0f769070f9aefccafc3a2de1c185f26071fd8e16fdd329ca4cded49e237c649b` | yes |
+| row10_classification_json | `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.json` | `9cdebfd851e00a64e3e57e2a86815ef8cbb2e97c4a1763a9258a4b3bf0dc185f` | yes |
 | row10_classifier_source | `sim/ldo-cmos5l-pvt-sweep/ac_metrics.py` | `6e96859b839bcb19aaa702eb20a593bfc8914b7b388a8783298e416e65fefd5e` | yes |
 | row10_classifier_source | `sim/ldo-cmos5l-pvt-sweep/dc_metrics.py` | `782319eb4ef619b040f3a4001af67a10def775c9cf17e37fe15b4dd8f3340c81` | yes |
 | row10_classifier_source | `sim/ldo-cmos5l-pvt-sweep/row10_margins.py` | `a6f6d1129095b2fcb73c8c9462eb54b7588259d4118aa932d86c5b01f2a227f7` | yes |
 | row10_classifier_source | `sim/ldo-cmos5l-pvt-sweep/row10_record.py` | `3632a86707f7cf793715667581407b5547511ea2b734dd24503a001df371dcab` | yes |
-| row5_envelope_corners_lib | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/corners.lib` | `4a652fe90bd0b9a96f3c7364b8400b4614347369f89d37cba2fc630cc625545a` | yes |
-| row5_envelope_design_freshness | `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice` | `08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57` | yes |
-| row5_envelope_design_freshness | `design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice` | `75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4` | yes |
-| row5_envelope_provenance_json | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/provenance.json` | `8fa1d9ae5da037276db3d8c026e645fb96aa2ecfdff50a59263def85ca6c2d66` | yes |
-| row5_envelope_report_json | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/report.json` | `a517f1baed1174587bc27345448405be0d4e6b533cedc1d82bc1e94e6723ae59` | yes |
-| row5_envelope_request_json | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/request.json` | `25abf4d965212c1ef41526e3ce3797008638fc035884643f396afb539b19a85c` | yes |
-| row5_envelope_summary_json | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/row5-envelope.json` | `e011b6bdb10c92f7c0212b28a52d77d65c0b6bcba93ef50b66982c6f208eb78f` | yes |
-| row5_envelope_tb_spice | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/tb.spice` | `c3cfe8aa41210aae5dff484ee35a3f53bb0e46747e6ff54399301cef3f0b802b` | yes |
-| row7_envelope_corners_lib | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/corners.lib` | `e93a2124f2acf919bbd40df2e7c2fa4d52134fec30ad384fd0da99d5418b9094` | yes |
-| row7_envelope_design_freshness | `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice` | `08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57` | yes |
-| row7_envelope_design_freshness | `design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice` | `75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4` | yes |
-| row7_envelope_provenance_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/provenance.json` | `68fc6bdcabd8cf5fdc6373af923ea21fab57d1e6cfd74819671c6f7717c47b26` | yes |
-| row7_envelope_report_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/report.json` | `06ad1829a873421ffe0bc512c57dfd8c8e383725c48fa30a9edbde0699485fd9` | yes |
-| row7_envelope_request_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/request.json` | `11d77497c9582d990832321803f87471e58245a648b6849d780e3ae2f33d0a07` | yes |
-| row7_envelope_summary_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/row7-envelope.json` | `b2ecfb9be28d9aaf42cb86c162bfad41a67233ee00f7a4d08b78b44eda7bcb6f` | yes |
-| row7_envelope_tb_spice | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/tb.spice` | `d1101e8225423b91b6f462df3aedfc2b68ec1e2995c7de101662214451baa279` | yes |
-| row7_pair_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261123-120423-ca4c931d/row7-pair.json` | `65f054a9a8a30fae976c104fc4b7695e6cdf87897084670b98fa6821287c0992` | yes |
-| startup_design_core_freshness | `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice` | `08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57` | yes |
-| startup_design_error_amp_freshness | `design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice` | `75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4` | yes |
-| startup_grid_csv | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv` | `bc4ea61162a51f3b7ecbefad4c82663f6928139d64f3ba09875c22fe7d2df3d1` | yes |
-| startup_manifest_json | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.manifest.json` | `3ec537f955f03dbd081870a068d01825106a886cd0f5ac0698289932cf5a7c95` | yes |
-| startup_record_md | `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.md` | `908c108fd44b729846b51c0d9a75b35daf3dee4d7bc4c9fab3f091d8a06b307c` | yes |
+| row5_envelope_corners_lib | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/corners.lib` | `2054ec86d7e74808515d7d96f0cfb38e4540ad1afce5b181179b835a4f64a1c9` | yes |
+| row5_envelope_design_freshness | `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice` | `1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3` | yes |
+| row5_envelope_design_freshness | `design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice` | `907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804` | yes |
+| row5_envelope_provenance_json | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/provenance.json` | `8e26c89f9062c6e931cd2562ef2fd0b30db71d9d54507d137aa25c28debb2e2d` | yes |
+| row5_envelope_report_json | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/report.json` | `736dacc8d69e9d4a29ad9863d8be450acf5c32d9a55e6ac5a6712d59806cc3fb` | yes |
+| row5_envelope_request_json | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/request.json` | `2bd321ded9abb34e5cc47a6ee67f4aa305972048bbfb78884d01f392be580622` | yes |
+| row5_envelope_summary_json | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/row5-envelope.json` | `64d6d2cff3711e51e7d569dba37677668844eee76e4775b2fad2c008b61485a3` | yes |
+| row5_envelope_tb_spice | `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/tb.spice` | `af3f297411a7bb8541942fbcc67ec25dcc73422473c291d8dc2866d29f08be84` | yes |
+| row7_envelope_corners_lib | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/corners.lib` | `070147401895a0546ddbb0418f680641c96dbaec3600bb99c0348849249cbdbc` | yes |
+| row7_envelope_design_freshness | `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice` | `1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3` | yes |
+| row7_envelope_design_freshness | `design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice` | `907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804` | yes |
+| row7_envelope_provenance_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/provenance.json` | `ab65eeed5253d67beb59e270519eb07a696f5590a5b37aad4e0e331cc1e1d412` | yes |
+| row7_envelope_report_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/report.json` | `188daebf253ac642e88ccfef31b0fd5a96e6aa7d377cc560240eb80bebffcf55` | yes |
+| row7_envelope_request_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/request.json` | `51d8bc74422b0a286b726b0ac2bc53243e8a6bccf3786642540ba2edd99f0be5` | yes |
+| row7_envelope_summary_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/row7-envelope.json` | `f710ddf9d5af80658c9b5d22a69849f098452d937de9473968dc76bd7c14725d` | yes |
+| row7_envelope_tb_spice | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/tb.spice` | `d9c46145471f9669b75e704a4d09656473beba739211082986d7b3b964a9183e` | yes |
+| row7_pair_json | `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-164806-988cceda/row7-pair.json` | `959f9679f487cc2524d693ab83ea310683da81849e1eb294943d8e3e4548da15` | yes |
+| startup_design_core_freshness | `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice` | `1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3` | yes |
+| startup_design_error_amp_freshness | `design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice` | `907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804` | yes |
+| startup_grid_csv | `sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv` | `2568237e4bc1eec64e195ba57f5574abc3320f4f1c5c653eef820520376df2bc` | yes |
+| startup_manifest_json | `sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.manifest.json` | `fec9992115ed3490e75aeaef3b5c94fe5ca1f0ba2f33417d20122be9872f593b` | yes |
+| startup_record_md | `sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.md` | `a7fd6acb98934cfa3e0fca12321c9070ac34134522ccd6cfec5032d5a07a07cf` | yes |
 | superseded_evidence_statement | `sim/ldo-cmos5l-pvt-sweep/README.md` | `e0d58e9afd24e9c0c1ea34657295555551b21c9f5ed0cc90cd0648acfacc3396` | recorded |
 | target_table | `README.md` | `0350ed4395638ea740f8cdbe6b0ada2e5730fa1410eb545cab682f48d7ebcc56` | recorded |
 
@@ -104,14 +104,14 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
   - ideal 0.90 V reference: measures the regulator only, excluding reference error
 
 - **VOUT no load, lower bound 1.8 V -2 %** (V): pass; bound ge 1.764 V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 1.80022787 at ss/-40C/res_bcs
+  - worst case 1.80020652 at ss/-40C/res_wcs
   - conditions: no load, Vin = 3.30 V (record md: dcsweep bench)
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `vout_no_load_v`
-  - observed range 1.80022787..1.80065381 V
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `vout_no_load_v`
+  - observed range 1.80020652..1.80063268 V
 - **VOUT no load, upper bound 1.8 V +2 %** (V): pass; bound le 1.836 V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 1.80065381 at ff/125C/res_wcs
+  - worst case 1.80063268 at ff/125C/res_wcs
   - conditions: no load, Vin = 3.30 V (record md: dcsweep bench)
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `vout_no_load_v`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `vout_no_load_v`
 
 ### 3. Load -- pass_partial_coverage
 
@@ -124,25 +124,25 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
   - 100 mA stretch has no evidence
 
 - **VOUT at 50 mA, lower bound 1.8 V -2 %** (V): pass; bound ge 1.764 V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 1.80014429 at ss/-40C/res_typ (first of 3 points at this value)
+  - worst case 1.79970017 at ff/125C/res_wcs
   - conditions: 50 mA load, Vin = 3.63 V (record md: dcsweep bench)
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `vout_at_vinmax_50ma_v`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `vout_at_vinmax_50ma_v`
 - **VOUT at 50 mA, upper bound 1.8 V +2 %** (V): pass; bound le 1.836 V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 1.80028448 at ff/125C/res_typ (first of 3 points at this value)
+  - worst case 1.80018659 at ff/27C/res_bcs
   - conditions: 50 mA load, Vin = 3.63 V (record md: dcsweep bench)
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `vout_at_vinmax_50ma_v`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `vout_at_vinmax_50ma_v`
 - **dynamic behaviour at 0 mA (no external preload)**: not_measured -- AC loop-gain and PSRR benches run at 1 mA only; no 0 mA dynamic evidence.
 
 ### 4. Dropout @ 50 mA -- pass_full_coverage
 
 - Target: < 300 mV worst corner; stretch: < 200 mV
 - Ratification: ratified (README: RATIFIED as a shared target (stretch not ratified); branch compliance differs — see the row 4 branch note below; DR-0007: Ratified as written, deterministic)
-- Stretch: stretch < 200 mV is NOT ratified and is not demonstrated: 9 of 45 points exceed 0.20 V; 36 points are censored at the floor so cannot demonstrate a strict '< 0.20 V'.
+- Stretch: stretch < 200 mV is NOT ratified and is not demonstrated: 20 of 45 points exceed 0.20 V; 25 points are censored at the floor so cannot demonstrate a strict '< 0.20 V'.
 
-- **dropout at 50 mA** (V): pass; bound lt 0.3 V; 45/45 pass, 0 fail, 0 ambiguous, 36 censored upper bound
-  - worst case 0.24 at ss/125C/res_typ (first of 3 points at this value)
+- **dropout at 50 mA** (V): pass; bound lt 0.3 V; 45/45 pass, 0 fail, 0 ambiguous, 25 censored upper bound
+  - worst case 0.28 at ss/125C/res_wcs
   - conditions: 50 mA load; 1 % VOUT-loss definition; sweep floor 0.20 V (values at the floor are upper bounds)
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `dropout_v_50ma`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `dropout_v_50ma`
   - note: Values equal to the sweep floor are censored: the true dropout is <= the reported value. For a '<' target an upper bound that already satisfies the bound is sufficient; the worst case is an exact (uncensored) measurement.
 
 ### 5. Line / load regulation -- pass_partial_coverage
@@ -155,70 +155,70 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
   - ideal 0.90 V reference: reference error is excluded; corner grid only, no Monte Carlo
 
 - **line regulation, legacy record column (no load)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.245772727 at ff/125C/res_wcs
+  - worst case 0.234909091 at ff/125C/res_wcs
   - conditions: no load only
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `line_reg_mv_per_v`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `line_reg_mv_per_v`
 - **load regulation, legacy record column (Vin = 3.63 V)** (%): pass; bound lt 1.0 %; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.0253756587 at ff/125C/res_wcs
+  - worst case 0.0564059001 at ff/125C/res_wcs
   - conditions: 0-50 mA, Vin = 3.63 V only
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `load_reg_pct`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `load_reg_pct`
 - **line regulation at 0 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.245772727 at ff/125C/res_wcs
+  - worst case 0.234909091 at ff/125C/res_wcs
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_0mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv` column `line_reg_mv_per_v_0mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **line regulation at 12.5 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.179454545 at ff/125C/res_typ (first of 3 points at this value)
+  - worst case 0.179484848 at ff/125C/res_bcs
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_12p5mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv` column `line_reg_mv_per_v_12p5mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **line regulation at 25 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.176318182 at ff/125C/res_typ (first of 3 points at this value)
+  - worst case 0.182166667 at ff/125C/res_bcs
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_25mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv` column `line_reg_mv_per_v_25mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **line regulation at 37.5 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.176 at fs/125C/res_typ (first of 3 points at this value)
+  - worst case 0.193621212 at ff/125C/res_wcs
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_37p5mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv` column `line_reg_mv_per_v_37p5mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **line regulation at 50 mA load (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.177863636 at fs/125C/res_typ (first of 3 points at this value)
+  - worst case 0.215090909 at ff/125C/res_wcs
   - conditions: line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `line_reg_mv_per_v_50mA`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv` column `line_reg_mv_per_v_50mA`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **load regulation 0-50 mA at Vin = 2.97 V** (%): pass; bound lt 1.0 %; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.0228476479 at ff/125C/res_wcs
+  - worst case 0.0556843167 at ff/125C/res_wcs
   - conditions: load regulation (V(0 mA) - V(50 mA)) / V(0 mA) at the labelled fixed Vin; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `load_reg_pct_vin2p97`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv` column `load_reg_pct_vin2p97`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **load regulation 0-50 mA at Vin = 3.30 V** (%): pass; bound lt 1.0 %; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.0237136088 at ff/125C/res_wcs
+  - worst case 0.0554999368 at ff/125C/res_wcs
   - conditions: load regulation (V(0 mA) - V(50 mA)) / V(0 mA) at the labelled fixed Vin; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `load_reg_pct_vin3p30`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv` column `load_reg_pct_vin3p30`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **load regulation 0-50 mA at Vin = 3.63 V** (%): pass; bound lt 1.0 %; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.0253756587 at ff/125C/res_wcs
+  - worst case 0.0564059001 at ff/125C/res_wcs
   - conditions: load regulation (V(0 mA) - V(50 mA)) / V(0 mA) at the labelled fixed Vin; ideal 0.90 V reference; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv` column `load_reg_pct_vin3p63`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv` column `load_reg_pct_vin3p63`
   - validity: 45 valid, 0 invalid (invalid points are counted, not dropped)
   - note: Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.
 - **graded `klt sim` envelope: line regulation at 0 / 25 / 50 mA (Vin 2.97-3.63 V)** (mV/V): pass; bound lt 5.0 mV/V; 135/135 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.243765884 at ff/125C/res_wcs
+  - worst case 0.234926042 at ff/125C/res_wcs
   - conditions: eight analysis_steps operating points per corner (Vin 2.97 / 3.63 V x Iload 0 / 25 / 50 mA, plus Vin 3.30 V at 0 / 50 mA); line = 1000*|Vout(3.63 V) - Vout(2.97 V)|/0.66 at three loads, load regulation = 100*|Vout(0) - Vout(50 mA)|/Vout(0) at three supplies, graded by `klt sim` as derived-expr measurements with limits in the request (spec_row dr0007-row5-line-load-regulation); solver tolerances pinned reltol=1e-9 abstol=1e-15 (a convergence setting, not an error bound); ideal 0.90 V reference; discrete sampling only; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/report.json` column `line_i0_mvpv, line_i25m_mvpv, line_i50m_mvpv`
+  - source: `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/report.json` column `line_i0_mvpv, line_i25m_mvpv, line_i50m_mvpv`
   - note: graded by `klt sim` (derived-expr measurement, limit inside the request; the verdict is the tool's own, strictness enforced here because the tool's `max` is inclusive). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol=1e-09 abstol=1e-15; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. No paired tight-tolerance record exists for row 5: observed solver sensitivity is not claimed. Qualifications: ideal 0.90 V reference: reference error is excluded; discrete sampling only: three line loads (0, 25, 50 mA) and three load-regulation supplies (2.97, 3.30, 3.63 V), not a continuous-window claim; the row's 'inside the accuracy window' coupling to row 2 is NOT demonstrated by this envelope; schematic level, corner grid only, no Monte Carlo; core WITHOUT the #190 limiter.
 - **graded `klt sim` envelope: load regulation 0-50 mA at Vin = 2.97 / 3.30 / 3.63 V** (%): pass; bound lt 1.0 %; 135/135 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.0241451658 at ff/125C/res_wcs/Vin 3.63V
+  - worst case 0.0564066312 at ff/125C/res_wcs/Vin 3.63V
   - conditions: eight analysis_steps operating points per corner (Vin 2.97 / 3.63 V x Iload 0 / 25 / 50 mA, plus Vin 3.30 V at 0 / 50 mA); line = 1000*|Vout(3.63 V) - Vout(2.97 V)|/0.66 at three loads, load regulation = 100*|Vout(0) - Vout(50 mA)|/Vout(0) at three supplies, graded by `klt sim` as derived-expr measurements with limits in the request (spec_row dr0007-row5-line-load-regulation); solver tolerances pinned reltol=1e-9 abstol=1e-15 (a convergence setting, not an error bound); ideal 0.90 V reference; discrete sampling only; 45-point corner grid
-  - source: `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/report.json` column `load_v2v97_pct, load_v3v30_pct, load_v3v63_pct`
+  - source: `sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/report.json` column `load_v2v97_pct, load_v3v30_pct, load_v3v63_pct`
   - note: graded by `klt sim` (derived-expr measurement, limit inside the request; the verdict is the tool's own, strictness enforced here because the tool's `max` is inclusive). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol=1e-09 abstol=1e-15; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. No paired tight-tolerance record exists for row 5: observed solver sensitivity is not claimed. Qualifications: ideal 0.90 V reference: reference error is excluded; discrete sampling only: three line loads (0, 25, 50 mA) and three load-regulation supplies (2.97, 3.30, 3.63 V), not a continuous-window claim; the row's 'inside the accuracy window' coupling to row 2 is NOT demonstrated by this envelope; schematic level, corner grid only, no Monte Carlo; core WITHOUT the #190 limiter.
 
 ### 6. PSRR -- pass_partial_coverage
@@ -226,25 +226,25 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
 - Target: > 50 dB @ 1 kHz, > 20 dB @ 100 kHz; stretch: > 60 dB @ 1 kHz
 - Ratification: open_unratified (README: OPEN — unratified (1 mA / 1 µF only; `Cc` un-cornered); DR-0007: Open, deterministic)
 - Stretch: stretch > 60 dB @ 1 kHz not met: 45 of 45 points are <= 60 dB; stretch is not ratified.
-- Note: Cc value tolerance (ss/125C only, sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.cc-tolerance.csv): all of PM, GM and PSRR rows hold for Cc in x0.647..x1.524 of nominal.
+- Note: Cc value tolerance (ss/125C only, sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.cc-tolerance.csv): all of PM, GM and PSRR rows hold for Cc in x0.647..x1.524 of nominal.
 - Coverage of the row as written: partial. Gaps:
   - single AC condition: Vin = 3.30 V, 1 mA, 1 uF, ESR 0 -- not 50 mA, not the Cout/ESR window
   - Cc is un-cornered (MoM-cap model has no corner spread; record labels PSRR insufficient-evidence)
 
 - **PSRR @ 1 kHz** (dB): pass; bound gt 50.0 dB; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 53.6428785 at ss/125C/res_wcs
+  - worst case 53.6475301 at ss/125C/res_wcs
   - conditions: Vin = 3.30 V, Iload = 1 mA, Cout = 1 uF, ESR = 0, ideal 0.90 V reference; Cc nominal (MoM-cap model has no corner spread at this PDK pin)
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `psrr_db_1khz`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `psrr_db_1khz`
 - **PSRR @ 100 kHz** (dB): pass; bound gt 20.0 dB; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 33.2340884 at ff/27C/res_bcs
+  - worst case 33.2319532 at ff/27C/res_bcs
   - conditions: Vin = 3.30 V, Iload = 1 mA, Cout = 1 uF, ESR = 0, ideal 0.90 V reference; Cc nominal (MoM-cap model has no corner spread at this PDK pin)
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `psrr_db_100khz`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `psrr_db_100khz`
 
 ### 7. Iq (excluding load) -- pass_full_coverage
 
 - Target: < 30 µA at no load and at full load; stretch: < 10 µA
 - Ratification: open_unratified (README: OPEN — unratified (graded `klt sim` envelope at both loads over the input window, #317; not ratified); DR-0007: Open, deterministic)
-- Stretch: stretch < 10 uA not met: max observed no-load Iq 24.72 uA, max graded no-load 24.5 uA, max graded full-load 24.67 uA.
+- Stretch: stretch < 10 uA not met: max observed no-load Iq 24.72 uA, max graded no-load 24.73 uA, max graded full-load 28.7 uA.
 - Note: ideal 0.90 V reference: no on-chip reference-generator current is included
 - Note: ideal 2 uA IBIAS sink: no on-chip bias-generator current is included (the sunk 2 uA itself flows through the core and IS included)
 - Note: evidence is for the core WITHOUT the #190 current limiter
@@ -252,20 +252,20 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
 - Note: graded by `klt sim` with limits inside the request; the row stays Open under DR-0007 -- this is a measurement against the draft target, not a ratification
 
 - **Iq, no load (legacy record column, Vin = 3.30 V)** (uA): pass; bound lt 30.0 uA; 45/45 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 24.7221724 at ss/125C/res_bcs
+  - worst case 24.7233611 at ss/125C/res_bcs
   - conditions: no load, Vin = 3.30 V (record md: dcsweep bench)
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv` column `iq_a`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv` column `iq_a`
   - note: column iq_a is in A; converted to uA (x1e6) for the row's unit. Superseded by the graded envelope metrics below at the other supplies; kept for continuity with the DR-0007 evidence base.
 - **Iq, no load (graded `klt sim` envelope, Vin 2.97-3.63 V)** (uA): pass; bound lt 30.0 uA; 135/135 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 24.4980064 at ss/125C/res_bcs/Vin 3.63V
+  - worst case 24.7284475 at ss/125C/res_bcs/Vin 3.63V
   - conditions: Vin {2.97, 3.30, 3.63} V x Iload {0, 50 mA} per corner (six analysis_steps operating points), Iq = |i(VIN)| - Iload graded by `klt sim` as derived-expr measurements with limits in the request (spec_row dr0007-row7-iq); solver tolerances pinned reltol=1e-9 abstol=1e-15 (a convergence setting, not an error bound; observed sensitivity is the paired tight-tolerance record); ideal 0.90 V reference and ideal 2 uA IBIAS sink, no #190 limiter; 45-point corner grid; the verdict cited here is `klt sim`'s own (limits inside the request)
-  - source: `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/report.json` column `iq_i0_v2v97_a, iq_i0_v3v30_a, iq_i0_v3v63_a`
-  - note: values in A in the envelope, converted to uA (x1e6). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol/abstol of the 'standard' profile; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. For the standard profile (reltol=1e-9 abstol=1e-15) the threshold at the largest current is ~5e-11 A (0.0002 % of the 30 uA limit). Full-load Iq is graded as a derived expr inside ngspice (klt sim analysis_steps, klayout-tools #2482), never as an offline subtraction. The observed change under tighter tolerances is a separate, measured quantity: see the paired record's row7-pair.json. Observed solver sensitivity, a measurement over its stated coverage and not a bound: re-solving all 270 (corner, graded figure) pairs at reltol=1e-10 abstol=1e-15 changed the largest figure by 8.4e-15 A (8.4e-09 uA; 270 of 270 (corner, graded measurement) pairs over 45 of 45 corners). An older record's full-load figure (23.05uA-23.08uA) is on a superseded design and is NOT used.
+  - source: `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/report.json` column `iq_i0_v2v97_a, iq_i0_v3v30_a, iq_i0_v3v63_a`
+  - note: values in A in the envelope, converted to uA (x1e6). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol/abstol of the 'standard' profile; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. For the standard profile (reltol=1e-9 abstol=1e-15) the threshold at the largest current is ~5e-11 A (0.0002 % of the 30 uA limit). Full-load Iq is graded as a derived expr inside ngspice (klt sim analysis_steps, klayout-tools #2482), never as an offline subtraction. The observed change under tighter tolerances is a separate, measured quantity: see the paired record's row7-pair.json. Observed solver sensitivity, a measurement over its stated coverage and not a bound: re-solving all 270 (corner, graded figure) pairs at reltol=1e-10 abstol=1e-15 changed the largest figure by 1.23e-14 A (1.23e-08 uA; 270 of 270 (corner, graded measurement) pairs over 45 of 45 corners). An older record's full-load figure (23.05uA-23.08uA) is on a superseded design and is NOT used.
 - **Iq at full load (50 mA), load current excluded (graded `klt sim` envelope, Vin 2.97-3.63 V)** (uA): pass; bound lt 30.0 uA; 135/135 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 24.6674735 at ff/125C/res_bcs/Vin 3.63V
+  - worst case 28.6985567 at ff/125C/res_bcs/Vin 2.97V
   - conditions: Vin {2.97, 3.30, 3.63} V x Iload {0, 50 mA} per corner (six analysis_steps operating points), Iq = |i(VIN)| - Iload graded by `klt sim` as derived-expr measurements with limits in the request (spec_row dr0007-row7-iq); solver tolerances pinned reltol=1e-9 abstol=1e-15 (a convergence setting, not an error bound; observed sensitivity is the paired tight-tolerance record); ideal 0.90 V reference and ideal 2 uA IBIAS sink, no #190 limiter; 45-point corner grid; the difference is a derived-expr measurement inside ngspice, never an offline subtraction
-  - source: `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/report.json` column `iq_i50m_v2v97_a, iq_i50m_v3v30_a, iq_i50m_v3v63_a`
-  - note: values in A in the envelope, converted to uA (x1e6). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol/abstol of the 'standard' profile; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. For the standard profile (reltol=1e-9 abstol=1e-15) the threshold at the largest current is ~5e-11 A (0.0002 % of the 30 uA limit). Full-load Iq is graded as a derived expr inside ngspice (klt sim analysis_steps, klayout-tools #2482), never as an offline subtraction. The observed change under tighter tolerances is a separate, measured quantity: see the paired record's row7-pair.json. Observed solver sensitivity, a measurement over its stated coverage and not a bound: re-solving all 270 (corner, graded figure) pairs at reltol=1e-10 abstol=1e-15 changed the largest figure by 8.4e-15 A (8.4e-09 uA; 270 of 270 (corner, graded measurement) pairs over 45 of 45 corners). An older record's full-load figure (23.05uA-23.08uA) is on a superseded design and is NOT used.
+  - source: `sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/report.json` column `iq_i50m_v2v97_a, iq_i50m_v3v30_a, iq_i50m_v3v63_a`
+  - note: values in A in the envelope, converted to uA (x1e6). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol/abstol of the 'standard' profile; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. For the standard profile (reltol=1e-9 abstol=1e-15) the threshold at the largest current is ~5e-11 A (0.0002 % of the 30 uA limit). Full-load Iq is graded as a derived expr inside ngspice (klt sim analysis_steps, klayout-tools #2482), never as an offline subtraction. The observed change under tighter tolerances is a separate, measured quantity: see the paired record's row7-pair.json. Observed solver sensitivity, a measurement over its stated coverage and not a bound: re-solving all 270 (corner, graded figure) pairs at reltol=1e-10 abstol=1e-15 changed the largest figure by 1.23e-14 A (1.23e-08 uA; 270 of 270 (corner, graded measurement) pairs over 45 of 45 corners). An older record's full-load figure (23.05uA-23.08uA) is on a superseded design and is NOT used.
 
 ### 8. Current limit -- not_implemented
 
@@ -280,7 +280,7 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
 
 - Target: monotonic, controlled ramp, inside ±2% within 3 ms of enable; stretch: —
 - Ratification: open_unratified (README: OPEN — unratified (measured on the SG13CMOS5L core with proposed methodology: all 135 grid points fail the overshoot / monotonicity checks; not ratified); DR-0007: Open, deterministic)
-- Note: Measured: 135 of 135 requested points evaluated, 135 fail, 0 pass, 0 insufficient, 0 missing (sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv). 135 of 135 points that settle within 3 ms still fail the proposed overshoot / monotonicity checks.
+- Note: Measured: 135 of 135 requested points evaluated, 135 fail, 0 pass, 0 insufficient, 0 missing (sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv). 135 of 135 points that settle within 3 ms still fail the proposed overshoot / monotonicity checks.
 - Note: Proposed methodology, not ratified: DR-0007 row 9 stays Open; no ratification and no whole-spec pass is inferred.
 - Coverage of the row as written: partial. Gaps:
   - proposed methodology (DR-0009) only; the target's 'controlled ramp' has no numeric bound and is not graded
@@ -288,69 +288,69 @@ Verdict key: `pass_*` = measured metrics meet the bound at the stated conditions
   - Vin grid is 2.97/3.30/3.63 V; Cc and the 0.90 V reference are not cornered; schematic level, no post-layout evidence
 
 - **Startup campaign (measured; PROPOSED methodology, row stays Open; no ratification inferred)**
-  - record `20261011-070146-0c95530` stage `grid` (sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.md, sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv)
+  - record `20261231-163602-988cced` stage `grid` (sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.md, sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv)
   - requested 135, result rows 135, evaluated 135, missing 0, insufficient 0; csv verdicts pass 0 / fail 135 / insufficient 0
   - 135 of 135 points settle within 3 ms and still fail the proposed overshoot / monotonicity checks
-  - failure reasons (points): reen_downward excursion 135, reen_peak 135, start_downward excursion 135, start_peak 135
+  - failure reasons (points): reen_downward excursion 132, reen_peak 134, start_downward excursion 135, start_peak 135
   - design freshness: **current**; core matches (`design/sg13cmos5l/netlist/ldo_core_cmos5l.spice`); error_amp matches (`design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice`)
-  - start overshoot above 1.8 V [V]: min 0.0583933 at ss/-40C/res_typ/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 0.538852 at ff/125C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
-  - start peak VOUT [V]: min 1.85839 at ss/-40C/res_typ/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 2.33885 at ff/125C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
-  - start settle time [s]: min 2.84714e-05 at ss/-40C/res_typ/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 0.000440999 at ff/125C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
-  - start max downward excursion [V]: min 0.022407 at ss/-40C/res_typ/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 0.50375 at ff/125C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
-  - re-enable overshoot [V]: min 0.0449093 at ss/125C/res_wcs/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 0.449052 at ff/-40C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
-  - re-enable max downward excursion [V]: min 0.00927083 at ss/125C/res_wcs/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 0.413312 at ff/-40C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
-  - proposed methodology: band 1.764-1.836 V, settle <= 0.003 s, monotonic tolerance 0.001 V (spec/decision-records/DR-0009-sg13cmos5l-startup-measurement-methodology.md); Overshoot is read as peak VOUT above the +2 % band edge (1.836 V) and monotonicity as maximum downward excursion <= 1 mV before settling. 'controlled ramp' has no numeric bound in the target text and is not graded. Cold-start disabled window (DR-0009 amendment, issue #130): the contiguous initial EN <= 1 mV plateau before the first rising ramp; off_supply_current_a is -ivin at its last sample. Selected record 20261011-070146-0c95530 re-collects 20261011-031426-df3f802's traces with that evaluator (the evaluator and campaign sha256 are in its manifest source_sha256).
+  - start overshoot above 1.8 V [V]: min 0.0418845 at tt/-40C/res_typ/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 0.244935 at ff/-40C/res_bcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - start peak VOUT [V]: min 1.84188 at tt/-40C/res_typ/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 2.04494 at ff/-40C/res_bcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - start settle time [s]: min 1.35204e-05 at tt/-40C/res_typ/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 0.000199774 at ff/-40C/res_bcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - start max downward excursion [V]: min 0.00595388 at tt/-40C/res_typ/Vin 2.97V/1mA/1000nF/ESR 0mohm; max 0.209145 at ff/-40C/res_bcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - re-enable overshoot [V]: min 0.0335262 at sf/125C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm; max 0.200219 at fs/-40C/res_typ/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - re-enable max downward excursion [V]: min 0.000172896 at sf/125C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm; max 0.165123 at fs/-40C/res_typ/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - proposed methodology: band 1.764-1.836 V, settle <= 0.003 s, monotonic tolerance 0.001 V (spec/decision-records/DR-0009-sg13cmos5l-startup-measurement-methodology.md); Overshoot is read as peak VOUT above the +2 % band edge (1.836 V) and monotonicity as maximum downward excursion <= 1 mV before settling. 'controlled ramp' has no numeric bound in the target text and is not graded. Cold-start disabled window (DR-0009 amendment, issue #130): the contiguous initial EN <= 1 mV plateau before the first rising ramp; off_supply_current_a is -ivin at its last sample.
   - none inferred: row 9 stays Open (DR-0007); proposed methodology only
 
 - **start: settle time into the +/-2 % band (3 ms limit)** (s): pass; bound le 0.003 s; 135/135 pass, 0 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.000440999416 at ff/125C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - worst case 0.000199773539 at ff/-40C/res_bcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
   - conditions: EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv` column `start_settle_time_s`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv` column `start_settle_time_s`
   - note: Numeric settling success does not override the monotonicity and overshoot metrics below; each is scored independently and any failure fails the row. A point that never settled is scored at its observation length (a lower bound).
 - **start: peak VOUT above the +2 % band edge (overshoot, proposed bound 1.836 V)** (V): fail; bound le 1.836 V; 0/135 pass, 135 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 2.33885177 at ff/125C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - worst case 2.0449353 at ff/-40C/res_bcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
   - conditions: EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv` column `start_peak_vout_v`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv` column `start_peak_vout_v`
 - **start: max downward excursion before settling (monotonicity, proposed 1 mV tolerance)** (V): fail; bound le 0.001 V; 0/135 pass, 135 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.50375 at ff/125C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - worst case 0.209144722 at ff/-40C/res_bcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
   - conditions: EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv` column `start_max_down_excursion_v`
-- **re-enable: peak VOUT above the +2 % band edge (proposed bound 1.836 V)** (V): fail; bound le 1.836 V; 0/135 pass, 135 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 2.24905157 at ff/-40C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv` column `start_max_down_excursion_v`
+- **re-enable: peak VOUT above the +2 % band edge (proposed bound 1.836 V)** (V): fail; bound le 1.836 V; 1/135 pass, 134 fail, 0 ambiguous, 0 censored upper bound
+  - worst case 2.00021908 at fs/-40C/res_typ/Vin 3.63V/1mA/1000nF/ESR 0mohm
   - conditions: EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv` column `reen_peak_vout_v`
-- **re-enable: max downward excursion (proposed 1 mV tolerance)** (V): fail; bound le 0.001 V; 0/135 pass, 135 fail, 0 ambiguous, 0 censored upper bound
-  - worst case 0.41331208 at ff/-40C/res_wcs/Vin 3.63V/1mA/1000nF/ESR 0mohm
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv` column `reen_peak_vout_v`
+- **re-enable: max downward excursion (proposed 1 mV tolerance)** (V): fail; bound le 0.001 V; 3/135 pass, 132 fail, 0 ambiguous, 0 censored upper bound
+  - worst case 0.165123339 at fs/-40C/res_typ/Vin 3.63V/1mA/1000nF/ESR 0mohm
   - conditions: EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified
-  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv` column `reen_max_down_excursion_v`
+  - source: `sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv` column `reen_max_down_excursion_v`
 
 ### 10. Stability -- ambiguous
 
 - Target: 0–50 mA, C_out 0.33–4.7 µF effective, ESR 0–500 mΩ; PM ≥ 45°, GM ≥ 10 dB worst corner; stretch: capless variant (separate fork)
 - Ratification: open_unratified (README: OPEN — unratified (one load/C_out/ESR point only); DR-0007: Open, deterministic)
-- Note: Cc value tolerance (ss/125C only, sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.cc-tolerance.csv): PM, GM and PSRR all hold for Cc in x0.647..x1.524 of nominal (first-crossing reading, pre-DR-0014).
-- Note: PM/GM verdicts follow the PROPOSED margin classification spec/decision-records/DR-0014-row10-stability-margin-classification.md applied offline to the committed traces (sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv); row 10 stays Open (DR-0007) and nothing is ratified.
+- Note: Cc value tolerance (ss/125C only, sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.cc-tolerance.csv): PM, GM and PSRR all hold for Cc in x0.647..x1.524 of nominal (first-crossing reading, pre-DR-0014).
+- Note: PM/GM verdicts follow the PROPOSED margin classification spec/decision-records/DR-0014-row10-stability-margin-classification.md applied offline to the committed traces (sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.csv); row 10 stays Open (DR-0007) and nothing is ratified.
 - Coverage of the row as written: partial. Gaps:
   - one (Cout, ESR, load) point only: 1 uF, 0 ohm, 1 mA -- not 0.33-4.7 uF, 0-500 mohm, 0-50 mA
   - Cc is un-cornered; Cc tolerance checked at ss/125C only
-  - sweep ceiling 10 GHz bounded at 0 of 45 points (loop gain 0.398..1.17 dB and falling at the ceiling): no PM or GM pass can be scored under DR-0014 until a bench bounds the loop gain above 10 GHz
+  - sweep ceiling 10 GHz bounded at 0 of 45 points (loop gain 0.391..1.16 dB and falling at the ceiling): no PM or GM pass can be scored under DR-0014 until a bench bounds the loop gain above 10 GHz
   - 45 of 45 points have two 0 dB crossings
 
 - **phase margin, DR-0014: minimum over every 0 dB crossing in the sweep** (deg): ambiguous; bound ge 45.0 deg; 0/45 pass, 0 fail, 45 ambiguous, 0 censored upper bound
   - conditions: Vin = 3.30 V, Iload = 1 mA, Cout = 1 uF, ESR = 0, ideal 0.90 V reference; Cc nominal (MoM-cap model has no corner spread at this PDK pin); loop-gain trace 1 Hz-10 GHz, 20 points/decade (the committed bench's sweep floor and ceiling); PROPOSED classification (DR-0014), not ratified
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv` column `pm_deg`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.csv` column `pm_deg`
   - ambiguous points: tt/-40C/res_typ, tt/-40C/res_bcs, tt/-40C/res_wcs, tt/27C/res_typ, tt/27C/res_bcs, tt/27C/res_wcs, tt/125C/res_typ, tt/125C/res_bcs, tt/125C/res_wcs, ss/-40C/res_typ, ss/-40C/res_bcs, ss/-40C/res_wcs, ss/27C/res_typ, ss/27C/res_bcs, ss/27C/res_wcs, ss/125C/res_typ, ss/125C/res_bcs, ss/125C/res_wcs, ff/-40C/res_typ, ff/-40C/res_bcs, ff/-40C/res_wcs, ff/27C/res_typ, ff/27C/res_bcs, ff/27C/res_wcs, ff/125C/res_typ, ff/125C/res_bcs, ff/125C/res_wcs, sf/-40C/res_typ, sf/-40C/res_bcs, sf/-40C/res_wcs, sf/27C/res_typ, sf/27C/res_bcs, sf/27C/res_wcs, sf/125C/res_typ, sf/125C/res_bcs, sf/125C/res_wcs, fs/-40C/res_typ, fs/-40C/res_bcs, fs/-40C/res_wcs, fs/27C/res_typ, fs/27C/res_bcs, fs/27C/res_wcs, fs/125C/res_typ, fs/125C/res_bcs, fs/125C/res_wcs
   - reasons (points): ceiling_unbounded 45
-  - sweep ceiling bounded at 0 of 45 points: loop gain at 10 GHz 0.3979..1.17 dB, change over the last decade -0.5642..-0.4254 dB (falling); low-end premise holds at 45 of 45
-  - 45 points have two 0 dB crossings: first-crossing margin 53.87..76.93 deg, second (rising) crossing 156.6..166.2 deg from the critical point; the record's phase_margin_worst_deg (-166.2..-156.6) is 180 + unwrapped phase, not a margin
-  - superseded first-crossing reading (pre-DR-0014, not a verdict): 0 of 45 scored >= 45 deg, 45 unscored; range 53.87..76.93 deg
+  - sweep ceiling bounded at 0 of 45 points: loop gain at 10 GHz 0.3912..1.163 dB, change over the last decade -0.5746..-0.4383 dB (falling); low-end premise holds at 45 of 45
+  - 45 points have two 0 dB crossings: first-crossing margin 53.86..76.88 deg, second (rising) crossing 156.5..165.7 deg from the critical point; the record's phase_margin_worst_deg (-165.7..-156.5) is 180 + unwrapped phase, not a margin
+  - superseded first-crossing reading (pre-DR-0014, not a verdict): 0 of 45 scored >= 45 deg, 45 unscored; range 53.86..76.88 deg
   - note: Per-crossing margin = angular distance of the crossing phase from the critical point (180 deg mod 360), signed negative after an in-band encirclement. A miss inside the sweep is a fail; a pass also needs a bounded sweep ceiling (loop gain <= -10 dB and non-increasing over the last decade) and a sample bracket clear of the bound. Anything else stays ambiguous with its reason.
 - **gain margin, DR-0014: minimum over every -180 deg crossing in the sweep** (dB): ambiguous; bound ge 10.0 dB; 0/45 pass, 0 fail, 45 ambiguous, 0 censored upper bound
   - conditions: Vin = 3.30 V, Iload = 1 mA, Cout = 1 uF, ESR = 0, ideal 0.90 V reference; Cc nominal (MoM-cap model has no corner spread at this PDK pin); loop-gain trace 1 Hz-10 GHz, 20 points/decade (the committed bench's sweep floor and ceiling); PROPOSED classification (DR-0014), not ratified
-  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv` column `gm_db`
+  - source: `sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.csv` column `gm_db`
   - ambiguous points: tt/-40C/res_typ, tt/-40C/res_bcs, tt/-40C/res_wcs, tt/27C/res_typ, tt/27C/res_bcs, tt/27C/res_wcs, tt/125C/res_typ, tt/125C/res_bcs, tt/125C/res_wcs, ss/-40C/res_typ, ss/-40C/res_bcs, ss/-40C/res_wcs, ss/27C/res_typ, ss/27C/res_bcs, ss/27C/res_wcs, ss/125C/res_typ, ss/125C/res_bcs, ss/125C/res_wcs, ff/-40C/res_typ, ff/-40C/res_bcs, ff/-40C/res_wcs, ff/27C/res_typ, ff/27C/res_bcs, ff/27C/res_wcs, ff/125C/res_typ, ff/125C/res_bcs, ff/125C/res_wcs, sf/-40C/res_typ, sf/-40C/res_bcs, sf/-40C/res_wcs, sf/27C/res_typ, sf/27C/res_bcs, sf/27C/res_wcs, sf/125C/res_typ, sf/125C/res_bcs, sf/125C/res_wcs, fs/-40C/res_typ, fs/-40C/res_bcs, fs/-40C/res_wcs, fs/27C/res_typ, fs/27C/res_bcs, fs/27C/res_wcs, fs/125C/res_typ, fs/125C/res_bcs, fs/125C/res_wcs
   - reasons (points): ceiling_unbounded 45
-  - superseded first -180 deg crossing reading (pre-DR-0014, not a verdict): 45 of 45 >= 10 dB, range 13.84..29.87 dB; no committed trace bounds the sweep ceiling (10 GHz), so none of these is a pass under DR-0014
+  - superseded first -180 deg crossing reading (pre-DR-0014, not a verdict): 45 of 45 >= 10 dB, range 13.58..29.79 dB; no committed trace bounds the sweep ceiling (10 GHz), so none of these is a pass under DR-0014
   - note: A trace with no -180 deg crossing is never scored as a miss or as infinite margin: it passes only with a bounded sweep ceiling, which bounds the margin above the ceiling below by -(loop gain at the ceiling) >= 10 dB.
 
 ## Completeness checks

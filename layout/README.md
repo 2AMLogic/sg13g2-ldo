@@ -1,7 +1,8 @@
 # layout/ — GDS, DRC and LVS
 
 Physical verification for this repo. Today it holds **one real layout**: the
-full 18-device SG13CMOS5L LDO core (six ports: `VIN VOUT VSS VREF IBIAS EN`, including the
+full 22-device SG13CMOS5L LDO core (the pass-gate clamp
+`XRg`/`XMc1`..`XMc3` of #529 / DR-0022 included) (six ports: `VIN VOUT VSS VREF IBIAS EN`, including the
 `XMen`/`XMbdis` enable devices added by #67 and drawn by #68, and the error amplifier's
 `XMinvp`/`XMinvn`/`XMpd` G1 disable pull-down added and drawn by #89), `sg13cmos5l_ldo_core_cmos5l`, drawn from
 `design/sg13cmos5l/netlist/ldo_core_cmos5l.spice`, DRC-clean against both the
@@ -20,10 +21,10 @@ A full run takes about 15 seconds and prints one block per stage:
 === 2. DRC -- klt's curated sg13cmos5l deck      clean, 0 violations
 === 3. DRC -- the PDK's own ihp-sg13cmos5l deck  222 rules, 0 violations
 === 4. DRC negative control                      both decks flag a planted defect
-=== 5. extract                                   pfet 128, nfet 5, rhigh 3, cap_cmomi 1
+=== 5. extract                                   pfet 134, nfet 5, rhigh 4, cap_cmomi 1
 === 5b. HV-flavour control                       130 bind sg13_hv_*, 130 bind sg13_lv_* without ThickGateOx
 === 6. LVS                                       match
-=== 7. LVS negative controls                     6 mutations, 6 mismatches
+=== 7. LVS negative controls                     8 mutations, 8 mismatches
 ```
 
 Exit status is 0 only if every stage passed, including every control.
@@ -71,6 +72,14 @@ reproduce byte for byte before it will re-verify the reports.
 > `gds2_write_timestamps = False`; without it, two runs of the identical
 > generator produce two different files and the committed `.gds` could never be
 > checked against the code that claims to draw it.
+
+> **Pass-gate clamp (#529).** `Rg` and the diode-connected `Mc1`..`Mc3` sit in
+> the passive band below the tracks, under `Cc`. Each diode has its own NWell
+> and tap bar (body = own source: `VIN`, `C1`, `C2`), so the ERC spec now
+> carries five ties. Because the tracks are above these three devices, their
+> source leaves sideways in Metal1 to the well tie before rising: a riser over
+> the row would short onto the row's own Metal2 drain bus. Device counts and
+> per-rule narrative further down that predate #529 describe the 18-device cell.
 
 ## Getting the tools
 

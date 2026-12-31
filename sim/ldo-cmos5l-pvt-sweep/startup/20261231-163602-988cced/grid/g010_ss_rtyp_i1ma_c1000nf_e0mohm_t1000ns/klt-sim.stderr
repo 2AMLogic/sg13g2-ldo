@@ -1,0 +1,4 @@
+klt: batch job klt-sim-1243ab3af1b7011bdb2c2028e7ae submitting to s3://<bucket>/jobs/klt-sim-1243ab3af1b7011bdb2c2028e7ae
+klt sim: batch job klt-sim-1243ab3af1b7011bdb2c2028e7ae: submitted
+klt sim: batch job klt-sim-1243ab3af1b7011bdb2c2028e7ae launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-1243ab3af1b7011bdb2c2028e7ae`
+klt sim: batch job klt-sim-1243ab3af1b7011bdb2c2028e7ae: done

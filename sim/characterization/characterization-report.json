@@ -17,11 +17,11 @@
   ],
   "selection": {
     "file": "sim/characterization/selection.json",
-    "sha256": "effa0873954b941ec1e29f9bdbbbc308d5921f0c8c0d0de91ce0f0c213ed0ac4",
-    "circuit_record_id": "20261011-070111-5391c68",
+    "sha256": "97e20c076de925d2b203c8ec31c5f6f35368d0e9414372b4e5f7926fda8ce7a9",
+    "circuit_record_id": "20261231-163603-988cceda",
     "experiment": "ldo-cmos5l-pvt-sweep",
     "device_context_record_id": "20260909-220347-ed18110",
-    "startup_record_id": "20261011-070146-0c95530",
+    "startup_record_id": "20261231-163602-988cced",
     "startup_stage": "grid",
     "policy": "Explicit selection only. The generator never discovers records by directory listing or filesystem order: the circuit record below is named here, its bytes are pinned by sha256, and a record that is missing or whose bytes differ from its pin is a hard generator error. Moving to a newer record is a deliberate edit to this file in the same change that regenerates the report. Historical records (other ids under sim/*/records/) are never read except where listed under superseded_evidence, and then only as a quoted, clearly-labelled statement about an older design, never as a current measurement."
   },
@@ -34,44 +34,44 @@
     },
     {
       "role": "circuit_cc_tolerance_csv",
-      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.cc-tolerance.csv",
-      "sha256": "e5a6b19d220a655e2517e08e67ff1f2beb4cdd25bcc78e0a37bf4ea24d6a0320",
+      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.cc-tolerance.csv",
+      "sha256": "8e5aa6898b17a7de67c69e9b6403715442e18639beba3129bec8fe2fab51db9a",
       "pinned": true
     },
     {
       "role": "circuit_pvt_csv",
-      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
-      "sha256": "b7a41cfeccfe3100758daf0ef8de87ea765ef4d77a1c987aba4d57f373eb6e6d",
+      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
+      "sha256": "1a055e51df43979deb4dc41645e6b469a6833f88ce0bd923246414346aa05b8e",
       "pinned": true
     },
     {
       "role": "circuit_record_md",
-      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.md",
-      "sha256": "1c63b44f4ea0032ce4dc6317ceae8a93eac919b6dbda09eb1a19baaec9077e9b",
+      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.md",
+      "sha256": "ffee682ab2e61999cd17f1a568a81b13bc4aefc84f6d606693ac4c0b8c0d9f22",
       "pinned": true
     },
     {
       "role": "dc_coverage_inventory_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/coverage-inventory.json",
-      "sha256": "87fb438c820002e11d5eca42507d89b670e75c50c59adeb6668a1a5aebcac0a5",
+      "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/coverage-inventory.json",
+      "sha256": "4c0e286d93f47ad7d87ef3417e4a44831864895c767d17fd37cf4e068ebee076",
       "pinned": true
     },
     {
       "role": "dc_informational_summary_csv",
-      "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
-      "sha256": "e6e16b6107569201961f8daac844a3d356f44d81a43cbe77e56c9d01ed279641",
+      "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
+      "sha256": "0fe9780f7e67be01203deb6da367ed64228909b23451bf18acb40a20294bfbd2",
       "pinned": true
     },
     {
       "role": "design_netlist_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-      "sha256": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+      "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
       "pinned": true
     },
     {
       "role": "design_netlist_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice",
-      "sha256": "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
+      "sha256": "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
       "pinned": true
     },
     {
@@ -82,14 +82,14 @@
     },
     {
       "role": "row10_classification_csv",
-      "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv",
-      "sha256": "59f7ef734078ded1fadb74460674cccb0685b2369c867c873bb4a331e375d17f",
+      "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.csv",
+      "sha256": "0f769070f9aefccafc3a2de1c185f26071fd8e16fdd329ca4cded49e237c649b",
       "pinned": true
     },
     {
       "role": "row10_classification_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.json",
-      "sha256": "5b41ddab09eb2db87e9abe55fd5cd9757742020db35405b62a36733d0818ae9e",
+      "path": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.json",
+      "sha256": "9cdebfd851e00a64e3e57e2a86815ef8cbb2e97c4a1763a9258a4b3bf0dc185f",
       "pinned": true
     },
     {
@@ -118,134 +118,134 @@
     },
     {
       "role": "row5_envelope_corners_lib",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/corners.lib",
-      "sha256": "4a652fe90bd0b9a96f3c7364b8400b4614347369f89d37cba2fc630cc625545a",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/corners.lib",
+      "sha256": "2054ec86d7e74808515d7d96f0cfb38e4540ad1afce5b181179b835a4f64a1c9",
       "pinned": true
     },
     {
       "role": "row5_envelope_design_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-      "sha256": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+      "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
       "pinned": true
     },
     {
       "role": "row5_envelope_design_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice",
-      "sha256": "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
+      "sha256": "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
       "pinned": true
     },
     {
       "role": "row5_envelope_provenance_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/provenance.json",
-      "sha256": "8fa1d9ae5da037276db3d8c026e645fb96aa2ecfdff50a59263def85ca6c2d66",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/provenance.json",
+      "sha256": "8e26c89f9062c6e931cd2562ef2fd0b30db71d9d54507d137aa25c28debb2e2d",
       "pinned": true
     },
     {
       "role": "row5_envelope_report_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/report.json",
-      "sha256": "a517f1baed1174587bc27345448405be0d4e6b533cedc1d82bc1e94e6723ae59",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/report.json",
+      "sha256": "736dacc8d69e9d4a29ad9863d8be450acf5c32d9a55e6ac5a6712d59806cc3fb",
       "pinned": true
     },
     {
       "role": "row5_envelope_request_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/request.json",
-      "sha256": "25abf4d965212c1ef41526e3ce3797008638fc035884643f396afb539b19a85c",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/request.json",
+      "sha256": "2bd321ded9abb34e5cc47a6ee67f4aa305972048bbfb78884d01f392be580622",
       "pinned": true
     },
     {
       "role": "row5_envelope_summary_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/row5-envelope.json",
-      "sha256": "e011b6bdb10c92f7c0212b28a52d77d65c0b6bcba93ef50b66982c6f208eb78f",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/row5-envelope.json",
+      "sha256": "64d6d2cff3711e51e7d569dba37677668844eee76e4775b2fad2c008b61485a3",
       "pinned": true
     },
     {
       "role": "row5_envelope_tb_spice",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/tb.spice",
-      "sha256": "c3cfe8aa41210aae5dff484ee35a3f53bb0e46747e6ff54399301cef3f0b802b",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/tb.spice",
+      "sha256": "af3f297411a7bb8541942fbcc67ec25dcc73422473c291d8dc2866d29f08be84",
       "pinned": true
     },
     {
       "role": "row7_envelope_corners_lib",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/corners.lib",
-      "sha256": "e93a2124f2acf919bbd40df2e7c2fa4d52134fec30ad384fd0da99d5418b9094",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/corners.lib",
+      "sha256": "070147401895a0546ddbb0418f680641c96dbaec3600bb99c0348849249cbdbc",
       "pinned": true
     },
     {
       "role": "row7_envelope_design_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-      "sha256": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+      "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
       "pinned": true
     },
     {
       "role": "row7_envelope_design_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice",
-      "sha256": "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
+      "sha256": "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
       "pinned": true
     },
     {
       "role": "row7_envelope_provenance_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/provenance.json",
-      "sha256": "68fc6bdcabd8cf5fdc6373af923ea21fab57d1e6cfd74819671c6f7717c47b26",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/provenance.json",
+      "sha256": "ab65eeed5253d67beb59e270519eb07a696f5590a5b37aad4e0e331cc1e1d412",
       "pinned": true
     },
     {
       "role": "row7_envelope_report_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/report.json",
-      "sha256": "06ad1829a873421ffe0bc512c57dfd8c8e383725c48fa30a9edbde0699485fd9",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/report.json",
+      "sha256": "188daebf253ac642e88ccfef31b0fd5a96e6aa7d377cc560240eb80bebffcf55",
       "pinned": true
     },
     {
       "role": "row7_envelope_request_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/request.json",
-      "sha256": "11d77497c9582d990832321803f87471e58245a648b6849d780e3ae2f33d0a07",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/request.json",
+      "sha256": "51d8bc74422b0a286b726b0ac2bc53243e8a6bccf3786642540ba2edd99f0be5",
       "pinned": true
     },
     {
       "role": "row7_envelope_summary_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/row7-envelope.json",
-      "sha256": "b2ecfb9be28d9aaf42cb86c162bfad41a67233ee00f7a4d08b78b44eda7bcb6f",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/row7-envelope.json",
+      "sha256": "f710ddf9d5af80658c9b5d22a69849f098452d937de9473968dc76bd7c14725d",
       "pinned": true
     },
     {
       "role": "row7_envelope_tb_spice",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/tb.spice",
-      "sha256": "d1101e8225423b91b6f462df3aedfc2b68ec1e2995c7de101662214451baa279",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/tb.spice",
+      "sha256": "d9c46145471f9669b75e704a4d09656473beba739211082986d7b3b964a9183e",
       "pinned": true
     },
     {
       "role": "row7_pair_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261123-120423-ca4c931d/row7-pair.json",
-      "sha256": "65f054a9a8a30fae976c104fc4b7695e6cdf87897084670b98fa6821287c0992",
+      "path": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-164806-988cceda/row7-pair.json",
+      "sha256": "959f9679f487cc2524d693ab83ea310683da81849e1eb294943d8e3e4548da15",
       "pinned": true
     },
     {
       "role": "startup_design_core_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-      "sha256": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+      "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
       "pinned": true
     },
     {
       "role": "startup_design_error_amp_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice",
-      "sha256": "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
+      "sha256": "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
       "pinned": true
     },
     {
       "role": "startup_grid_csv",
-      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv",
-      "sha256": "bc4ea61162a51f3b7ecbefad4c82663f6928139d64f3ba09875c22fe7d2df3d1",
+      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv",
+      "sha256": "2568237e4bc1eec64e195ba57f5574abc3320f4f1c5c653eef820520376df2bc",
       "pinned": true
     },
     {
       "role": "startup_manifest_json",
-      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.manifest.json",
-      "sha256": "3ec537f955f03dbd081870a068d01825106a886cd0f5ac0698289932cf5a7c95",
+      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.manifest.json",
+      "sha256": "fec9992115ed3490e75aeaef3b5c94fe5ca1f0ba2f33417d20122be9872f593b",
       "pinned": true
     },
     {
       "role": "startup_record_md",
-      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.md",
-      "sha256": "908c108fd44b729846b51c0d9a75b35daf3dee4d7bc4c9fab3f091d8a06b307c",
+      "path": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.md",
+      "sha256": "a7fd6acb98934cfa3e0fca12321c9070ac34134522ccd6cfec5032d5a07a07cf",
       "pinned": true
     },
     {
@@ -263,18 +263,18 @@
   ],
   "design_freshness": {
     "state": "current",
-    "basis": "These are the design netlist hashes the selected record ran against. The record md states both sha256 values, so freshness is recorded rather than inferred. The record was made by run_sweep.sh --batch on the EDA batch fleet (issue #89) after the G1 disable pull-down changed ldo_erramp_cmos5l.spice and ldo_core_cmos5l.spice (DR-0008 addendum). It replaces 20261010-025634-60a3e81, which was current against the six-pin-amplifier netlists 7953b25b...222cc1 / 7982d728...c8e38c and is now historical. If either netlist changes, the evidence is classified stale against the design, and the envelope verdict becomes fail until a new record is selected. Record 20261011-070111-5391c68 (issue #128) re-ran the same grid on the same design netlists with only the loop-gain AC ceiling raised to 10 GHz; it replaces 20261011-051956-eda9285, which is now historical.",
+    "basis": "These are the design netlist hashes the selected record ran against; its record md states both. The record was made by run_sweep.sh --batch --loopgain-ac-max=10g on the EDA batch fleet after the pass-gate clamp (issue #529, DR-0022) changed ldo_erramp_cmos5l.spice and ldo_core_cmos5l.spice. It replaces 20261011-070111-5391c68, which ran against the unclamped netlists (core 08a7b857...) and is now historical. If either netlist changes, the evidence is classified stale against the design, and the envelope verdict becomes fail until a new record is selected.",
     "pins": [
       {
         "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-        "pinned_sha256": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
-        "actual_sha256": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+        "pinned_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
+        "actual_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
         "matches": true
       },
       {
         "path": "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice",
-        "pinned_sha256": "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
-        "actual_sha256": "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
+        "pinned_sha256": "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
+        "actual_sha256": "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
         "matches": true
       }
     ]
@@ -302,8 +302,8 @@
     ]
   },
   "dc_informational_evidence": {
-    "summary": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
-    "inventory": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/coverage-inventory.json",
+    "summary": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
+    "inventory": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/coverage-inventory.json",
     "raw_dc_grids_verified": 45,
     "points": 45,
     "status": "informational only; rows 5 and 7 remain Open/unratified; not item-5 grading evidence"
@@ -395,23 +395,23 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 1.80022787,
+            "value": 1.80020652,
             "at": {
               "corner": "ss",
               "temp_c": -40,
-              "res_section": "res_bcs"
+              "res_section": "res_wcs"
             },
             "n_points_at_this_value": 1
           },
           "verdict": "pass",
           "conditions": "no load, Vin = 3.30 V (record md: dcsweep bench)",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "vout_no_load_v"
           },
           "observed_range": {
-            "min": 1.80022787,
-            "max": 1.80065381
+            "min": 1.80020652,
+            "max": 1.80063268
           }
         },
         {
@@ -428,7 +428,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 1.80065381,
+            "value": 1.80063268,
             "at": {
               "corner": "ff",
               "temp_c": 125,
@@ -439,7 +439,7 @@
           "verdict": "pass",
           "conditions": "no load, Vin = 3.30 V (record md: dcsweep bench)",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "vout_no_load_v"
           }
         }
@@ -484,18 +484,18 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 1.80014429,
+            "value": 1.79970017,
             "at": {
-              "corner": "ss",
-              "temp_c": -40,
-              "res_section": "res_typ"
+              "corner": "ff",
+              "temp_c": 125,
+              "res_section": "res_wcs"
             },
-            "n_points_at_this_value": 3
+            "n_points_at_this_value": 1
           },
           "verdict": "pass",
           "conditions": "50 mA load, Vin = 3.63 V (record md: dcsweep bench)",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "vout_at_vinmax_50ma_v"
           }
         },
@@ -513,18 +513,18 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 1.80028448,
+            "value": 1.80018659,
             "at": {
               "corner": "ff",
-              "temp_c": 125,
-              "res_section": "res_typ"
+              "temp_c": 27,
+              "res_section": "res_bcs"
             },
-            "n_points_at_this_value": 3
+            "n_points_at_this_value": 1
           },
           "verdict": "pass",
           "conditions": "50 mA load, Vin = 3.63 V (record md: dcsweep bench)",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "vout_at_vinmax_50ma_v"
           }
         },
@@ -569,21 +569,21 @@
           "n_points": 45,
           "n_pass": 45,
           "n_fail": 0,
-          "n_censored_upper_bound": 36,
+          "n_censored_upper_bound": 25,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.24,
+            "value": 0.28,
             "at": {
               "corner": "ss",
               "temp_c": 125,
-              "res_section": "res_typ"
+              "res_section": "res_wcs"
             },
-            "n_points_at_this_value": 3
+            "n_points_at_this_value": 1
           },
           "verdict": "pass",
           "conditions": "50 mA load; 1 % VOUT-loss definition; sweep floor 0.20 V (values at the floor are upper bounds)",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "dropout_v_50ma"
           },
           "note": "Values equal to the sweep floor are censored: the true dropout is <= the reported value. For a '<' target an upper bound that already satisfies the bound is sufficient; the worst case is an exact (uncensored) measurement.",
@@ -591,7 +591,7 @@
           "worst_case_is_censored": false
         }
       ],
-      "stretch_note": "stretch < 200 mV is NOT ratified and is not demonstrated: 9 of 45 points exceed 0.20 V; 36 points are censored at the floor so cannot demonstrate a strict '< 0.20 V'.",
+      "stretch_note": "stretch < 200 mV is NOT ratified and is not demonstrated: 20 of 45 points exceed 0.20 V; 25 points are censored at the floor so cannot demonstrate a strict '< 0.20 V'.",
       "notes": []
     },
     {
@@ -631,7 +631,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.245772727,
+            "value": 0.234909091,
             "at": {
               "corner": "ff",
               "temp_c": 125,
@@ -642,7 +642,7 @@
           "verdict": "pass",
           "conditions": "no load only",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "line_reg_mv_per_v"
           }
         },
@@ -660,7 +660,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.0253756587,
+            "value": 0.0564059001,
             "at": {
               "corner": "ff",
               "temp_c": 125,
@@ -671,7 +671,7 @@
           "verdict": "pass",
           "conditions": "0-50 mA, Vin = 3.63 V only",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "load_reg_pct"
           }
         },
@@ -689,7 +689,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.245772727,
+            "value": 0.234909091,
             "at": {
               "corner": "ff",
               "temp_c": 125,
@@ -700,7 +700,7 @@
           "verdict": "pass",
           "conditions": "line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
             "column": "line_reg_mv_per_v_0mA"
           },
           "note": "Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.",
@@ -720,18 +720,18 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.179454545,
+            "value": 0.179484848,
             "at": {
               "corner": "ff",
               "temp_c": 125,
-              "res_section": "res_typ"
+              "res_section": "res_bcs"
             },
-            "n_points_at_this_value": 3
+            "n_points_at_this_value": 1
           },
           "verdict": "pass",
           "conditions": "line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
             "column": "line_reg_mv_per_v_12p5mA"
           },
           "note": "Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.",
@@ -751,18 +751,18 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.176318182,
+            "value": 0.182166667,
             "at": {
               "corner": "ff",
               "temp_c": 125,
-              "res_section": "res_typ"
+              "res_section": "res_bcs"
             },
-            "n_points_at_this_value": 3
+            "n_points_at_this_value": 1
           },
           "verdict": "pass",
           "conditions": "line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
             "column": "line_reg_mv_per_v_25mA"
           },
           "note": "Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.",
@@ -782,18 +782,18 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.176,
+            "value": 0.193621212,
             "at": {
-              "corner": "fs",
+              "corner": "ff",
               "temp_c": 125,
-              "res_section": "res_typ"
+              "res_section": "res_wcs"
             },
-            "n_points_at_this_value": 3
+            "n_points_at_this_value": 1
           },
           "verdict": "pass",
           "conditions": "line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
             "column": "line_reg_mv_per_v_37p5mA"
           },
           "note": "Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.",
@@ -813,18 +813,18 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.177863636,
+            "value": 0.215090909,
             "at": {
-              "corner": "fs",
+              "corner": "ff",
               "temp_c": 125,
-              "res_section": "res_typ"
+              "res_section": "res_wcs"
             },
-            "n_points_at_this_value": 3
+            "n_points_at_this_value": 1
           },
           "verdict": "pass",
           "conditions": "line regulation |dVOUT/dVin| over Vin 2.97-3.63 V at the labelled load; ideal 0.90 V reference; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
             "column": "line_reg_mv_per_v_50mA"
           },
           "note": "Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.",
@@ -844,7 +844,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.0228476479,
+            "value": 0.0556843167,
             "at": {
               "corner": "ff",
               "temp_c": 125,
@@ -855,7 +855,7 @@
           "verdict": "pass",
           "conditions": "load regulation (V(0 mA) - V(50 mA)) / V(0 mA) at the labelled fixed Vin; ideal 0.90 V reference; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
             "column": "load_reg_pct_vin2p97"
           },
           "note": "Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.",
@@ -875,7 +875,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.0237136088,
+            "value": 0.0554999368,
             "at": {
               "corner": "ff",
               "temp_c": 125,
@@ -886,7 +886,7 @@
           "verdict": "pass",
           "conditions": "load regulation (V(0 mA) - V(50 mA)) / V(0 mA) at the labelled fixed Vin; ideal 0.90 V reference; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
             "column": "load_reg_pct_vin3p30"
           },
           "note": "Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.",
@@ -906,7 +906,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.0253756587,
+            "value": 0.0564059001,
             "at": {
               "corner": "ff",
               "temp_c": 125,
@@ -917,7 +917,7 @@
           "verdict": "pass",
           "conditions": "load regulation (V(0 mA) - V(50 mA)) / V(0 mA) at the labelled fixed Vin; ideal 0.90 V reference; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/dc-informational-summary.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/dc-informational-summary.csv",
             "column": "load_reg_pct_vin3p63"
           },
           "note": "Informational DC summary (derived offline from the committed raw DC grids, no new simulation). A point is valid only if both end points are within 1 % of 1.8 V; invalid points are counted as ambiguous and never dropped. Discrete sampled loads/supplies only: not a continuous-window claim.",
@@ -937,7 +937,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.243765884,
+            "value": 0.234926042,
             "at": {
               "corner": "ff",
               "temp_c": 125,
@@ -949,7 +949,7 @@
           "verdict": "pass",
           "conditions": "eight analysis_steps operating points per corner (Vin 2.97 / 3.63 V x Iload 0 / 25 / 50 mA, plus Vin 3.30 V at 0 / 50 mA); line = 1000*|Vout(3.63 V) - Vout(2.97 V)|/0.66 at three loads, load regulation = 100*|Vout(0) - Vout(50 mA)|/Vout(0) at three supplies, graded by `klt sim` as derived-expr measurements with limits in the request (spec_row dr0007-row5-line-load-regulation); solver tolerances pinned reltol=1e-9 abstol=1e-15 (a convergence setting, not an error bound); ideal 0.90 V reference; discrete sampling only; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/report.json",
+            "record": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/report.json",
             "column": "line_i0_mvpv, line_i25m_mvpv, line_i50m_mvpv"
           },
           "note": "graded by `klt sim` (derived-expr measurement, limit inside the request; the verdict is the tool's own, strictness enforced here because the tool's `max` is inclusive). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol=1e-09 abstol=1e-15; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. No paired tight-tolerance record exists for row 5: observed solver sensitivity is not claimed. Qualifications: ideal 0.90 V reference: reference error is excluded; discrete sampling only: three line loads (0, 25, 50 mA) and three load-regulation supplies (2.97, 3.30, 3.63 V), not a continuous-window claim; the row's 'inside the accuracy window' coupling to row 2 is NOT demonstrated by this envelope; schematic level, corner grid only, no Monte Carlo; core WITHOUT the #190 limiter."
@@ -968,7 +968,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.0241451658,
+            "value": 0.0564066312,
             "at": {
               "corner": "ff",
               "temp_c": 125,
@@ -980,7 +980,7 @@
           "verdict": "pass",
           "conditions": "eight analysis_steps operating points per corner (Vin 2.97 / 3.63 V x Iload 0 / 25 / 50 mA, plus Vin 3.30 V at 0 / 50 mA); line = 1000*|Vout(3.63 V) - Vout(2.97 V)|/0.66 at three loads, load regulation = 100*|Vout(0) - Vout(50 mA)|/Vout(0) at three supplies, graded by `klt sim` as derived-expr measurements with limits in the request (spec_row dr0007-row5-line-load-regulation); solver tolerances pinned reltol=1e-9 abstol=1e-15 (a convergence setting, not an error bound); ideal 0.90 V reference; discrete sampling only; 45-point corner grid",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261123-213711-06bd6576/report.json",
+            "record": "sim/ldo-cmos5l-pvt-sweep/row5-envelope/20261231-163546-988cceda/report.json",
             "column": "load_v2v97_pct, load_v3v30_pct, load_v3v63_pct"
           },
           "note": "graded by `klt sim` (derived-expr measurement, limit inside the request; the verdict is the tool's own, strictness enforced here because the tool's `max` is inclusive). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol=1e-09 abstol=1e-15; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. No paired tight-tolerance record exists for row 5: observed solver sensitivity is not claimed. Qualifications: ideal 0.90 V reference: reference error is excluded; discrete sampling only: three line loads (0, 25, 50 mA) and three load-regulation supplies (2.97, 3.30, 3.63 V), not a continuous-window claim; the row's 'inside the accuracy window' coupling to row 2 is NOT demonstrated by this envelope; schematic level, corner grid only, no Monte Carlo; core WITHOUT the #190 limiter."
@@ -1025,7 +1025,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 53.6428785,
+            "value": 53.6475301,
             "at": {
               "corner": "ss",
               "temp_c": 125,
@@ -1036,7 +1036,7 @@
           "verdict": "pass",
           "conditions": "Vin = 3.30 V, Iload = 1 mA, Cout = 1 uF, ESR = 0, ideal 0.90 V reference; Cc nominal (MoM-cap model has no corner spread at this PDK pin)",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "psrr_db_1khz"
           }
         },
@@ -1054,7 +1054,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 33.2340884,
+            "value": 33.2319532,
             "at": {
               "corner": "ff",
               "temp_c": 27,
@@ -1065,14 +1065,14 @@
           "verdict": "pass",
           "conditions": "Vin = 3.30 V, Iload = 1 mA, Cout = 1 uF, ESR = 0, ideal 0.90 V reference; Cc nominal (MoM-cap model has no corner spread at this PDK pin)",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "psrr_db_100khz"
           }
         }
       ],
       "stretch_note": "stretch > 60 dB @ 1 kHz not met: 45 of 45 points are <= 60 dB; stretch is not ratified.",
       "notes": [
-        "Cc value tolerance (ss/125C only, sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.cc-tolerance.csv): all of PM, GM and PSRR rows hold for Cc in x0.647..x1.524 of nominal."
+        "Cc value tolerance (ss/125C only, sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.cc-tolerance.csv): all of PM, GM and PSRR rows hold for Cc in x0.647..x1.524 of nominal."
       ]
     },
     {
@@ -1108,7 +1108,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 24.7221724,
+            "value": 24.7233611,
             "at": {
               "corner": "ss",
               "temp_c": 125,
@@ -1119,7 +1119,7 @@
           "verdict": "pass",
           "conditions": "no load, Vin = 3.30 V (record md: dcsweep bench)",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.csv",
             "column": "iq_a"
           },
           "note": "column iq_a is in A; converted to uA (x1e6) for the row's unit. Superseded by the graded envelope metrics below at the other supplies; kept for continuity with the DR-0007 evidence base."
@@ -1138,7 +1138,7 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 24.4980064,
+            "value": 24.7284475,
             "at": {
               "corner": "ss",
               "temp_c": 125,
@@ -1150,10 +1150,10 @@
           "verdict": "pass",
           "conditions": "Vin {2.97, 3.30, 3.63} V x Iload {0, 50 mA} per corner (six analysis_steps operating points), Iq = |i(VIN)| - Iload graded by `klt sim` as derived-expr measurements with limits in the request (spec_row dr0007-row7-iq); solver tolerances pinned reltol=1e-9 abstol=1e-15 (a convergence setting, not an error bound; observed sensitivity is the paired tight-tolerance record); ideal 0.90 V reference and ideal 2 uA IBIAS sink, no #190 limiter; 45-point corner grid; the verdict cited here is `klt sim`'s own (limits inside the request)",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/report.json",
+            "record": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/report.json",
             "column": "iq_i0_v2v97_a, iq_i0_v3v30_a, iq_i0_v3v63_a"
           },
-          "note": "values in A in the envelope, converted to uA (x1e6). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol/abstol of the 'standard' profile; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. For the standard profile (reltol=1e-9 abstol=1e-15) the threshold at the largest current is ~5e-11 A (0.0002 % of the 30 uA limit). Full-load Iq is graded as a derived expr inside ngspice (klt sim analysis_steps, klayout-tools #2482), never as an offline subtraction. The observed change under tighter tolerances is a separate, measured quantity: see the paired record's row7-pair.json. Observed solver sensitivity, a measurement over its stated coverage and not a bound: re-solving all 270 (corner, graded figure) pairs at reltol=1e-10 abstol=1e-15 changed the largest figure by 8.4e-15 A (8.4e-09 uA; 270 of 270 (corner, graded measurement) pairs over 45 of 45 corners). An older record's full-load figure (23.05uA-23.08uA) is on a superseded design and is NOT used."
+          "note": "values in A in the envelope, converted to uA (x1e6). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol/abstol of the 'standard' profile; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. For the standard profile (reltol=1e-9 abstol=1e-15) the threshold at the largest current is ~5e-11 A (0.0002 % of the 30 uA limit). Full-load Iq is graded as a derived expr inside ngspice (klt sim analysis_steps, klayout-tools #2482), never as an offline subtraction. The observed change under tighter tolerances is a separate, measured quantity: see the paired record's row7-pair.json. Observed solver sensitivity, a measurement over its stated coverage and not a bound: re-solving all 270 (corner, graded figure) pairs at reltol=1e-10 abstol=1e-15 changed the largest figure by 1.23e-14 A (1.23e-08 uA; 270 of 270 (corner, graded measurement) pairs over 45 of 45 corners). An older record's full-load figure (23.05uA-23.08uA) is on a superseded design and is NOT used."
         },
         {
           "name": "Iq at full load (50 mA), load current excluded (graded `klt sim` envelope, Vin 2.97-3.63 V)",
@@ -1169,29 +1169,29 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 24.6674735,
+            "value": 28.6985567,
             "at": {
               "corner": "ff",
               "temp_c": 125,
               "res_section": "res_bcs",
-              "vin_v": "3.63"
+              "vin_v": "2.97"
             },
             "n_points_at_this_value": 1
           },
           "verdict": "pass",
           "conditions": "Vin {2.97, 3.30, 3.63} V x Iload {0, 50 mA} per corner (six analysis_steps operating points), Iq = |i(VIN)| - Iload graded by `klt sim` as derived-expr measurements with limits in the request (spec_row dr0007-row7-iq); solver tolerances pinned reltol=1e-9 abstol=1e-15 (a convergence setting, not an error bound; observed sensitivity is the paired tight-tolerance record); ideal 0.90 V reference and ideal 2 uA IBIAS sink, no #190 limiter; 45-point corner grid; the difference is a derived-expr measurement inside ngspice, never an offline subtraction",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261121-001957-ed6b0587/report.json",
+            "record": "sim/ldo-cmos5l-pvt-sweep/row7-envelope/20261231-163546-988cceda/report.json",
             "column": "iq_i50m_v2v97_a, iq_i50m_v3v30_a, iq_i50m_v3v63_a"
           },
-          "note": "values in A in the envelope, converted to uA (x1e6). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol/abstol of the 'standard' profile; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. For the standard profile (reltol=1e-9 abstol=1e-15) the threshold at the largest current is ~5e-11 A (0.0002 % of the 30 uA limit). Full-load Iq is graded as a derived expr inside ngspice (klt sim analysis_steps, klayout-tools #2482), never as an offline subtraction. The observed change under tighter tolerances is a separate, measured quantity: see the paired record's row7-pair.json. Observed solver sensitivity, a measurement over its stated coverage and not a bound: re-solving all 270 (corner, graded figure) pairs at reltol=1e-10 abstol=1e-15 changed the largest figure by 8.4e-15 A (8.4e-09 uA; 270 of 270 (corner, graded measurement) pairs over 45 of 45 corners). An older record's full-load figure (23.05uA-23.08uA) is on a superseded design and is NOT used.",
+          "note": "values in A in the envelope, converted to uA (x1e6). Solver convergence setting (NOT an error bound): NOT an error bound. The request pins .options reltol/abstol of the 'standard' profile; ngspice's stopping test compares each iterate with the previous one and bounds nothing about the distance to the exact operating point. For the standard profile (reltol=1e-9 abstol=1e-15) the threshold at the largest current is ~5e-11 A (0.0002 % of the 30 uA limit). Full-load Iq is graded as a derived expr inside ngspice (klt sim analysis_steps, klayout-tools #2482), never as an offline subtraction. The observed change under tighter tolerances is a separate, measured quantity: see the paired record's row7-pair.json. Observed solver sensitivity, a measurement over its stated coverage and not a bound: re-solving all 270 (corner, graded figure) pairs at reltol=1e-10 abstol=1e-15 changed the largest figure by 1.23e-14 A (1.23e-08 uA; 270 of 270 (corner, graded measurement) pairs over 45 of 45 corners). An older record's full-load figure (23.05uA-23.08uA) is on a superseded design and is NOT used.",
           "superseded_statement": {
             "source": "sim/ldo-cmos5l-pvt-sweep/README.md",
             "describes": "Iq at full load, from the #25 record, which was run against a superseded netlist (pre-#28 behavioural divider, pre-#35 Cc). Quoted only to show a full-load number once existed; it is NOT evidence about the current design."
           }
         }
       ],
-      "stretch_note": "stretch < 10 uA not met: max observed no-load Iq 24.72 uA, max graded no-load 24.5 uA, max graded full-load 24.67 uA.",
+      "stretch_note": "stretch < 10 uA not met: max observed no-load Iq 24.72 uA, max graded no-load 24.73 uA, max graded full-load 28.7 uA.",
       "notes": [
         "ideal 0.90 V reference: no on-chip reference-generator current is included",
         "ideal 2 uA IBIAS sink: no on-chip bias-generator current is included (the sunk 2 uA itself flows through the core and IS included)",
@@ -1227,7 +1227,7 @@
           "verdict": "not_implemented",
           "reason": "No current limiter in the design; record md lists current limit as 'not implemented'.",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.md"
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.md"
           }
         }
       ],
@@ -1271,12 +1271,12 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.000440999416,
+            "value": 0.000199773539,
             "at": {
-              "point": "st_ff_125c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+              "point": "st_ff_-40c_rbcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
               "corner": "ff",
-              "temp_c": 125,
-              "res_section": "res_wcs",
+              "temp_c": -40,
+              "res_section": "res_bcs",
               "vin_v": 3.63,
               "load_ma": 1.0,
               "cout_nf": 1000.0,
@@ -1287,7 +1287,7 @@
           "verdict": "pass",
           "conditions": "EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv",
             "column": "start_settle_time_s"
           },
           "note": "Numeric settling success does not override the monotonicity and overshoot metrics below; each is scored independently and any failure fails the row. A point that never settled is scored at its observation length (a lower bound)."
@@ -1306,12 +1306,12 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 2.33885177,
+            "value": 2.0449353,
             "at": {
-              "point": "st_ff_125c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+              "point": "st_ff_-40c_rbcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
               "corner": "ff",
-              "temp_c": 125,
-              "res_section": "res_wcs",
+              "temp_c": -40,
+              "res_section": "res_bcs",
               "vin_v": 3.63,
               "load_ma": 1.0,
               "cout_nf": 1000.0,
@@ -1322,7 +1322,7 @@
           "verdict": "fail",
           "conditions": "EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv",
             "column": "start_peak_vout_v"
           }
         },
@@ -1340,12 +1340,12 @@
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.50375,
+            "value": 0.209144722,
             "at": {
-              "point": "st_ff_125c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+              "point": "st_ff_-40c_rbcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
               "corner": "ff",
-              "temp_c": 125,
-              "res_section": "res_wcs",
+              "temp_c": -40,
+              "res_section": "res_bcs",
               "vin_v": 3.63,
               "load_ma": 1.0,
               "cout_nf": 1000.0,
@@ -1356,7 +1356,7 @@
           "verdict": "fail",
           "conditions": "EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv",
             "column": "start_max_down_excursion_v"
           }
         },
@@ -1369,17 +1369,17 @@
             "unit": "V"
           },
           "n_points": 135,
-          "n_pass": 0,
-          "n_fail": 135,
+          "n_pass": 1,
+          "n_fail": 134,
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 2.24905157,
+            "value": 2.00021908,
             "at": {
-              "point": "st_ff_-40c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
-              "corner": "ff",
+              "point": "st_fs_-40c_rtyp_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+              "corner": "fs",
               "temp_c": -40,
-              "res_section": "res_wcs",
+              "res_section": "res_typ",
               "vin_v": 3.63,
               "load_ma": 1.0,
               "cout_nf": 1000.0,
@@ -1390,7 +1390,7 @@
           "verdict": "fail",
           "conditions": "EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv",
             "column": "reen_peak_vout_v"
           }
         },
@@ -1403,17 +1403,17 @@
             "unit": "V"
           },
           "n_points": 135,
-          "n_pass": 0,
-          "n_fail": 135,
+          "n_pass": 3,
+          "n_fail": 132,
           "n_censored_upper_bound": 0,
           "n_ambiguous": 0,
           "worst_case": {
-            "value": 0.41331208,
+            "value": 0.165123339,
             "at": {
-              "point": "st_ff_-40c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
-              "corner": "ff",
+              "point": "st_fs_-40c_rtyp_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+              "corner": "fs",
               "temp_c": -40,
-              "res_section": "res_wcs",
+              "res_section": "res_typ",
               "vin_v": 3.63,
               "load_ma": 1.0,
               "cout_nf": 1000.0,
@@ -1424,18 +1424,18 @@
           "verdict": "fail",
           "conditions": "EN-bearing core (DR-0008), EN = VIN * CTL step at t = 1 ms, schematic level; grid process {tt,ss,ff,sf,fs} x temperature {-40,27,125} C x resistor corner {typ,bcs,wcs} x Vin {2.97,3.30,3.63} V; resistive load 1 mA (1.8 kohm), Cout 1 uF, ESR 0, Cc nominal; ideal 0.90 V reference; 135 requested points. Time zero is the EN = VIN/2 crossing; PROPOSED methodology (DR-0009), not ratified",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv",
             "column": "reen_max_down_excursion_v"
           }
         }
       ],
       "stretch_note": null,
       "notes": [
-        "Measured: 135 of 135 requested points evaluated, 135 fail, 0 pass, 0 insufficient, 0 missing (sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv). 135 of 135 points that settle within 3 ms still fail the proposed overshoot / monotonicity checks.",
+        "Measured: 135 of 135 requested points evaluated, 135 fail, 0 pass, 0 insufficient, 0 missing (sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv). 135 of 135 points that settle within 3 ms still fail the proposed overshoot / monotonicity checks.",
         "Proposed methodology, not ratified: DR-0007 row 9 stays Open; no ratification and no whole-spec pass is inferred."
       ],
       "startup_campaign": {
-        "record_id": "20261011-070146-0c95530",
+        "record_id": "20261231-163602-988cced",
         "stage": "grid",
         "requested_points": 135,
         "result_rows": 135,
@@ -1450,8 +1450,8 @@
         "settled_within_3ms_points": 135,
         "settled_within_3ms_but_failing_points": 135,
         "failure_reasons_point_counts": {
-          "reen_downward excursion": 135,
-          "reen_peak": 135,
+          "reen_downward excursion": 132,
+          "reen_peak": 134,
           "start_downward excursion": 135,
           "start_peak": 135
         },
@@ -1459,20 +1459,20 @@
         "design_freshness": {
           "state": "current",
           "stale_components": [],
-          "basis": "The core hash is the one the campaign manifest records in source_sha256 (the generator requires the manifest value, this pin and the current file to agree). The campaign manifest does not record an error-amplifier hash, so that pin is the hash of ldo_erramp_cmos5l.spice at the time of the campaign: the campaign (issue #89) was run after the G1 disable pull-down changed that file (DR-0008 addendum), from commit df3f802, and it is the same byte content that the selected legacy circuit_record pins. It replaces 20261010-104827-91e92aa, which ran against the six-pin amplifier and is now historical. If either netlist changes the startup evidence is classified stale against the design and the envelope turns fail until a new campaign is selected. Record 20261011-070146-0c95530 (issue #130) is a re-collection, with the amended cold-start disabled-window evaluator, of the committed traces of 20261011-031426-df3f802 (no new simulation); the netlist hashes above are those of that source campaign, and its manifest carries them unchanged in source_sha256. 20261011-031426-df3f802 is retained, unmodified, as the earlier record.",
+          "basis": "The core hash is the one the campaign manifest records in source_sha256. The manifest records no error-amplifier hash, so that pin is the file's hash at campaign time. Campaign 20261231-163602-988cced (issue #529, pass-gate clamp, DR-0022) is a new simulation of the clamped netlists and replaces 20261011-070146-0c95530, which is retained as historical.",
           "components": {
             "core": {
               "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-              "pinned_sha256": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
-              "actual_sha256": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57",
+              "pinned_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
+              "actual_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
               "matches": true,
               "recorded_in_manifest": true,
-              "manifest_sha256": "08a7b857e1fad43dd7af1f575de97853a058e85541601ecc47567fbc28dbae57"
+              "manifest_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3"
             },
             "error_amp": {
               "path": "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice",
-              "pinned_sha256": "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
-              "actual_sha256": "75ee39ce0c48b54cab6c8a31acd1f199c37c1ccd1ac074a3515dee81cc656fb4",
+              "pinned_sha256": "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
+              "actual_sha256": "907cbb96f2cbe6d7a2918ee0af56bec83f9ae366be45f42949acd5007e31b804",
               "matches": true,
               "recorded_in_manifest": false
             }
@@ -1487,20 +1487,16 @@
           ],
           "settle_limit_s": 0.003,
           "monotonic_tolerance_v": 0.001,
-          "note": "Overshoot is read as peak VOUT above the +2 % band edge (1.836 V) and monotonicity as maximum downward excursion <= 1 mV before settling. 'controlled ramp' has no numeric bound in the target text and is not graded. Cold-start disabled window (DR-0009 amendment, issue #130): the contiguous initial EN <= 1 mV plateau before the first rising ramp; off_supply_current_a is -ivin at its last sample. Selected record 20261011-070146-0c95530 re-collects 20261011-031426-df3f802's traces with that evaluator (the evaluator and campaign sha256 are in its manifest source_sha256).",
-          "supersedes_selection": {
-            "id": "20261011-031426-df3f802",
-            "reason": "its off_supply_current_a was sampled inside the EN edge (issue #130); traces unchanged and referenced in place by the selected record"
-          }
+          "note": "Overshoot is read as peak VOUT above the +2 % band edge (1.836 V) and monotonicity as maximum downward excursion <= 1 mV before settling. 'controlled ramp' has no numeric bound in the target text and is not graded. Cold-start disabled window (DR-0009 amendment, issue #130): the contiguous initial EN <= 1 mV plateau before the first rising ramp; off_supply_current_a is -ivin at its last sample."
         },
         "ratification": "none inferred: row 9 stays Open (DR-0007); proposed methodology only",
         "extrema": {
           "start overshoot above 1.8 V [V]": {
             "min": {
-              "value": 0.05839328,
+              "value": 0.0418845144,
               "at": {
-                "point": "st_ss_-40c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
-                "corner": "ss",
+                "point": "st_tt_-40c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "corner": "tt",
                 "temp_c": -40,
                 "res_section": "res_typ",
                 "vin_v": 2.97,
@@ -1511,12 +1507,12 @@
               "n_points_at_this_value": 1
             },
             "max": {
-              "value": 0.53885177,
+              "value": 0.244935305,
               "at": {
-                "point": "st_ff_125c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "point": "st_ff_-40c_rbcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
                 "corner": "ff",
-                "temp_c": 125,
-                "res_section": "res_wcs",
+                "temp_c": -40,
+                "res_section": "res_bcs",
                 "vin_v": 3.63,
                 "load_ma": 1.0,
                 "cout_nf": 1000.0,
@@ -1527,10 +1523,10 @@
           },
           "start peak VOUT [V]": {
             "min": {
-              "value": 1.85839328,
+              "value": 1.84188451,
               "at": {
-                "point": "st_ss_-40c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
-                "corner": "ss",
+                "point": "st_tt_-40c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "corner": "tt",
                 "temp_c": -40,
                 "res_section": "res_typ",
                 "vin_v": 2.97,
@@ -1541,12 +1537,12 @@
               "n_points_at_this_value": 1
             },
             "max": {
-              "value": 2.33885177,
+              "value": 2.0449353,
               "at": {
-                "point": "st_ff_125c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "point": "st_ff_-40c_rbcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
                 "corner": "ff",
-                "temp_c": 125,
-                "res_section": "res_wcs",
+                "temp_c": -40,
+                "res_section": "res_bcs",
                 "vin_v": 3.63,
                 "load_ma": 1.0,
                 "cout_nf": 1000.0,
@@ -1557,10 +1553,10 @@
           },
           "start settle time [s]": {
             "min": {
-              "value": 2.84714411e-05,
+              "value": 1.35203808e-05,
               "at": {
-                "point": "st_ss_-40c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
-                "corner": "ss",
+                "point": "st_tt_-40c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "corner": "tt",
                 "temp_c": -40,
                 "res_section": "res_typ",
                 "vin_v": 2.97,
@@ -1571,12 +1567,12 @@
               "n_points_at_this_value": 1
             },
             "max": {
-              "value": 0.000440999416,
+              "value": 0.000199773539,
               "at": {
-                "point": "st_ff_125c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "point": "st_ff_-40c_rbcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
                 "corner": "ff",
-                "temp_c": 125,
-                "res_section": "res_wcs",
+                "temp_c": -40,
+                "res_section": "res_bcs",
                 "vin_v": 3.63,
                 "load_ma": 1.0,
                 "cout_nf": 1000.0,
@@ -1587,10 +1583,10 @@
           },
           "start max downward excursion [V]": {
             "min": {
-              "value": 0.02240698,
+              "value": 0.00595387615,
               "at": {
-                "point": "st_ss_-40c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
-                "corner": "ss",
+                "point": "st_tt_-40c_rtyp_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "corner": "tt",
                 "temp_c": -40,
                 "res_section": "res_typ",
                 "vin_v": 2.97,
@@ -1601,12 +1597,12 @@
               "n_points_at_this_value": 1
             },
             "max": {
-              "value": 0.50375,
+              "value": 0.209144722,
               "at": {
-                "point": "st_ff_125c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "point": "st_ff_-40c_rbcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
                 "corner": "ff",
-                "temp_c": 125,
-                "res_section": "res_wcs",
+                "temp_c": -40,
+                "res_section": "res_bcs",
                 "vin_v": 3.63,
                 "load_ma": 1.0,
                 "cout_nf": 1000.0,
@@ -1617,13 +1613,13 @@
           },
           "re-enable overshoot [V]": {
             "min": {
-              "value": 0.04490932,
+              "value": 0.0335261669,
               "at": {
-                "point": "st_ss_125c_rwcs_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
-                "corner": "ss",
+                "point": "st_sf_125c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "corner": "sf",
                 "temp_c": 125,
                 "res_section": "res_wcs",
-                "vin_v": 2.97,
+                "vin_v": 3.63,
                 "load_ma": 1.0,
                 "cout_nf": 1000.0,
                 "esr_mohm": 0.0
@@ -1631,12 +1627,12 @@
               "n_points_at_this_value": 1
             },
             "max": {
-              "value": 0.44905157,
+              "value": 0.200219077,
               "at": {
-                "point": "st_ff_-40c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
-                "corner": "ff",
+                "point": "st_fs_-40c_rtyp_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "corner": "fs",
                 "temp_c": -40,
-                "res_section": "res_wcs",
+                "res_section": "res_typ",
                 "vin_v": 3.63,
                 "load_ma": 1.0,
                 "cout_nf": 1000.0,
@@ -1647,13 +1643,13 @@
           },
           "re-enable max downward excursion [V]": {
             "min": {
-              "value": 0.00927083,
+              "value": 0.000172895975,
               "at": {
-                "point": "st_ss_125c_rwcs_v2970mv_i1ma_c1000nf_e0mohm_t1000ns",
-                "corner": "ss",
+                "point": "st_sf_125c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "corner": "sf",
                 "temp_c": 125,
                 "res_section": "res_wcs",
-                "vin_v": 2.97,
+                "vin_v": 3.63,
                 "load_ma": 1.0,
                 "cout_nf": 1000.0,
                 "esr_mohm": 0.0
@@ -1661,12 +1657,12 @@
               "n_points_at_this_value": 1
             },
             "max": {
-              "value": 0.41331208,
+              "value": 0.165123339,
               "at": {
-                "point": "st_ff_-40c_rwcs_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
-                "corner": "ff",
+                "point": "st_fs_-40c_rtyp_v3630mv_i1ma_c1000nf_e0mohm_t1000ns",
+                "corner": "fs",
                 "temp_c": -40,
-                "res_section": "res_wcs",
+                "res_section": "res_typ",
                 "vin_v": 3.63,
                 "load_ma": 1.0,
                 "cout_nf": 1000.0,
@@ -1678,18 +1674,18 @@
         },
         "campaign_provenance": {
           "engines": [
-            "ngspice-46"
+            "ngspice-47"
           ],
           "runner_klt": [
-            "0.5.0"
+            "0.10.9"
           ],
-          "client_klt": "klt 0.7.0+g0d0312b30708",
-          "pdk_pinned_commit": "607e18d4bd9214a52575c194b4181ef449f9252f",
-          "pdk_installed_commit": "607e18d4bd9214a52575c194b4181ef449f9252f"
+          "client_klt": "klt 0.10.18.dev19+gfea19da94d5e",
+          "pdk_pinned_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+          "pdk_installed_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14"
         },
         "source": {
-          "record_md": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.md",
-          "csv": "sim/ldo-cmos5l-pvt-sweep/records/20261011-070146-0c95530-startup-grid.csv"
+          "record_md": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.md",
+          "csv": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163602-988cced-startup-grid.csv"
         }
       }
     },
@@ -1712,7 +1708,7 @@
         "gaps": [
           "one (Cout, ESR, load) point only: 1 uF, 0 ohm, 1 mA -- not 0.33-4.7 uF, 0-500 mohm, 0-50 mA",
           "Cc is un-cornered; Cc tolerance checked at ss/125C only",
-          "sweep ceiling 10 GHz bounded at 0 of 45 points (loop gain 0.398..1.17 dB and falling at the ceiling): no PM or GM pass can be scored under DR-0014 until a bench bounds the loop gain above 10 GHz",
+          "sweep ceiling 10 GHz bounded at 0 of 45 points (loop gain 0.391..1.16 dB and falling at the ceiling): no PM or GM pass can be scored under DR-0014 until a bench bounds the loop gain above 10 GHz",
           "45 of 45 points have two 0 dB crossings"
         ]
       },
@@ -1734,7 +1730,7 @@
           "verdict": "ambiguous",
           "conditions": "Vin = 3.30 V, Iload = 1 mA, Cout = 1 uF, ESR = 0, ideal 0.90 V reference; Cc nominal (MoM-cap model has no corner spread at this PDK pin); loop-gain trace 1 Hz-10 GHz, 20 points/decade (the committed bench's sweep floor and ceiling); PROPOSED classification (DR-0014), not ratified",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.csv",
             "column": "pm_deg"
           },
           "ambiguous_points": [
@@ -1969,9 +1965,9 @@
             "ceiling_unbounded": 45
           },
           "detail": [
-            "sweep ceiling bounded at 0 of 45 points: loop gain at 10 GHz 0.3979..1.17 dB, change over the last decade -0.5642..-0.4254 dB (falling); low-end premise holds at 45 of 45",
-            "45 points have two 0 dB crossings: first-crossing margin 53.87..76.93 deg, second (rising) crossing 156.6..166.2 deg from the critical point; the record's phase_margin_worst_deg (-166.2..-156.6) is 180 + unwrapped phase, not a margin",
-            "superseded first-crossing reading (pre-DR-0014, not a verdict): 0 of 45 scored >= 45 deg, 45 unscored; range 53.87..76.93 deg"
+            "sweep ceiling bounded at 0 of 45 points: loop gain at 10 GHz 0.3912..1.163 dB, change over the last decade -0.5746..-0.4383 dB (falling); low-end premise holds at 45 of 45",
+            "45 points have two 0 dB crossings: first-crossing margin 53.86..76.88 deg, second (rising) crossing 156.5..165.7 deg from the critical point; the record's phase_margin_worst_deg (-165.7..-156.5) is 180 + unwrapped phase, not a margin",
+            "superseded first-crossing reading (pre-DR-0014, not a verdict): 0 of 45 scored >= 45 deg, 45 unscored; range 53.86..76.88 deg"
           ]
         },
         {
@@ -1991,7 +1987,7 @@
           "verdict": "ambiguous",
           "conditions": "Vin = 3.30 V, Iload = 1 mA, Cout = 1 uF, ESR = 0, ideal 0.90 V reference; Cc nominal (MoM-cap model has no corner spread at this PDK pin); loop-gain trace 1 Hz-10 GHz, 20 points/decade (the committed bench's sweep floor and ceiling); PROPOSED classification (DR-0014), not ratified",
           "source": {
-            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv",
+            "record": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.csv",
             "column": "gm_db"
           },
           "ambiguous_points": [
@@ -2226,29 +2222,29 @@
             "ceiling_unbounded": 45
           },
           "detail": [
-            "superseded first -180 deg crossing reading (pre-DR-0014, not a verdict): 45 of 45 >= 10 dB, range 13.84..29.87 dB; no committed trace bounds the sweep ceiling (10 GHz), so none of these is a pass under DR-0014"
+            "superseded first -180 deg crossing reading (pre-DR-0014, not a verdict): 45 of 45 >= 10 dB, range 13.58..29.79 dB; no committed trace bounds the sweep ceiling (10 GHz), so none of these is a pass under DR-0014"
           ]
         }
       ],
       "stretch_note": null,
       "notes": [
-        "Cc value tolerance (ss/125C only, sim/ldo-cmos5l-pvt-sweep/records/20261011-070111-5391c68.cc-tolerance.csv): PM, GM and PSRR all hold for Cc in x0.647..x1.524 of nominal (first-crossing reading, pre-DR-0014).",
-        "PM/GM verdicts follow the PROPOSED margin classification spec/decision-records/DR-0014-row10-stability-margin-classification.md applied offline to the committed traces (sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv); row 10 stays Open (DR-0007) and nothing is ratified."
+        "Cc value tolerance (ss/125C only, sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.cc-tolerance.csv): PM, GM and PSRR all hold for Cc in x0.647..x1.524 of nominal (first-crossing reading, pre-DR-0014).",
+        "PM/GM verdicts follow the PROPOSED margin classification spec/decision-records/DR-0014-row10-stability-margin-classification.md applied offline to the committed traces (sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.csv); row 10 stays Open (DR-0007) and nothing is ratified."
       ],
       "margin_classification": {
         "decision_record": "spec/decision-records/DR-0014-row10-stability-margin-classification.md",
         "status": "proposed",
-        "source": "sim/ldo-cmos5l-pvt-sweep/evidence/20261011-070111-5391c68/row10-margins.csv",
+        "source": "sim/ldo-cmos5l-pvt-sweep/evidence/20261231-163603-988cceda/row10-margins.csv",
         "points": 45,
         "low_end_premise_holds": 45,
         "ceiling_bounded": 0,
         "ceiling_gain_db_range": {
-          "min": 0.397876474,
-          "max": 1.17049773
+          "min": 0.391215249,
+          "max": 1.16279467
         },
         "ceiling_last_decade_change_db_range": {
-          "min": -0.564165553,
-          "max": -0.42542202
+          "min": -0.574618832,
+          "max": -0.438253365
         },
         "multi_crossing_points": 45,
         "sweep_ceiling_hz": 10000000000.0
