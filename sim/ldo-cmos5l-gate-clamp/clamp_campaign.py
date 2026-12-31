@@ -8,6 +8,8 @@ runs ngspice. Records are append-only under records/<rid>/.
     clamp_campaign.py submit  --rid RID --set main
     clamp_campaign.py collect --rid RID --set main
     clamp_campaign.py plan    --rid RID --set tight   # after main is collected
+    clamp_campaign.py check  [--rid RID]              # offline, committed bytes
+    clamp_campaign.py reduce  --rid RID --set main --raw-dir DIR
 
 Sets: `main` (135-point startup profile + 16-point extension + DC states on
 the 135-point grid + residual re-enable and switched short at the worst
@@ -24,6 +26,7 @@ from bisect import bisect_left, bisect_right
 import concurrent.futures
 import csv
 import gzip
+import io
 import json
 import math
 import os
@@ -341,7 +344,7 @@ def cmd_submit(a):
         with open(rp, "w") as out, open(os.path.join(gd, "klt-sim.stderr"), "w") as err:
             rc = subprocess.call(["klt", "sim", os.path.join(gd, "request.json"), "--backend", "batch",
                                   "--wait-for-capacity", "600", "-o", os.path.join(gd, "artifacts"),
-                                  "--format", "json"], stdout=out, stderr=err)
+                                  "--format", "json", "--portable-paths"], stdout=out, stderr=err)
         return name, rc
 
     failed = False
@@ -428,9 +431,14 @@ def check_netlist_closure(expected, env):
         raise Error("worker netlist closure does not contain the planned includes")
 
 
-def read_case(case, corner):
+def read_case(case, corner, artifact_dir):
     if corner.get("status") != "pass":
         raise Error(f"corner status {corner.get('status')!r}")
+    art = corner.get("artifacts")
+    if isinstance(art, dict) and isinstance(art.get("raw"), str):
+        # --portable-paths reports name rawfiles relative to the -o directory;
+        # join() leaves the absolute paths of older reports unchanged.
+        corner = dict(corner, artifacts=dict(art, raw=os.path.join(artifact_dir, art["raw"])))
     path, problem = sc.corner_raw(corner)
     if problem:
         raise Error(problem)
@@ -481,7 +489,7 @@ def cmd_collect(a):
     rec = os.path.join(HERE, "records", a.rid)
     if not plan.get("source_sha256"):
         raise Error("plan lacks source identities; plan a fresh record")
-    rows, jobs, traces, errors = [], [], {}, []
+    rows, jobs, traces, errors, reduced = [], [], {}, [], {}
     for g in plan["groups"]:
         gd = os.path.join(sd, g["group"])
         group_error = ""
@@ -499,46 +507,23 @@ def cmd_collect(a):
                 why = f"{len(m)} report corners"
             if not why:
                 try:
-                    data, rawsha = read_case(c, m[0])
+                    data, rawsha = read_case(c, m[0], os.path.join(gd, "artifacts"))
                     t = data["time"]
                 except Error as exc:
                     why = str(exc)
             if why and not group_error:
                 errors.append(f"{c['id']}: {why}")
-            duts = list(DC_DUTS) if c["kind"] == "dc" else ["top"]
-            for d in duts:
-                for dev, (s, gt) in pairs_for(c["variant"]).items():
-                    row = {"case": c["id"], "kind": c["kind"], "variant": c["variant"], "state": d,
-                           "device": dev, "mos": c["mos"], "res": c["res"], "temp": c["temp"],
-                           "vin": c["vin"], "load_ohm": c["load_ohm"] if d == "top" else (DC_DUTS[d][1] or 0),
-                           "cout_nf": c["cout_nf"], "esr_mohm": c["esr_mohm"], "tmax_ns": c["tmax_ns"],
-                           "raw_sha256": rawsha}
-                    if data is None:
-                        row.update(verdict="missing", why=why)
-                    else:
-                        sv = bb.vec(data, f"v({internal('x' + d, c['variant'], s)})")
-                        gv = bb.vec(data, f"v({internal('x' + d, c['variant'], gt)})")
-                        vo = bb.vec(data, "v(vout)" if d == "top" else f"v(out_{d})")
-                        pk, at = peaks(t, sv, gv)
-                        row.update(peak_v=repr(pk), peak_t_s="DC" if d != "top" else repr(at),
-                                   vout_at_peak_v=repr(vo[t.index(at)]), vout_min_v=repr(min(vo)),
-                                   vout_max_v=repr(max(vo)), vout_end_v=repr(vo[-1]),
-                                   verdict="pass" if pk <= LIMIT_V else "fail", why="")
-                        if c["kind"] == "short":
-                            row.update(short_phase_peaks(t, sv, gv))
-                        if d != "top":
-                            row["iin_a"] = repr(-bb.vec(data, f"i(vi{d})")[-1])
-                        if d == "top" and dev == "mpass":
-                            traces[c["id"]] = (pk, c, data, "time")
-                    rows.append(row)
-    keys = ["case", "kind", "variant", "state", "device", "mos", "res", "temp", "vin", "load_ohm",
-            "cout_nf", "esr_mohm", "tmax_ns", "peak_v", "peak_t_s", "vout_at_peak_v", "vout_min_v",
-            "vout_max_v", "vout_end_v", "iin_a", "verdict", "why", "raw_sha256",
-            "apply_peak_v", "hold_peak_v", "release_peak_v"]
+            case_result = case_rows(c, data, why, rawsha)
+            rows.extend(case_result)
+            reduced[c["id"]] = reduce_case(c, data, why, rawsha)
+            if data is not None:
+                pk = next(float(r["peak_v"]) for r in case_result
+                          if r["device"] == "mpass" and r["state"] == "top") if c["kind"] != "dc" else None
+                if pk is not None:
+                    traces[c["id"]] = (pk, c, data, "time")
     with open(os.path.join(rec, f"{a.set}.csv"), "x", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=keys, restval="", lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+        f.write(render_csv(rows))
+    write_reduced(rec, a.set, reduced)
     # traces of the binding cases: worst per (kind, variant), and every fault case
     keep = {}
     for cid, (pk, c, data, tname) in traces.items():
@@ -558,14 +543,7 @@ def cmd_collect(a):
             gz.write((",".join(["t"] + cols[1:]) + "\n").encode())
             for r in zip(*vecs):
                 gz.write((",".join(f"{x:.9g}" for x in r) + "\n").encode())
-    summary = {}
-    for r in rows:
-        k = f"{r['variant']}/{r['kind']}/{r['state']}/{r['device']}"
-        s = summary.setdefault(k, {"rows": 0, "pass": 0, "fail": 0, "missing": 0, "peak_v": 0.0, "case": ""})
-        s["rows"] += 1
-        s[r["verdict"]] += 1
-        if r["verdict"] != "missing" and float(r["peak_v"]) > s["peak_v"]:
-            s.update(peak_v=float(r["peak_v"]), case=r["case"], peak_t_s=r["peak_t_s"])
+    summary = summarize(rows)
     meta = {"rid": a.rid, "set": a.set, "requested": plan["requested"], "limit_v": LIMIT_V,
             "git_sha": plan["git_sha"], "pdk_pinned_commit": plan["pdk_pinned_commit"],
             "source_sha256": plan["source_sha256"], "collector_sha256": sha256_file(__file__),
@@ -582,14 +560,220 @@ def cmd_collect(a):
     return 3 if any(r["variant"] == "new" and r["verdict"] == "fail" for r in rows) else 0
 
 
+KEYS = ["case", "kind", "variant", "state", "device", "mos", "res", "temp", "vin", "load_ohm",
+        "cout_nf", "esr_mohm", "tmax_ns", "peak_v", "peak_t_s", "vout_at_peak_v", "vout_min_v",
+        "vout_max_v", "vout_end_v", "iin_a", "verdict", "why", "raw_sha256",
+        "apply_peak_v", "hold_peak_v", "release_peak_v"]
+
+
+def duts_for(case):
+    return list(DC_DUTS) if case["kind"] == "dc" else ["top"]
+
+
+def vout_name(dut):
+    return "v(vout)" if dut == "top" else f"v(out_{dut})"
+
+
+def pair_vecs(case, data, dut, source, gate):
+    return (bb.vec(data, f"v({internal('x' + dut, case['variant'], source)})"),
+            bb.vec(data, f"v({internal('x' + dut, case['variant'], gate)})"))
+
+
+def case_rows(c, data, why, rawsha):
+    """The CSV rows of one case. `data` is None for a missing case."""
+    rows = []
+    t = None if data is None else data["time"]
+    for d in duts_for(c):
+        for dev, (s, gt) in pairs_for(c["variant"]).items():
+            row = {"case": c["id"], "kind": c["kind"], "variant": c["variant"], "state": d,
+                   "device": dev, "mos": c["mos"], "res": c["res"], "temp": c["temp"],
+                   "vin": c["vin"], "load_ohm": c["load_ohm"] if d == "top" else (DC_DUTS[d][1] or 0),
+                   "cout_nf": c["cout_nf"], "esr_mohm": c["esr_mohm"], "tmax_ns": c["tmax_ns"],
+                   "raw_sha256": rawsha}
+            if data is None:
+                row.update(verdict="missing", why=why)
+            else:
+                sv, gv = pair_vecs(c, data, d, s, gt)
+                vo = bb.vec(data, vout_name(d))
+                pk, at = peaks(t, sv, gv)
+                row.update(peak_v=repr(pk), peak_t_s="DC" if d != "top" else repr(at),
+                           vout_at_peak_v=repr(vo[t.index(at)]), vout_min_v=repr(min(vo)),
+                           vout_max_v=repr(max(vo)), vout_end_v=repr(vo[-1]),
+                           verdict="pass" if pk <= LIMIT_V else "fail", why="")
+                if c["kind"] == "short":
+                    row.update(short_phase_peaks(t, sv, gv))
+                if d != "top":
+                    row["iin_a"] = repr(-bb.vec(data, f"i(vi{d})")[-1])
+            rows.append(row)
+    return rows
+
+
+def reduce_case(c, data, why, rawsha):
+    """Keep the unrounded samples that decide the case's CSV rows: the first and
+    last, each output extreme, and each device's peak (per phase for a short)."""
+    if data is None:
+        return {"raw_sha256": rawsha, "why": why}
+    t = data["time"]
+    spans = [(0, len(t))]
+    if c["kind"] == "short":
+        application, release = EDGES_S["short"]
+        for start, end in (application, (application[1], release[0]), (release[0], STOP_S["short"])):
+            spans.append((bisect_left(t, start - TIME_EPS_S), bisect_right(t, end + TIME_EPS_S)))
+    keep = {0, len(t) - 1}
+    names = ["time", "v(vin)"]
+    for d in duts_for(c):
+        vo = bb.vec(data, vout_name(d))
+        keep.update((vo.index(min(vo)), vo.index(max(vo))))
+        names.append(vout_name(d))
+        if d != "top":
+            names.append(f"i(vi{d})")
+        for s, gt in pairs_for(c["variant"]).values():
+            sv, gv = pair_vecs(c, data, d, s, gt)
+            for i, j in spans:
+                keep.add(max(range(i, j), key=lambda k: abs(sv[k] - gv[k])))
+        names += saves("x" + d, c["variant"]).split()
+    vecs = [t if n == "time" else bb.vec(data, n) for n in names]
+    return {"raw_sha256": rawsha, "names": names,
+            "samples": [[v[k] for v in vecs] for k in sorted(keep)]}
+
+
+def case_data(entry):
+    if "samples" not in entry:
+        return None
+    return {n: list(v) for n, v in zip(entry["names"], zip(*entry["samples"]))}
+
+
+def render_csv(rows, keys=KEYS):
+    out = io.StringIO()
+    w = csv.DictWriter(out, fieldnames=keys, restval="", lineterminator="\n", extrasaction="ignore")
+    w.writeheader()
+    w.writerows(rows)
+    return out.getvalue()
+
+
+def summarize(rows):
+    summary = {}
+    for r in rows:
+        k = f"{r['variant']}/{r['kind']}/{r['state']}/{r['device']}"
+        s = summary.setdefault(k, {"rows": 0, "pass": 0, "fail": 0, "missing": 0, "peak_v": 0.0, "case": ""})
+        s["rows"] += 1
+        s[r["verdict"]] += 1
+        if r["verdict"] != "missing" and float(r["peak_v"]) > s["peak_v"]:
+            s.update(peak_v=float(r["peak_v"]), case=r["case"], peak_t_s=r["peak_t_s"])
+    return summary
+
+
+def reduced_path(rec, name):
+    return os.path.join(rec, "reduced", f"{name}.json.gz")
+
+
+def write_reduced(rec, name, reduced):
+    os.makedirs(os.path.join(rec, "reduced"), exist_ok=True)
+    with gzip.GzipFile(reduced_path(rec, name), "xb", mtime=0) as gz:
+        gz.write(json.dumps(reduced, separators=(",", ":"), sort_keys=True).encode())
+
+
+def planned_cases(rec, name):
+    with open(os.path.join(rec, "requests", name, "plan.json")) as f:
+        return [c for g in json.load(f)["groups"] for c in g["cases"]]
+
+
+def check_set(rec, name):
+    """Re-derive <name>.csv and the manifest summary from committed bytes."""
+    try:
+        with gzip.open(reduced_path(rec, name), "rb") as f:
+            reduced = json.loads(f.read())
+        cases = planned_cases(rec, name)
+        if set(reduced) != {c["id"] for c in cases}:
+            raise Error("reduced cases differ from the plan")
+        rows = []
+        for c in cases:
+            e = reduced[c["id"]]
+            if "samples" in e and not e.get("raw_sha256"):
+                raise Error(f"{c['id']}: samples without a rawfile identity")
+            rows += case_rows(c, case_data(e), e.get("why", ""), e["raw_sha256"])
+        with open(os.path.join(rec, f"{name}.csv"), "rb") as f:
+            committed = f.read()
+        # Records collected before the short-phase columns lack the last three.
+        keys = committed.split(b"\n", 1)[0].decode().split(",")
+        if keys not in (KEYS, KEYS[:-3]):
+            raise Error("unexpected CSV header")
+        if committed != render_csv(rows, keys).encode():
+                raise Error("CSV does not re-derive from the reduced samples")
+        with open(os.path.join(rec, f"{name}.manifest.json")) as f:
+            if json.load(f)["summary"] != summarize(rows):
+                raise Error("manifest summary does not re-derive")
+    except (OSError, ValueError, TypeError, KeyError, IndexError, bb.BackendError) as exc:
+        raise Error(f"{rec} {name}: {exc}") from exc
+    except Error as exc:
+        raise Error(f"{rec} {name}: {exc}") from exc
+    return len(cases)
+
+
+def record_sets(rid=None):
+    root = os.path.join(HERE, "records")
+    for r in [rid] if rid else sorted(os.listdir(root)):
+        rec = os.path.join(root, r)
+        if not os.path.isdir(rec):
+            continue  # store_evidence summaries (<rid>.md)
+        names = [n for n in ("main", "tight", "short-extension")
+                 if os.path.exists(os.path.join(rec, f"{n}.csv"))]
+        if not names:
+            raise Error(f"{rec}: no collected set")
+        for n in names:
+            yield rec, n
+
+
+def cmd_check(a):
+    for rec, name in record_sets(a.rid):
+        n = check_set(rec, name)
+        print(f"{os.path.basename(rec)} {name}: {n} cases re-derived")
+    return 0
+
+
+def cmd_reduce(a):
+    """Write a collected set's reduced samples from its full rawfiles, each
+    identified by the sha256 the CSV already records."""
+    if not a.rid or not a.raw_dir:
+        raise Error("reduce needs --rid and --raw-dir")
+    rec = os.path.join(HERE, "records", a.rid)
+    raws = {}
+    for root, _, files in os.walk(a.raw_dir):
+        for name in files:
+            if name.endswith(".raw"):
+                path = os.path.join(root, name)
+                raws[sha256_file(path)] = path
+    rows = sc.read_csv(os.path.join(rec, f"{a.set}.csv"))
+    recorded = {r["case"]: r for r in rows}
+    reduced = {}
+    for c in planned_cases(rec, a.set):
+        r = recorded[c["id"]]
+        if r["verdict"] == "missing":
+            reduced[c["id"]] = reduce_case(c, None, r["why"], r["raw_sha256"])
+            continue
+        if r["raw_sha256"] not in raws:
+            raise Error(f"{c['id']}: no rawfile with sha256 {r['raw_sha256']}")
+        names, data, complex_values, _ = bb.read_raw(raws[r["raw_sha256"]])
+        check_waveform(c, names, data, complex_values)
+        reduced[c["id"]] = reduce_case(c, data, "", r["raw_sha256"])
+    write_reduced(rec, a.set, reduced)
+    check_set(rec, a.set)
+    print(f"{a.rid} {a.set}: {len(reduced)} cases reduced and re-derived")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("plan", "submit", "collect"))
-    ap.add_argument("--rid", required=True)
+    ap.add_argument("cmd", choices=("plan", "submit", "collect", "reduce", "check"))
+    ap.add_argument("--rid", help="required except for check (default: every record)")
+    ap.add_argument("--raw-dir", help="reduce: directory holding the full rawfiles")
     ap.add_argument("--set", choices=("main", "tight", "short-extension"), default="main")
     ap.add_argument("--concurrency", type=int, default=8)
     a = ap.parse_args()
-    return {"plan": cmd_plan, "submit": cmd_submit, "collect": cmd_collect}[a.cmd](a)
+    if a.cmd != "check" and not a.rid:
+        ap.error("--rid is required")
+    return {"plan": cmd_plan, "submit": cmd_submit, "collect": cmd_collect,
+            "reduce": cmd_reduce, "check": cmd_check}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -9,8 +9,12 @@ cannot pass.
 Record: [`records/20261231-153636-437b2ea/`](records/20261231-153636-437b2ea/).
 `*.manifest.json` holds the source and netlist sha256, PDK pin, tool versions,
 job ids and per-group worst case; `*.csv` one row per case and device (stimulus,
-corner, load, peak, peak time or DC state, `VOUT`); `traces/` the `VOUT`,
-supply, enable and gate/source waveforms of the binding cases.
+corner, load, peak, peak time or DC state, `VOUT`); `reduced/` the samples that
+re-derive every CSV row (see "Committed evidence"); `traces/` whole `VOUT`,
+supply, enable and gate/source waveforms of some transient cases only: the worst
+peak of each profile, residual and short group, and every residual and short
+case. **No DC case has a trace**, including the DC hard short that sets the
+overall 2.9552 V peak; its samples are in `reduced/`.
 
 Stimuli:
 
@@ -61,6 +65,28 @@ On the DC grid `VOUT` is 1.8002 to 1.8007 V at no load and 1.7996 to 1.8002 V
 at 36 ohm, over all 135 points. Dropout and Iq before and after are in the
 row-4 and row-7 envelopes under `../ldo-cmos5l-pvt-sweep/`.
 
+## Committed evidence
+
+`reduced/<set>.json.gz` holds, for each case, its rawfile sha256 and, at full
+float precision, the first and last samples, each output's extremes and the
+sample at each device's peak (also per phase for a switched short). This
+re-derives each `<set>.csv` byte for byte and the manifest summary, offline:
+
+```bash
+python3 clamp_campaign.py check            # every record; or --rid <rid>
+```
+
+CI runs the same check through `test_clamp_campaign.py`. It shows that the
+recorded values follow from the committed samples. It cannot show that an
+omitted sample is no larger: that needs the full rawfiles (sha256 per case in
+the CSV), which `collect` graded and which `reduce --rid <rid> --set <set>
+--raw-dir <dir>` reduces again. They are too large to commit (about 460 MB);
+the record's `<rid>.md` beside its directory lists where they are stored.
+
+The `report.json` files of the two records above quote absolute paths of the
+submitting worktree. They are kept as collected; later submissions use
+`--portable-paths`.
+
 ## Reproducing
 
 ```bash
@@ -69,6 +95,8 @@ python3 clamp_campaign.py plan    --rid <rid> --set main
 python3 clamp_campaign.py submit  --rid <rid> --set main
 python3 clamp_campaign.py collect --rid <rid> --set main
 # then --set tight
+# after each collect, check what was written
+python3 clamp_campaign.py check   --rid <rid>
 ```
 
 To append only the 4.7 uF extension, use a fresh run ID and run `plan`,

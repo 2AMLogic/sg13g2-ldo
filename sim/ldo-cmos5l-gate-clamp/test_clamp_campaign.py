@@ -1,6 +1,7 @@
 """Offline tests for clamp_campaign.py: no simulator, no PDK."""
 import contextlib
 import csv
+import gzip
 import io
 import json
 import shutil
@@ -57,6 +58,70 @@ class Verdict(unittest.TestCase):
             for axis in ({cc.section(c) for c in g}, {c["temp"] for c in g}, {c["vin"] for c in g}):
                 n *= len(axis)
             self.assertEqual(n, len(g))
+
+
+class CommittedEvidence(unittest.TestCase):
+    """Every recorded value re-derives from committed bytes (no rawfiles)."""
+    rid = "20261231-153636-437b2ea"
+
+    def test_every_committed_csv_and_manifest_re_derives(self):
+        sets = list(cc.record_sets())
+        collected = list(Path(cc.HERE, "records").glob("*/*.csv"))
+        self.assertEqual(len(sets), len(collected))
+        for rec, name in sets:
+            with self.subTest(rec=Path(rec).name, set=name):
+                cc.check_set(rec, name)
+
+    def test_committed_traces_agree_with_the_csv_peaks(self):
+        rec = Path(cc.HERE, "records", self.rid)
+        rows = {r["case"]: r for r in cc.sc.read_csv(str(rec / "main.csv"))
+                if r["device"] == "mpass" and r["state"] == "top"}
+        traces = [p for p in (rec / "traces").glob("*.csv.gz") if p.name[:-7] in rows]
+        self.assertTrue(traces)
+        for path in traces:
+            t = cc.sc.read_trace(path)
+            gate = t["v(xtop.eaout)"]
+            peak, _ = cc.peaks(t["t"], t["v(vin)"], gate)
+            # traces are written to 9 significant digits
+            self.assertAlmostEqual(peak, float(rows[path.name[:-7]]["peak_v"]), delta=2e-8)
+
+    def test_altered_evidence_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rec = Path(tmp) / self.rid
+            shutil.copytree(Path(cc.HERE, "records", self.rid), rec)
+            cc.check_set(str(rec), "main")
+            target = rec / "main.csv"
+            original = target.read_bytes()
+            target.write_bytes(original.replace(b",2.955", b",2.855", 1))
+            self.assertNotEqual(target.read_bytes(), original)
+            with self.assertRaisesRegex(cc.Error, "does not re-derive"):
+                cc.check_set(str(rec), "main")
+            target.write_bytes(original)
+            path = Path(cc.reduced_path(str(rec), "main"))
+            reduced = json.loads(gzip.decompress(path.read_bytes()))
+            entry = next(e for k, e in reduced.items() if k.startswith("dc_new"))
+            gate = entry["names"].index("v(xshort.eaout)")
+            for sample in entry["samples"]:
+                sample[gate] -= 0.1
+            path.write_bytes(gzip.compress(json.dumps(reduced).encode()))
+            with self.assertRaisesRegex(cc.Error, "does not re-derive"):
+                cc.check_set(str(rec), "main")
+            path.unlink()
+            with self.assertRaises(cc.Error):
+                cc.check_set(str(rec), "main")
+
+
+class ArtifactPaths(unittest.TestCase):
+    def test_portable_and_absolute_rawfile_paths_both_resolve(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp) / "corner" / "waveform.raw"
+            raw.parent.mkdir()
+            raw.write_bytes(b"not a rawfile")
+            for name in ("corner/waveform.raw", str(raw)):
+                corner = {"status": "pass", "artifacts": {"raw": name}}
+                # found, then refused for its content rather than its path
+                with self.assertRaisesRegex(cc.Error, "invalid rawfile"):
+                    cc.read_case({}, corner, tmp)
 
 
 class Collector(unittest.TestCase):
