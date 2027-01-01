@@ -129,9 +129,23 @@ this resolution and corner. Other corners, temperatures and `VIN` were not run.
    1, 50 and 80 mA). The regulating solution exists: a resistor load gives it
    at every point above. Whether the bad state is only a solver artefact of
    an ideal sink at a node that can go below `VSS`, or a real latch to be
-   defended against, is **not determined**. `load-sweep` uses a swept
+   defended against, was **not determined** here. `load-sweep` uses a swept
    conductance for that reason; DR-0017's transient plan already prescribes a
-   resistor. A follow-up should probe recovery from `VOUT` < 0 and decide.
+   resistor.
+
+   **Determined 2027-01-01 (#190): solver artefact, not a latch.** See
+   [`dc-root-probe-20270101`](dc-root-probe-20270101/README.md). Two
+   single-corner operating points on the integrated core, the same deck the
+   PVT sweep runs, differing in exactly one `.nodeset` card: cold they give
+   `VOUT` = −18.1661 V at 1 mA and −27.7921 V at 50 mA; warm they give
+   1.800241 V and 1.800118 V, with `FB` on `VREF` to within 119 µV. The
+   network has two DC solutions and a from-scratch Newton solve lands on the
+   non-physical one. Two independent results agree: all 134 evaluated EN-ramp
+   transients in
+   `sim/ldo-cmos5l-pvt-sweep/records/20270101-051836-b0823ec0-startup-grid.csv`
+   settle at 1.799911–1.800151 V under a 1 mA load, and the resistive-load
+   sweep above regulates at 1 / 50 / 72 mA. What is *not* settled is how the
+   graded DC benches should find that root; see the #190 campaign findings.
 2. The engagement definition's `V(ISNS) >= V(VTH)` leg is marginal on the
    plateau (see above).
 3. Everything in DR-0017 §4 – §5 that needs corners, mismatch, AC or

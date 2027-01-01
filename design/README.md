@@ -593,6 +593,24 @@ measurement. DR-0017 is accepted for **bounded development** only, by the
 operator ruling on issue #165 of 2026-10-19; the 135-point grid, transients,
 statistics (#56), terminal stress and thermal survival are all still to do.
 
+**What the #190 campaign measured.** The loop and the unloaded DC state carry
+the limiter with no meaningful cost: worst phase-margin change −2.30°, output
+accuracy 1.80029 V (Δ ≤ 0.07 mV), no-load Iq +1.49 µA
+(`sim/ldo-cmos5l-pvt-sweep/records/20270101-051037-b0823ec0.md`). Startup
+*improves* — 30 of 135 points pass, the first passing startup points this
+repo has had, and worst-case overshoot falls from 244.9 mV to 63.7 mV
+(`…/records/20270101-051836-b0823ec0-startup-grid.csv`). But every graded DC
+bench that takes a from-scratch `.op` into an ideal current sink now reports a
+second, non-physical DC solution at roughly `VOUT` ≈ −18 V. That is DR-0017
+smoke-record **Finding 1**, which
+[`dc-root-probe-20270101`](../sim/ldo-cmos5l-ilimit/dc-root-probe-20270101/README.md)
+settles: one `.nodeset` card, nothing else changed, and the same deck at the
+same corner and load regulates at 1.800241 V. It is a solver artefact of the
+cold operating point, not a latch. Re-pinning rows 2/4/5/7 nonetheless needs
+those benches to find the regulating root — an initial guess or a conductance
+load — which is a change to how a **ratified** row is measured and is parked
+for a `spec/` decision record rather than taken here.
+
 How it works, in one paragraph. `Msense` is one more 25 µm finger of the
 `Mpass` array (N = 112) and returns its current to `VOUT` through `Rsns`
 (20 identical `rhigh` units in parallel). `Mref1/2`, a gate-shared

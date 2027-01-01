@@ -5,7 +5,8 @@ locally as a debug probe (the host's simulation rules allow one corner /
 one operating point locally; everything graded in this repo goes to the batch
 fleet). They exist to answer the one question
 [`DR-0017`](../../../spec/decision-records/DR-0017-sg13cmos5l-current-limiter-plan.md)
-smoke-record **Finding 1** left open, quoted there as:
+smoke-record **Finding 1** left open — recorded in [the smoke record's own
+README](../README.md#findings-not-fixed-here), which stated it as:
 
 > Whether the bad state is only a solver artefact of an ideal sink at a node
 > that can go below `VSS`, or a real latch to be defended against, is not
