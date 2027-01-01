@@ -5,7 +5,7 @@
   "tier": null,
   "t1_item_count": 11,
   "build_t1_item_count": 11,
-  "t1_met_count": 9,
+  "t1_met_count": 7,
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:d9287ec9dc6107e560e00b1a8b7a670f757722713b5c651dee3d2cbde058490a",
   "build": {
@@ -33,13 +33,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:a8854b79a5ec0e0dc6de9ffa253d19acd12a81126f135bc50d2c4b77188ce555",
+        "content_hash": "sha256:c64e2b53b08dff7853463bbfe22d0b81ab8b79e09786bf0671364b4e0eae9c60",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:a8854b79a5ec0e0dc6de9ffa253d19acd12a81126f135bc50d2c4b77188ce555",
+          "content_hash": "sha256:c64e2b53b08dff7853463bbfe22d0b81ab8b79e09786bf0671364b4e0eae9c60",
           "input_verified": true,
           "members": [
             {
@@ -47,7 +47,7 @@
                 "path": "design/README.md",
                 "scope": "repo"
               },
-              "content_hash": "sha256:434fdbc1082a70c1bc27680fb18b06125e69c1d0c2a3eeeefe995c4a3bed31a2",
+              "content_hash": "sha256:9d5a13e3cc690b9be9b95f46624b74558d89634f2b69ee3c95743cd03c04f3d7",
               "status": "verified"
             },
             {
@@ -55,7 +55,7 @@
                 "path": "design/netlist.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:73e207c7b0931fbee711a5ae4d58a892eb3b563a64a7ecd252eb3e482df78b96",
+              "content_hash": "sha256:911afc8a7b8cff1a1481d9ccd2a0e633c6606db41712a73819f7bb2e6b64602d",
               "status": "verified"
             },
             {
@@ -63,7 +63,7 @@
                 "path": "design/sg13cmos5l/ldo_core_cmos5l.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:e08b9b39bfbce0c0de34a8280f5dcc7c103a18800610fe6bff1ee1d6de35ce81",
+              "content_hash": "sha256:434e75e38dbf495a39bc825e95c2d6829ed56fe384493af4ada6d314d371df30",
               "status": "verified"
             },
             {
@@ -111,7 +111,7 @@
                 "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
+              "content_hash": "sha256:ebeb87f64380b945a8d2d3f94abb59a6e4a574f968b853e42549b8533bbcbf7c",
               "status": "verified"
             },
             {
@@ -181,7 +181,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:5b86ee41a2a2f448cce4c6a2138df89c721a61de2db9137a5feac371ee5ade90",
+        "content_hash": "sha256:d94981987ac1d0fb78e24f86694d8b697156ace56e3ce07fcf84249181b9f4ef",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -190,7 +190,7 @@
             "path": "signoff/evidence/item2-layout.inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:5b86ee41a2a2f448cce4c6a2138df89c721a61de2db9137a5feac371ee5ade90",
+          "content_hash": "sha256:d94981987ac1d0fb78e24f86694d8b697156ace56e3ce07fcf84249181b9f4ef",
           "input_verified": true,
           "summary": "The SG13CMOS5L layout GDS stream and its generator are committed; every constituent hash matches the inventory. Freshness/identity only: DRC/LVS/ERC are the separate item 3/4/11 citations.",
           "source": "signoff/evidence/item2-layout.inventory.json"
@@ -212,7 +212,7 @@
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
+        "content_hash": "sha256:c1c5bc11fc5111eca298037bcc343baa83a3bfd1835c6da144e7c40bf7e61f5e",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -274,7 +274,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
+        "content_hash": "sha256:20f830fffc3cbec7b915835107b24be023d43eb81837949e5628f0f71b1749dd",
         "input_verified": true,
         "exit_status": 0
       }
@@ -355,7 +355,7 @@
         "declared_gaps": [
           {
             "id": "dr0007-row8-current-limit",
-            "gap": "no current limiter is integrated in the core yet; no row-8 campaign exists (#164, #190)"
+            "gap": "the limiter is integrated in the core since #190, but no row-8 campaign exists (#164, #190)"
           }
         ],
         "unratified_rows": [
@@ -373,47 +373,17 @@
       "notes": [
         "A `klt pex` citation is only as good as the **device-body bias** of the netlist it ran on (#1983). A device body left on an anonymous, deck-synthesized net has no DC bias path at all, which makes a resimulation of that extracted netlist *physically wrong, not merely imprecise* (`docs/cli/extract.md` \u2192 \"Coverage\") \u2014 the run converges and reports numbers, and those numbers are not comparable to the schematic leg they are being diffed against. A `klt pex` report states the condition in its own `body_bias` block (`docs/cli/pex.md`), and `klt signoff` surfaces it verbatim on this item's citation (`citation.body_bias`). **It does not grade on it**: an item-7 citation whose `body_bias.status` is `\"unbiased\"` still renders `met`, because the condition is a deck-coverage property some PDKs produce on every layout they extract, not a defect this command can adjudicate. So a claim citing item 7 must read that field and state whether its post-layout numbers were measured on a properly-biased netlist \u2014 claimant-enforced, exactly like item 3's DRC-coverage disclosure. The same discipline applies upstream at item 4: `klt lvs`'s `body_verification` block says whether the compare verified the body ties at all, and `\"unchecked\"` (a pre-extracted netlist) is not `\"verified\"`."
       ],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "stale_evidence",
       "graded_by_build": true,
-      "citation": {
-        "file": "layout/sg13cmos5l-ldo_core_cmos5l/pex_row4_report.json",
-        "command": null,
-        "kind": "pex",
-        "check_status": "pass",
-        "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
-        "input_verified": null,
-        "exit_status": 0,
-        "pex_inputs": [
-          {
-            "role": "testbenches[0].request",
-            "path": ".klt/pex-row4-request/request.json",
-            "sha256": "sha256:34228ed5aa83d74bb3025697b3f047adbdfd5dd5deb6ce5f0dd42924132e2a4d",
-            "status": "unverifiable"
-          },
-          {
-            "role": "testbenches[0].netlist",
-            "path": ".klt/pex-row4-request/tb.spice",
-            "sha256": "sha256:3e2fc96469b25a88d08d87b67d8f098811bfaefe39c516629c07d080cbd783c5",
-            "status": "unverifiable"
-          },
-          {
-            "role": "testbenches[0].schematic_netlist",
-            "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-            "sha256": "sha256:1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
-            "status": "verified"
-          },
-          {
-            "role": "reference_netlist",
-            "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-            "sha256": "sha256:1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
-            "status": "verified"
-          }
-        ],
-        "body_bias": {
-          "status": "biased",
-          "unbiased_device_count": 0,
-          "unbiased_nets": []
+      "citation": null,
+      "detail": {
+        "content_hash_pin": "stale",
+        "hash_check": {
+          "field": "provenance.input.content_hash",
+          "expected": "sha256:c1c5bc11fc5111eca298037bcc343baa83a3bfd1835c6da144e7c40bf7e61f5e",
+          "actual": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
+          "match": false
         }
       }
     },
@@ -424,21 +394,10 @@
       "partition": null,
       "text": "one aggregated, current artifact summarizing per-spec-row performance across conditions, with the evidence record each verdict rests on (#309 tracks the aggregation tool). For a digital or mixed-signal digital partition this includes Fmax, area, and power across the corner set, not just functional pass/fail. Unlike every other T1 item, this one names no specific `klt` verb for its evidence, which may be a hand-assembled record (e.g. a committed Markdown characterization report) rather than one `klt` verb's own JSON output. `klt signoff --attest 8 --inventory FILE` (issue #4311) produces the generic envelope mechanically \u2014 report present, each spec row cited, each cited envelope present and passing its own `--check`, and for a digital partition Fmax/area/power bound per corner \u2014 and a met citation discloses whether the tool produced it; a bare hand-written envelope still grades. `klt signoff --manifest` grades it via an opt-in **generic evidence envelope** (`\"kind\": \"generic\"`, issue #1152) \u2014 a minimal, hand-rolled JSON wrapper asserting `status: \"pass\"|\"fail\"` for whatever record backs it. Item 8 is the only T1 item that accepts a *bare* generic envelope. Items 1, 2, 9 and 10 accept only the artifact-anchored form (issue #2718), and items 3\u20137 and 11 reject the generic kind entirely: see `docs/cli/signoff.md`'s \"Generic evidence (opt-in, non-`klt`-native)\" section for the envelope shape. The full opt-in kind -> item mapping (including kinds whose scope is currently empty) is published by `klt signoff --describe-grader` and the `klt signoff --help` epilog.",
       "notes": [],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "check_failed",
       "graded_by_build": true,
-      "citation": {
-        "file": "sim/characterization/characterization-envelope.json",
-        "command": null,
-        "kind": "generic",
-        "check_status": "pass",
-        "content_hash": "sha256:c67456cf0a92b40a2c105c5eb57585b4cd2d671766bc65cb8c37241e130761f4",
-        "input_verified": null,
-        "exit_status": 0,
-        "attestation": {
-          "tool_produced": false
-        }
-      }
+      "citation": null
     },
     {
       "tier": "T1",
@@ -532,7 +491,7 @@
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
+        "content_hash": "sha256:c1c5bc11fc5111eca298037bcc343baa83a3bfd1835c6da144e7c40bf7e61f5e",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
@@ -541,7 +500,7 @@
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
+            "content_hash": "sha256:c1c5bc11fc5111eca298037bcc343baa83a3bfd1835c6da144e7c40bf7e61f5e",
             "input_verified": true,
             "exit_status": 0
           },
@@ -550,7 +509,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
+            "content_hash": "sha256:20f830fffc3cbec7b915835107b24be023d43eb81837949e5628f0f71b1749dd",
             "input_verified": true,
             "exit_status": 0
           }

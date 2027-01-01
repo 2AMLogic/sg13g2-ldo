@@ -908,6 +908,17 @@ against [klayout-tools](https://github.com/2AMLogic/klayout-tools):
   reference states the folded geometry (which is what makes the compare close
   at all), and the two new negative controls are what keep the drawn unit count
   checked.
+- [#12416](https://github.com/2AMLogic/klayout-tools/issues/12416) — `klt
+  signoff --manifest` grades a citation by comparing the manifest pin against
+  the envelope's own `provenance.input.content_hash` and never checks either
+  against the tree, so an item can grade `met` on evidence produced against a
+  superseded design. A `klt pex` report already carries the dependency list
+  that would close it (`pex_inputs[]` with per-entry `status`, including
+  `"unverifiable"`); the grader reads the list without acting on it. Filed
+  asking for citation-level freshness, or at minimum for
+  `input_verified: false` to reach the item's `reason`. Nothing here routes
+  around it: item 7's pin is repointed at the current GDS so the staleness is
+  reported, and `run_flow.sh --check` flags the same thing as pex_row4 DRIFT.
 
 Closed gaps this layout depends on, recorded because it would not have been
 verifiable without them:

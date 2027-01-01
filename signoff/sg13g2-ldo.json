@@ -50,26 +50,26 @@
       },
       {
         "id": "dr0007-row8-current-limit",
-        "gap": "no current limiter is integrated in the core yet; no row-8 campaign exists (#164, #190)"
+        "gap": "the limiter is integrated in the core since #190, but no row-8 campaign exists (#164, #190)"
       }
     ]
   },
   "evidence": {
     "1": {
       "file": "signoff/evidence/item1-design-sources.envelope.json",
-      "content_hash": "sha256:a8854b79a5ec0e0dc6de9ffa253d19acd12a81126f135bc50d2c4b77188ce555"
+      "content_hash": "sha256:c64e2b53b08dff7853463bbfe22d0b81ab8b79e09786bf0671364b4e0eae9c60"
     },
     "2": {
       "file": "signoff/evidence/item2-layout.envelope.json",
-      "content_hash": "sha256:5b86ee41a2a2f448cce4c6a2138df89c721a61de2db9137a5feac371ee5ade90"
+      "content_hash": "sha256:d94981987ac1d0fb78e24f86694d8b697156ace56e3ce07fcf84249181b9f4ef"
     },
     "3": {
       "file": "layout/sg13cmos5l-ldo_core_cmos5l/drc_report.json",
-      "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803"
+      "content_hash": "sha256:c1c5bc11fc5111eca298037bcc343baa83a3bfd1835c6da144e7c40bf7e61f5e"
     },
     "4": {
       "file": "layout/sg13cmos5l-ldo_core_cmos5l/lvs_report.json",
-      "content_hash": "sha256:6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a"
+      "content_hash": "sha256:20f830fffc3cbec7b915835107b24be023d43eb81837949e5628f0f71b1749dd"
     },
     "5": [
       {
@@ -82,11 +82,11 @@
     ],
     "7": {
       "file": "layout/sg13cmos5l-ldo_core_cmos5l/pex_row4_report.json",
-      "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803"
+      "content_hash": "sha256:c1c5bc11fc5111eca298037bcc343baa83a3bfd1835c6da144e7c40bf7e61f5e"
     },
     "8": {
       "file": "sim/characterization/characterization-envelope.json",
-      "content_hash": "sha256:c67456cf0a92b40a2c105c5eb57585b4cd2d671766bc65cb8c37241e130761f4"
+      "content_hash": "sha256:c18e365347096ad3164f934caa01fe4639f5bc09007119c94169fb74e76c9c91"
     },
     "9": {
       "file": "signoff/evidence/item9-testbenches.envelope.json",
@@ -99,11 +99,11 @@
     "11": [
       {
         "file": "layout/sg13cmos5l-ldo_core_cmos5l/erc_supply_report.json",
-        "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803"
+        "content_hash": "sha256:c1c5bc11fc5111eca298037bcc343baa83a3bfd1835c6da144e7c40bf7e61f5e"
       },
       {
         "file": "layout/sg13cmos5l-ldo_core_cmos5l/lvs_report.json",
-        "content_hash": "sha256:6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a"
+        "content_hash": "sha256:20f830fffc3cbec7b915835107b24be023d43eb81837949e5628f0f71b1749dd"
       }
     ]
   }

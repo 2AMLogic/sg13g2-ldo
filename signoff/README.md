@@ -9,7 +9,7 @@ the way a hand-read checklist does.
 | File | What it is |
 | --- | --- |
 | `sg13g2-ldo.json` | The **block manifest** for `klt signoff --manifest`: `block: sg13g2-ldo`, `kind: analog`, one pinned evidence citation per T1 item this repo can honestly cite, (item 5) a `spec_rows` declaration of all ten DR-0007 target-spec rows with their ratification state, and (item 6) a declaration of DR-0007's two statistical rows — row 2 uncovered on the clamped core, row 8 declared a `gap` — so the grader computes the coverage gap instead of being told there is none. |
-| `sg13g2-ldo.t1-report.json` | The **verdict of record**: the exact `klt signoff --manifest sg13g2-ldo.json --format json` output, committed. `t1_item_count: 11, t1_met_count: 9, tier: null` — this block is **not T1 yet** (items 5 and 6 remain open), and the report says so per item with a `reason`. |
+| `sg13g2-ldo.t1-report.json` | The **verdict of record**: the exact `klt signoff --manifest sg13g2-ldo.json --format json` output, committed. `t1_item_count: 11, t1_met_count: 7, tier: null` — this block is **not T1 yet** (items 5 and 6 remain open, and since #190 items 7 and 8 do too), and the report says so per item with a `reason`. |
 
 ## Reading the report
 
@@ -338,6 +338,45 @@ directory's verdict-of-record statement.
 The clamp (DR-0022) changed both design netlists and the layout. Items 3, 4,
 5, 7, 8 and 11 and the attestations were re-produced. Item 6 now reports
 row 2 uncovered on the clamped core. The overall grade remains 9 of 11.
+
+## Current-limiter integration (#190)
+
+`ldo_core_cmos5l` instantiates `Xilim` as of #190. Items 1, 2, 3, 4, 9, 10 and
+11 were re-produced against the integrated netlist and GDS and **all pass**:
+item 1 16/16 checks (including all three netlist-freshness checks), item 2's
+inventory refreshed, DRC clean and LVS `status: match` on the new layout, ERC
+clean with the supplies paired, testbenches and hygiene unchanged in substance.
+
+Two items went the other way, and neither is relaxed to compensate. The grade
+is **7 of 11**, exit 3.
+
+- **Item 7, `stale_evidence`.** `pex-row4` against the integrated netlist
+  returns `status: error` (38 of 135 delta rows error, 29 fail), so no current
+  post-layout report exists and the pre-#190 `pex_row4_report.json` stays
+  committed unedited. Its manifest pin is repointed to the **current** GDS, per
+  this file's own rule that a pin tracks the tree and a pin-versus-report
+  mismatch is the staleness signal ("mint a new record and re-pin, never edit
+  the old one"). Left pinned to the superseded GDS it graded `met`, which would
+  have been a false claim: at the pinned build the grader compares the manifest
+  pin against the report's recorded input and does **not** compare either
+  against the tree. `layout/run_flow.sh --check` reports the same staleness
+  independently, as pex_row4 DRIFT.
+- **Item 8, `check_failed`.** The characterization artifact was regenerated and
+  now reports `fail` / `stale_against_design`: the selected PVT, row-5, row-7
+  and startup evidence all predate the integration, and the campaign could not
+  mint replacements (see the #190 findings — every graded DC bench takes a
+  from-scratch `.op` into an ideal current sink and lands on a second,
+  non-physical DC root). Row verdicts are unchanged; only the freshness fields
+  moved.
+
+Item 5 keeps its `partial_coverage` reason and its row-4 citation. Its pin is
+the cited envelope's own `tb.spice` (`provenance.input.role: "netlist"`), not a
+tree artifact, so the pin mechanism cannot express "this envelope ran on an
+older design netlist" the way item 7's GDS pin can — the same grader gap, with
+no local workaround. Filed upstream; see `layout/README.md`'s friction list.
+
+Item 6's row-8 gap text is corrected: the limiter *is* integrated now, and what
+is missing is the row-8 campaign.
 
 ## Item 8 pin refresh (#55)
 

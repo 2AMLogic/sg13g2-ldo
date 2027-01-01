@@ -16,7 +16,7 @@
         "path": "signoff/evidence/item2-layout.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:5b86ee41a2a2f448cce4c6a2138df89c721a61de2db9137a5feac371ee5ade90",
+      "content_hash": "sha256:d94981987ac1d0fb78e24f86694d8b697156ace56e3ce07fcf84249181b9f4ef",
       "role": "inventory"
     },
     "generator": {
