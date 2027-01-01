@@ -12,288 +12,438 @@
 M$1 ENB EN VSS VSS nfet L=1U W=1U AS=0.5P AD=0.5P PS=3U PD=3U
 * device instance $2 r0 *1 205.5,0.5 nfet
 M$2 G1 ENB VSS VSS nfet L=1U W=1U AS=0.5P AD=0.5P PS=3U PD=3U
-* device instance $3 r0 *1 101,2.5 nfet
-M$3 N1 N1 VSS VSS nfet L=1U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
-* device instance $4 r0 *1 106,2.5 nfet
-M$4 G1 N1 VSS VSS nfet L=1U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
-* device instance $5 r0 *1 111,10 nfet
-M$5 ND G1 VSS VSS nfet L=1U W=20U AS=10P AD=10P PS=41U PD=41U
-* device instance $6 r0 *1 139.75,-92.5 pfet
-M$6 C1 C1 VIN VIN pfet L=0.5U W=15U AS=7.5P AD=3.75P PS=31U PD=15.5U
-* device instance $7 r0 *1 140.75,-92.5 pfet
-M$7 VIN C1 C1 VIN pfet L=0.5U W=15U AS=3.75P AD=7.5P PS=15.5U PD=31U
-* device instance $8 r0 *1 147.75,-92.5 pfet
-M$8 C2 C2 C1 C1 pfet L=0.5U W=15U AS=7.5P AD=3.75P PS=31U PD=15.5U
-* device instance $9 r0 *1 148.75,-92.5 pfet
-M$9 C1 C2 C2 C1 pfet L=0.5U W=15U AS=3.75P AD=7.5P PS=15.5U PD=31U
-* device instance $10 r0 *1 155.75,-92.5 pfet
-M$10 EAOUT EAOUT C2 C2 pfet L=0.5U W=15U AS=7.5P AD=3.75P PS=31U PD=15.5U
-* device instance $11 r0 *1 156.75,-92.5 pfet
-M$11 C2 EAOUT EAOUT C2 pfet L=0.5U W=15U AS=3.75P AD=7.5P PS=15.5U PD=31U
-* device instance $12 r0 *1 0.75,12.5 pfet
-M$12 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=12.5P AD=6.25P PS=51U PD=25.5U
-* device instance $13 r0 *1 1.75,12.5 pfet
-M$13 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $14 r0 *1 2.75,12.5 pfet
-M$14 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $15 r0 *1 3.75,12.5 pfet
-M$15 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $16 r0 *1 4.75,12.5 pfet
-M$16 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $17 r0 *1 5.75,12.5 pfet
-M$17 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $18 r0 *1 6.75,12.5 pfet
-M$18 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $19 r0 *1 7.75,12.5 pfet
-M$19 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $20 r0 *1 8.75,12.5 pfet
-M$20 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $21 r0 *1 9.75,12.5 pfet
-M$21 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $22 r0 *1 10.75,12.5 pfet
-M$22 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $23 r0 *1 11.75,12.5 pfet
-M$23 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $24 r0 *1 12.75,12.5 pfet
-M$24 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $25 r0 *1 13.75,12.5 pfet
-M$25 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $26 r0 *1 14.75,12.5 pfet
-M$26 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $27 r0 *1 15.75,12.5 pfet
-M$27 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $28 r0 *1 16.75,12.5 pfet
-M$28 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $29 r0 *1 17.75,12.5 pfet
-M$29 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $30 r0 *1 18.75,12.5 pfet
-M$30 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $31 r0 *1 19.75,12.5 pfet
-M$31 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $32 r0 *1 20.75,12.5 pfet
-M$32 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $33 r0 *1 21.75,12.5 pfet
-M$33 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $34 r0 *1 22.75,12.5 pfet
-M$34 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $35 r0 *1 23.75,12.5 pfet
-M$35 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $36 r0 *1 24.75,12.5 pfet
-M$36 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $37 r0 *1 25.75,12.5 pfet
-M$37 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $38 r0 *1 26.75,12.5 pfet
-M$38 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $39 r0 *1 27.75,12.5 pfet
-M$39 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=12.5P PS=25.5U PD=51U
-* device instance $40 r0 *1 46.5,2.5 pfet
-M$40 IBIAS IBIAS VIN VIN pfet L=2U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
-* device instance $41 r0 *1 54.5,2.5 pfet
-M$41 TAIL IBIAS VIN VIN pfet L=2U W=5U AS=2.5P AD=1.25P PS=11U PD=5.5U
-* device instance $42 r0 *1 57,2.5 pfet
-M$42 VIN IBIAS TAIL VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
-* device instance $43 r0 *1 59.5,2.5 pfet
-M$43 TAIL IBIAS VIN VIN pfet L=2U W=5U AS=1.25P AD=2.5P PS=5.5U PD=11U
-* device instance $44 r0 *1 67.5,2.5 pfet
-M$44 EAOUT IBIAS VIN VIN pfet L=2U W=5U AS=2.5P AD=1.25P PS=11U PD=5.5U
-* device instance $45 r0 *1 70,2.5 pfet
-M$45 VIN IBIAS EAOUT VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
-* device instance $46 r0 *1 72.5,2.5 pfet
-M$46 EAOUT IBIAS VIN VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
-* device instance $47 r0 *1 75,2.5 pfet
-M$47 VIN IBIAS EAOUT VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
-* device instance $48 r0 *1 77.5,2.5 pfet
-M$48 EAOUT IBIAS VIN VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
-* device instance $49 r0 *1 80,2.5 pfet
-M$49 VIN IBIAS EAOUT VIN pfet L=2U W=5U AS=1.25P AD=2.5P PS=5.5U PD=11U
-* device instance $50 r0 *1 89,10 pfet
-M$50 G1 FB TAIL TAIL pfet L=1U W=20U AS=10P AD=10P PS=41U PD=41U
-* device instance $51 r0 *1 94,10 pfet
-M$51 N1 VREF TAIL TAIL pfet L=1U W=20U AS=10P AD=10P PS=41U PD=41U
-* device instance $52 r0 *1 178.75,10 pfet
-M$52 EAOUT EN VIN VIN pfet L=0.5U W=20U AS=10P AD=5P PS=41U PD=20.5U
-* device instance $53 r0 *1 179.75,10 pfet
-M$53 VIN EN EAOUT VIN pfet L=0.5U W=20U AS=5P AD=10P PS=20.5U PD=41U
-* device instance $54 r0 *1 187.75,2.5 pfet
-M$54 IBIAS EN VIN VIN pfet L=0.5U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
-* device instance $55 r0 *1 192,0.5 pfet
-M$55 ENB EN VIN VIN pfet L=1U W=1U AS=0.5P AD=0.5P PS=3U PD=3U
-* device instance $56 r0 *1 0.75,43.5 pfet
-M$56 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=12.5P AD=6.25P PS=51U PD=25.5U
-* device instance $57 r0 *1 1.75,43.5 pfet
-M$57 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $58 r0 *1 2.75,43.5 pfet
-M$58 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $59 r0 *1 3.75,43.5 pfet
-M$59 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $60 r0 *1 4.75,43.5 pfet
-M$60 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $61 r0 *1 5.75,43.5 pfet
-M$61 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $62 r0 *1 6.75,43.5 pfet
-M$62 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $63 r0 *1 7.75,43.5 pfet
-M$63 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $64 r0 *1 8.75,43.5 pfet
-M$64 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $65 r0 *1 9.75,43.5 pfet
-M$65 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $66 r0 *1 10.75,43.5 pfet
-M$66 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $67 r0 *1 11.75,43.5 pfet
-M$67 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $68 r0 *1 12.75,43.5 pfet
-M$68 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $69 r0 *1 13.75,43.5 pfet
-M$69 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $70 r0 *1 14.75,43.5 pfet
-M$70 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $71 r0 *1 15.75,43.5 pfet
-M$71 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $72 r0 *1 16.75,43.5 pfet
-M$72 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $73 r0 *1 17.75,43.5 pfet
-M$73 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $74 r0 *1 18.75,43.5 pfet
-M$74 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $75 r0 *1 19.75,43.5 pfet
-M$75 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $76 r0 *1 20.75,43.5 pfet
-M$76 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $77 r0 *1 21.75,43.5 pfet
-M$77 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $78 r0 *1 22.75,43.5 pfet
-M$78 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $79 r0 *1 23.75,43.5 pfet
-M$79 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $80 r0 *1 24.75,43.5 pfet
-M$80 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $81 r0 *1 25.75,43.5 pfet
-M$81 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $82 r0 *1 26.75,43.5 pfet
-M$82 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $83 r0 *1 27.75,43.5 pfet
-M$83 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=12.5P PS=25.5U PD=51U
-* device instance $84 r0 *1 0.75,74.5 pfet
-M$84 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=12.5P AD=6.25P PS=51U PD=25.5U
-* device instance $85 r0 *1 1.75,74.5 pfet
-M$85 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $86 r0 *1 2.75,74.5 pfet
-M$86 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $87 r0 *1 3.75,74.5 pfet
-M$87 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $88 r0 *1 4.75,74.5 pfet
-M$88 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $89 r0 *1 5.75,74.5 pfet
-M$89 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $90 r0 *1 6.75,74.5 pfet
-M$90 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $91 r0 *1 7.75,74.5 pfet
-M$91 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $92 r0 *1 8.75,74.5 pfet
-M$92 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $93 r0 *1 9.75,74.5 pfet
-M$93 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $94 r0 *1 10.75,74.5 pfet
-M$94 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $95 r0 *1 11.75,74.5 pfet
-M$95 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $96 r0 *1 12.75,74.5 pfet
-M$96 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $97 r0 *1 13.75,74.5 pfet
-M$97 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $98 r0 *1 14.75,74.5 pfet
-M$98 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $99 r0 *1 15.75,74.5 pfet
-M$99 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $100 r0 *1 16.75,74.5 pfet
-M$100 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $101 r0 *1 17.75,74.5 pfet
-M$101 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $102 r0 *1 18.75,74.5 pfet
-M$102 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $103 r0 *1 19.75,74.5 pfet
-M$103 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $104 r0 *1 20.75,74.5 pfet
-M$104 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $105 r0 *1 21.75,74.5 pfet
-M$105 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $106 r0 *1 22.75,74.5 pfet
-M$106 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $107 r0 *1 23.75,74.5 pfet
-M$107 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $108 r0 *1 24.75,74.5 pfet
-M$108 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $109 r0 *1 25.75,74.5 pfet
-M$109 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $110 r0 *1 26.75,74.5 pfet
-M$110 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $111 r0 *1 27.75,74.5 pfet
-M$111 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=12.5P PS=25.5U PD=51U
-* device instance $112 r0 *1 0.75,105.5 pfet
-M$112 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=12.5P AD=6.25P PS=51U PD=25.5U
-* device instance $113 r0 *1 1.75,105.5 pfet
-M$113 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $114 r0 *1 2.75,105.5 pfet
-M$114 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $115 r0 *1 3.75,105.5 pfet
-M$115 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $116 r0 *1 4.75,105.5 pfet
-M$116 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $117 r0 *1 5.75,105.5 pfet
-M$117 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $118 r0 *1 6.75,105.5 pfet
-M$118 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $119 r0 *1 7.75,105.5 pfet
-M$119 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $120 r0 *1 8.75,105.5 pfet
-M$120 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $121 r0 *1 9.75,105.5 pfet
-M$121 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $122 r0 *1 10.75,105.5 pfet
-M$122 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $123 r0 *1 11.75,105.5 pfet
-M$123 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $124 r0 *1 12.75,105.5 pfet
-M$124 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $125 r0 *1 13.75,105.5 pfet
-M$125 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $126 r0 *1 14.75,105.5 pfet
-M$126 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $127 r0 *1 15.75,105.5 pfet
-M$127 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $128 r0 *1 16.75,105.5 pfet
-M$128 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $129 r0 *1 17.75,105.5 pfet
-M$129 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $130 r0 *1 18.75,105.5 pfet
-M$130 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $131 r0 *1 19.75,105.5 pfet
-M$131 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $132 r0 *1 20.75,105.5 pfet
-M$132 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $133 r0 *1 21.75,105.5 pfet
-M$133 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $134 r0 *1 22.75,105.5 pfet
-M$134 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $135 r0 *1 23.75,105.5 pfet
-M$135 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $136 r0 *1 24.75,105.5 pfet
-M$136 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $137 r0 *1 25.75,105.5 pfet
-M$137 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $138 r0 *1 26.75,105.5 pfet
-M$138 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
-* device instance $139 r0 *1 27.75,105.5 pfet
-M$139 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=12.5P PS=25.5U PD=51U
-* device instance $140 r0 *1 130,0 cap_cmomi
-X$140 EAOUT MZ cap_cmomi W=170U L=30U MMIN=1 MMAX=1 FEED=double
-* device instance $141 r0 *1 23.51,-95.595 rhigh
-X$141 MZ G1 VSS rhigh r=1576811.2 L=1159.42U W=1U
-* device instance $142 r0 *1 55.63,-94.285 rhigh
-X$142 VOUT FB VSS rhigh r=278392 L=204.7U W=1U
-* device instance $143 r0 *1 68.63,-94.285 rhigh
-X$143 FB VSS VSS rhigh r=278392 L=204.7U W=1U
-* device instance $144 r0 *1 133.5,-97 rhigh
-X$144 ND EAOUT VSS rhigh r=8160 L=6U W=1U
+* device instance $3 r0 *1 333.62,0.5 nfet
+M$3 ilim_CO ilim_ENB VSS VSS nfet L=1U W=1U AS=0.5P AD=0.5P PS=3U PD=3U
+* device instance $4 r0 *1 338.62,0.5 nfet
+M$4 ilim_ENB EN VSS VSS nfet L=1U W=1U AS=0.5P AD=0.5P PS=3U PD=3U
+* device instance $5 r0 *1 101,2.5 nfet
+M$5 N1 N1 VSS VSS nfet L=1U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
+* device instance $6 r0 *1 106,2.5 nfet
+M$6 G1 N1 VSS VSS nfet L=1U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
+* device instance $7 r0 *1 308.12,5 nfet
+M$7 ilim_CN ilim_CN VSS VSS nfet L=8U W=10U AS=5P AD=5P PS=21U PD=21U
+* device instance $8 r0 *1 320.12,5 nfet
+M$8 ilim_CO ilim_CN VSS VSS nfet L=8U W=10U AS=5P AD=5P PS=21U PD=21U
+* device instance $9 r0 *1 328.62,5 nfet
+M$9 ilim_CLG ilim_CO VSS VSS nfet L=1U W=10U AS=5P AD=5P PS=21U PD=21U
+* device instance $10 r0 *1 111,10 nfet
+M$10 ND G1 VSS VSS nfet L=1U W=20U AS=10P AD=10P PS=41U PD=41U
+* device instance $11 r0 *1 139.75,-92.5 pfet
+M$11 C1 C1 VIN VIN pfet L=0.5U W=15U AS=7.5P AD=3.75P PS=31U PD=15.5U
+* device instance $12 r0 *1 140.75,-92.5 pfet
+M$12 VIN C1 C1 VIN pfet L=0.5U W=15U AS=3.75P AD=7.5P PS=15.5U PD=31U
+* device instance $13 r0 *1 147.75,-92.5 pfet
+M$13 C2 C2 C1 C1 pfet L=0.5U W=15U AS=7.5P AD=3.75P PS=31U PD=15.5U
+* device instance $14 r0 *1 148.75,-92.5 pfet
+M$14 C1 C2 C2 C1 pfet L=0.5U W=15U AS=3.75P AD=7.5P PS=15.5U PD=31U
+* device instance $15 r0 *1 155.75,-92.5 pfet
+M$15 EAOUT EAOUT C2 C2 pfet L=0.5U W=15U AS=7.5P AD=3.75P PS=31U PD=15.5U
+* device instance $16 r0 *1 156.75,-92.5 pfet
+M$16 C2 EAOUT EAOUT C2 pfet L=0.5U W=15U AS=3.75P AD=7.5P PS=15.5U PD=31U
+* device instance $17 r0 *1 0.75,12.5 pfet
+M$17 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=12.5P AD=6.25P PS=51U PD=25.5U
+* device instance $18 r0 *1 1.75,12.5 pfet
+M$18 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $19 r0 *1 2.75,12.5 pfet
+M$19 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $20 r0 *1 3.75,12.5 pfet
+M$20 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $21 r0 *1 4.75,12.5 pfet
+M$21 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $22 r0 *1 5.75,12.5 pfet
+M$22 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $23 r0 *1 6.75,12.5 pfet
+M$23 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $24 r0 *1 7.75,12.5 pfet
+M$24 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $25 r0 *1 8.75,12.5 pfet
+M$25 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $26 r0 *1 9.75,12.5 pfet
+M$26 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $27 r0 *1 10.75,12.5 pfet
+M$27 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $28 r0 *1 11.75,12.5 pfet
+M$28 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $29 r0 *1 12.75,12.5 pfet
+M$29 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $30 r0 *1 13.75,12.5 pfet
+M$30 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $31 r0 *1 14.75,12.5 pfet
+M$31 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $32 r0 *1 15.75,12.5 pfet
+M$32 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $33 r0 *1 16.75,12.5 pfet
+M$33 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $34 r0 *1 17.75,12.5 pfet
+M$34 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $35 r0 *1 18.75,12.5 pfet
+M$35 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $36 r0 *1 19.75,12.5 pfet
+M$36 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $37 r0 *1 20.75,12.5 pfet
+M$37 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $38 r0 *1 21.75,12.5 pfet
+M$38 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $39 r0 *1 22.75,12.5 pfet
+M$39 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $40 r0 *1 23.75,12.5 pfet
+M$40 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $41 r0 *1 24.75,12.5 pfet
+M$41 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $42 r0 *1 25.75,12.5 pfet
+M$42 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $43 r0 *1 26.75,12.5 pfet
+M$43 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $44 r0 *1 27.75,12.5 pfet
+M$44 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=12.5P PS=25.5U PD=51U
+* device instance $45 r0 *1 46.5,2.5 pfet
+M$45 IBIAS IBIAS VIN VIN pfet L=2U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
+* device instance $46 r0 *1 54.5,2.5 pfet
+M$46 TAIL IBIAS VIN VIN pfet L=2U W=5U AS=2.5P AD=1.25P PS=11U PD=5.5U
+* device instance $47 r0 *1 57,2.5 pfet
+M$47 VIN IBIAS TAIL VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
+* device instance $48 r0 *1 59.5,2.5 pfet
+M$48 TAIL IBIAS VIN VIN pfet L=2U W=5U AS=1.25P AD=2.5P PS=5.5U PD=11U
+* device instance $49 r0 *1 67.5,2.5 pfet
+M$49 EAOUT IBIAS VIN VIN pfet L=2U W=5U AS=2.5P AD=1.25P PS=11U PD=5.5U
+* device instance $50 r0 *1 70,2.5 pfet
+M$50 VIN IBIAS EAOUT VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
+* device instance $51 r0 *1 72.5,2.5 pfet
+M$51 EAOUT IBIAS VIN VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
+* device instance $52 r0 *1 75,2.5 pfet
+M$52 VIN IBIAS EAOUT VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
+* device instance $53 r0 *1 77.5,2.5 pfet
+M$53 EAOUT IBIAS VIN VIN pfet L=2U W=5U AS=1.25P AD=1.25P PS=5.5U PD=5.5U
+* device instance $54 r0 *1 80,2.5 pfet
+M$54 VIN IBIAS EAOUT VIN pfet L=2U W=5U AS=1.25P AD=2.5P PS=5.5U PD=11U
+* device instance $55 r0 *1 89,10 pfet
+M$55 G1 FB TAIL TAIL pfet L=1U W=20U AS=10P AD=10P PS=41U PD=41U
+* device instance $56 r0 *1 94,10 pfet
+M$56 N1 VREF TAIL TAIL pfet L=1U W=20U AS=10P AD=10P PS=41U PD=41U
+* device instance $57 r0 *1 178.75,10 pfet
+M$57 EAOUT EN VIN VIN pfet L=0.5U W=20U AS=10P AD=5P PS=41U PD=20.5U
+* device instance $58 r0 *1 179.75,10 pfet
+M$58 VIN EN EAOUT VIN pfet L=0.5U W=20U AS=5P AD=10P PS=20.5U PD=41U
+* device instance $59 r0 *1 187.75,2.5 pfet
+M$59 IBIAS EN VIN VIN pfet L=0.5U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
+* device instance $60 r0 *1 192,0.5 pfet
+M$60 ENB EN VIN VIN pfet L=1U W=1U AS=0.5P AD=0.5P PS=3U PD=3U
+* device instance $61 r0 *1 240.75,6.25 pfet
+M$61 ilim_ISNS EAOUT VIN VIN pfet L=0.5U W=12.5U AS=6.25P AD=3.125P PS=26U
++ PD=13U
+* device instance $62 r0 *1 241.75,6.25 pfet
+M$62 VIN EAOUT ilim_ISNS VIN pfet L=0.5U W=12.5U AS=3.125P AD=6.25P PS=13U
++ PD=26U
+* device instance $63 r0 *1 247,2.5 pfet
+M$63 ilim_REFM IBIAS VIN VIN pfet L=2U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
+* device instance $64 r0 *1 253,2.5 pfet
+M$64 ilim_VTH IBIAS ilim_REFM VIN pfet L=2U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
+* device instance $65 r0 *1 259,10 pfet
+M$65 ilim_CN ilim_ISNS ilim_TAIL VIN pfet L=2U W=20U AS=10P AD=5P PS=41U
++ PD=20.5U
+* device instance $66 r0 *1 261.5,10 pfet
+M$66 ilim_TAIL ilim_ISNS ilim_CN VIN pfet L=2U W=20U AS=5P AD=10P PS=20.5U
++ PD=41U
+* device instance $67 r0 *1 267.5,10 pfet
+M$67 ilim_CO ilim_VTH ilim_TAIL VIN pfet L=2U W=20U AS=10P AD=5P PS=41U PD=20.5U
+* device instance $68 r0 *1 270,10 pfet
+M$68 ilim_TAIL ilim_VTH ilim_CO VIN pfet L=2U W=20U AS=5P AD=10P PS=20.5U PD=41U
+* device instance $69 r0 *1 275.25,2.5 pfet
+M$69 ilim_TAILP ilim_ENB VIN VIN pfet L=0.5U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
+* device instance $70 r0 *1 280.5,2.5 pfet
+M$70 ilim_CLG IBIAS VIN VIN pfet L=2U W=5U AS=2.5P AD=2.5P PS=11U PD=11U
+* device instance $71 r0 *1 285.75,1 pfet
+M$71 ilim_CLG EN VIN VIN pfet L=0.5U W=2U AS=1P AD=1P PS=5U PD=5U
+* device instance $72 r0 *1 290.25,10 pfet
+M$72 EAOUT ilim_CLG VIN VIN pfet L=0.5U W=20U AS=10P AD=5P PS=41U PD=20.5U
+* device instance $73 r0 *1 291.25,10 pfet
+M$73 VIN ilim_CLG EAOUT VIN pfet L=0.5U W=20U AS=5P AD=10P PS=20.5U PD=41U
+* device instance $74 r0 *1 296,0.5 pfet
+M$74 ilim_ENB EN VIN VIN pfet L=1U W=1U AS=0.5P AD=0.5P PS=3U PD=3U
+* device instance $75 r0 *1 0.75,74.5 pfet
+M$75 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=12.5P AD=6.25P PS=51U PD=25.5U
+* device instance $76 r0 *1 1.75,74.5 pfet
+M$76 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $77 r0 *1 2.75,74.5 pfet
+M$77 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $78 r0 *1 3.75,74.5 pfet
+M$78 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $79 r0 *1 4.75,74.5 pfet
+M$79 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $80 r0 *1 5.75,74.5 pfet
+M$80 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $81 r0 *1 6.75,74.5 pfet
+M$81 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $82 r0 *1 7.75,74.5 pfet
+M$82 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $83 r0 *1 8.75,74.5 pfet
+M$83 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $84 r0 *1 9.75,74.5 pfet
+M$84 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $85 r0 *1 10.75,74.5 pfet
+M$85 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $86 r0 *1 11.75,74.5 pfet
+M$86 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $87 r0 *1 12.75,74.5 pfet
+M$87 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $88 r0 *1 13.75,74.5 pfet
+M$88 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $89 r0 *1 14.75,74.5 pfet
+M$89 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $90 r0 *1 15.75,74.5 pfet
+M$90 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $91 r0 *1 16.75,74.5 pfet
+M$91 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $92 r0 *1 17.75,74.5 pfet
+M$92 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $93 r0 *1 18.75,74.5 pfet
+M$93 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $94 r0 *1 19.75,74.5 pfet
+M$94 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $95 r0 *1 20.75,74.5 pfet
+M$95 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $96 r0 *1 21.75,74.5 pfet
+M$96 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $97 r0 *1 22.75,74.5 pfet
+M$97 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $98 r0 *1 23.75,74.5 pfet
+M$98 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $99 r0 *1 24.75,74.5 pfet
+M$99 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $100 r0 *1 25.75,74.5 pfet
+M$100 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $101 r0 *1 26.75,74.5 pfet
+M$101 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $102 r0 *1 27.75,74.5 pfet
+M$102 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=12.5P PS=25.5U PD=51U
+* device instance $103 r0 *1 0.75,105.5 pfet
+M$103 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=12.5P AD=6.25P PS=51U PD=25.5U
+* device instance $104 r0 *1 1.75,105.5 pfet
+M$104 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $105 r0 *1 2.75,105.5 pfet
+M$105 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $106 r0 *1 3.75,105.5 pfet
+M$106 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $107 r0 *1 4.75,105.5 pfet
+M$107 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $108 r0 *1 5.75,105.5 pfet
+M$108 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $109 r0 *1 6.75,105.5 pfet
+M$109 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $110 r0 *1 7.75,105.5 pfet
+M$110 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $111 r0 *1 8.75,105.5 pfet
+M$111 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $112 r0 *1 9.75,105.5 pfet
+M$112 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $113 r0 *1 10.75,105.5 pfet
+M$113 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $114 r0 *1 11.75,105.5 pfet
+M$114 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $115 r0 *1 12.75,105.5 pfet
+M$115 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $116 r0 *1 13.75,105.5 pfet
+M$116 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $117 r0 *1 14.75,105.5 pfet
+M$117 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $118 r0 *1 15.75,105.5 pfet
+M$118 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $119 r0 *1 16.75,105.5 pfet
+M$119 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $120 r0 *1 17.75,105.5 pfet
+M$120 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $121 r0 *1 18.75,105.5 pfet
+M$121 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $122 r0 *1 19.75,105.5 pfet
+M$122 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $123 r0 *1 20.75,105.5 pfet
+M$123 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $124 r0 *1 21.75,105.5 pfet
+M$124 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $125 r0 *1 22.75,105.5 pfet
+M$125 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $126 r0 *1 23.75,105.5 pfet
+M$126 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $127 r0 *1 24.75,105.5 pfet
+M$127 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $128 r0 *1 25.75,105.5 pfet
+M$128 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $129 r0 *1 26.75,105.5 pfet
+M$129 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $130 r0 *1 27.75,105.5 pfet
+M$130 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=12.5P PS=25.5U PD=51U
+* device instance $131 r0 *1 0.75,43.5 pfet
+M$131 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=12.5P AD=6.25P PS=51U PD=25.5U
+* device instance $132 r0 *1 1.75,43.5 pfet
+M$132 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $133 r0 *1 2.75,43.5 pfet
+M$133 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $134 r0 *1 3.75,43.5 pfet
+M$134 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $135 r0 *1 4.75,43.5 pfet
+M$135 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $136 r0 *1 5.75,43.5 pfet
+M$136 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $137 r0 *1 6.75,43.5 pfet
+M$137 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $138 r0 *1 7.75,43.5 pfet
+M$138 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $139 r0 *1 8.75,43.5 pfet
+M$139 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $140 r0 *1 9.75,43.5 pfet
+M$140 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $141 r0 *1 10.75,43.5 pfet
+M$141 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $142 r0 *1 11.75,43.5 pfet
+M$142 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $143 r0 *1 12.75,43.5 pfet
+M$143 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $144 r0 *1 13.75,43.5 pfet
+M$144 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $145 r0 *1 14.75,43.5 pfet
+M$145 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $146 r0 *1 15.75,43.5 pfet
+M$146 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $147 r0 *1 16.75,43.5 pfet
+M$147 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $148 r0 *1 17.75,43.5 pfet
+M$148 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $149 r0 *1 18.75,43.5 pfet
+M$149 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $150 r0 *1 19.75,43.5 pfet
+M$150 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $151 r0 *1 20.75,43.5 pfet
+M$151 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $152 r0 *1 21.75,43.5 pfet
+M$152 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $153 r0 *1 22.75,43.5 pfet
+M$153 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $154 r0 *1 23.75,43.5 pfet
+M$154 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $155 r0 *1 24.75,43.5 pfet
+M$155 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $156 r0 *1 25.75,43.5 pfet
+M$156 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $157 r0 *1 26.75,43.5 pfet
+M$157 VOUT EAOUT VIN VIN pfet L=0.5U W=25U AS=6.25P AD=6.25P PS=25.5U PD=25.5U
+* device instance $158 r0 *1 27.75,43.5 pfet
+M$158 VIN EAOUT VOUT VIN pfet L=0.5U W=25U AS=6.25P AD=12.5P PS=25.5U PD=51U
+* device instance $159 r0 *1 130,0 cap_cmomi
+X$159 EAOUT MZ cap_cmomi W=170U L=30U MMIN=1 MMAX=1 FEED=double
+* device instance $160 r0 *1 346.62,0 cap_cmomi
+X$160 ilim_CO VSS cap_cmomi W=22U L=22U MMIN=1 MMAX=1 FEED=double
+* device instance $161 r0 *1 23.51,-95.595 rhigh
+X$161 MZ G1 VSS rhigh r=1576811.2 L=1159.42U W=1U
+* device instance $162 r0 *1 55.63,-94.285 rhigh
+X$162 VOUT FB VSS rhigh r=278392 L=204.7U W=1U
+* device instance $163 r0 *1 68.63,-94.285 rhigh
+X$163 FB VSS VSS rhigh r=278392 L=204.7U W=1U
+* device instance $164 r0 *1 133.5,-97 rhigh
+X$164 ND EAOUT VSS rhigh r=8160 L=6U W=1U
+* device instance $165 r0 *1 381.38,13.05 rhigh
+X$165 ilim_TAILP ilim_TAIL VSS rhigh r=535867.2 L=394.02U W=1U
+* device instance $166 r0 *1 395.62,3.545 rhigh
+X$166 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $167 r0 *1 398.22,3.545 rhigh
+X$167 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $168 r0 *1 400.82,3.545 rhigh
+X$168 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $169 r0 *1 403.42,3.545 rhigh
+X$169 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $170 r0 *1 406.02,3.545 rhigh
+X$170 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $171 r0 *1 408.62,3.545 rhigh
+X$171 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $172 r0 *1 411.22,3.545 rhigh
+X$172 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $173 r0 *1 413.82,3.545 rhigh
+X$173 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $174 r0 *1 416.42,3.545 rhigh
+X$174 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $175 r0 *1 419.02,3.545 rhigh
+X$175 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $176 r0 *1 421.62,3.545 rhigh
+X$176 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $177 r0 *1 424.22,3.545 rhigh
+X$177 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $178 r0 *1 426.82,3.545 rhigh
+X$178 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $179 r0 *1 429.42,3.545 rhigh
+X$179 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $180 r0 *1 432.02,3.545 rhigh
+X$180 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $181 r0 *1 434.62,3.545 rhigh
+X$181 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $182 r0 *1 437.22,3.545 rhigh
+X$182 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $183 r0 *1 439.82,3.545 rhigh
+X$183 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $184 r0 *1 442.42,3.545 rhigh
+X$184 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $185 r0 *1 445.02,3.545 rhigh
+X$185 ilim_ISNS VOUT VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $186 r0 *1 453.07,3.545 rhigh
+X$186 ilim_VTH ilim_RN1 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $187 r0 *1 453.07,12.235 rhigh
+X$187 ilim_RN1 ilim_RN2 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $188 r0 *1 453.07,55.685 rhigh
+X$188 ilim_RN6 ilim_RN7 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $189 r0 *1 453.07,46.995 rhigh
+X$189 ilim_RN5 ilim_RN6 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $190 r0 *1 453.07,38.305 rhigh
+X$190 ilim_RN4 ilim_RN5 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $191 r0 *1 453.07,29.615 rhigh
+X$191 ilim_RN3 ilim_RN4 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $192 r0 *1 453.07,64.375 rhigh
+X$192 ilim_RN7 ilim_RN8 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $193 r0 *1 453.07,73.065 rhigh
+X$193 ilim_RN8 ilim_RN9 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $194 r0 *1 453.07,81.755 rhigh
+X$194 ilim_RN9 ilim_RN10 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $195 r0 *1 453.07,90.445 rhigh
+X$195 ilim_RN10 ilim_RN11 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $196 r0 *1 453.07,20.925 rhigh
+X$196 ilim_RN2 ilim_RN3 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $197 r0 *1 453.07,168.655 rhigh
+X$197 ilim_RN19 ilim_RN20 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $198 r0 *1 453.07,159.965 rhigh
+X$198 ilim_RN18 ilim_RN19 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $199 r0 *1 453.07,151.275 rhigh
+X$199 ilim_RN17 ilim_RN18 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $200 r0 *1 453.07,142.585 rhigh
+X$200 ilim_RN16 ilim_RN17 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $201 r0 *1 453.07,133.895 rhigh
+X$201 ilim_RN15 ilim_RN16 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $202 r0 *1 453.07,125.205 rhigh
+X$202 ilim_RN14 ilim_RN15 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $203 r0 *1 453.07,116.515 rhigh
+X$203 ilim_RN13 ilim_RN14 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $204 r0 *1 453.07,107.825 rhigh
+X$204 ilim_RN12 ilim_RN13 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $205 r0 *1 453.07,99.135 rhigh
+X$205 ilim_RN11 ilim_RN12 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $206 r0 *1 453.07,177.345 rhigh
+X$206 ilim_RN20 ilim_RN21 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $207 r0 *1 453.07,186.035 rhigh
+X$207 ilim_RN21 ilim_RN22 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $208 r0 *1 453.07,194.725 rhigh
+X$208 ilim_RN22 ilim_RN23 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $209 r0 *1 453.07,203.415 rhigh
+X$209 ilim_RN23 ilim_RN24 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $210 r0 *1 453.07,212.105 rhigh
+X$210 ilim_RN24 ilim_RN25 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $211 r0 *1 453.07,220.795 rhigh
+X$211 ilim_RN25 ilim_RN26 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $212 r0 *1 453.07,229.485 rhigh
+X$212 ilim_RN26 ilim_RN27 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $213 r0 *1 453.07,238.175 rhigh
+X$213 ilim_RN27 ilim_RN28 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $214 r0 *1 453.07,246.865 rhigh
+X$214 ilim_RN28 ilim_RN29 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $215 r0 *1 453.07,255.555 rhigh
+X$215 ilim_RN29 ilim_RN30 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $216 r0 *1 453.07,264.245 rhigh
+X$216 ilim_RN30 ilim_RN31 VSS rhigh r=4821.2 L=7.09U W=2U
+* device instance $217 r0 *1 453.07,272.935 rhigh
+X$217 ilim_RN31 VOUT VSS rhigh r=4821.2 L=7.09U W=2U
 .ENDS sg13cmos5l_ldo_core_cmos5l

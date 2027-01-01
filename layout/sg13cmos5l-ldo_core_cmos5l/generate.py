@@ -85,6 +85,17 @@ NET_TRACKS = [
     "EN", "ENB",
     # pass-gate clamp (#529): Mn3 drain and the diode-string midpoints
     "ND", "C1", "C2",
+    # current limiter (#190): its nine local nets that need a global wire.
+    # They sit BELOW every track above, and every tap they carry is at
+    # x >= LIM_X0, so each of these trunks lives entirely in the limiter's
+    # own x range -- no track above it reaches that far down, and none of
+    # them reaches back over the passive band. The limiter's 31 divider
+    # midpoints (ilim_RN1..31) are deliberately NOT here: each is a
+    # two-terminal series node between neighbouring stack cells, abutted in
+    # Metal1 where they meet, so a global wire for them would be 31 trunks
+    # carrying nothing.
+    "ilim_ISNS", "ilim_VTH", "ilim_REFM", "ilim_TAIL", "ilim_TAILP",
+    "ilim_CN", "ilim_CO", "ilim_CLG", "ilim_ENB",
 ]
 TRACK_Y0 = -52.0
 TRACK_PITCH = 1.2
@@ -391,6 +402,172 @@ def build() -> c.Builder:
         gx = dev["activ"][2] + 0.75
         b.box(c.L_METAL1, gb[2], gb[1], gx + 0.35, gb[3])
         riser(b, d, gx, (gb[1] + gb[3]) / 2, 1)
+
+    # ---------------------------------------------------------------- #
+    # 6. Current limiter Xilim = ldo_ilimit_cmos5l (#190, DR-0017), in its
+    #    own x range to the right of everything above.
+    #
+    #    Its 68 devices are the reason this block gets a region rather than
+    #    a slot in the bands above: 10 PMOS (one VIN well, body = source for
+    #    every one of them -- Mref2's source is ilim_REFM and Mca/Mcb's is
+    #    ilim_TAIL, but all three declare VIN as their bulk), 5 NMOS on the
+    #    substrate, one 22 x 22 um MoM cap, and 53 rhigh bodies.
+    #
+    #    The 53 resistors are what shapes the floorplan, so each group is
+    #    drawn the way its schematic connectivity actually is:
+    #
+    #    * Rsns (m=20) is twenty parallel unit bodies between ilim_ISNS and
+    #      VOUT. They are strapped by two Metal1 bars -- one across every
+    #      bottom head, one across every top head -- so the array presents
+    #      exactly two terminals and two risers, not forty. `klt lvs`'s
+    #      combine_devices folds the twenty into the one R/20 device
+    #      lvs_reference.py states.
+    #    * Rref1..32 is a SERIES chain, so it is drawn as a vertical stack
+    #      one body wide: cell k's top head sits directly under cell k+1's
+    #      bottom head and the two are joined by a single Metal1 box. Each
+    #      midpoint is therefore a local abutment with no trunk and no
+    #      riser, and only the two ends of the chain (ilim_VTH at the
+    #      bottom, VOUT at the top) reach the routing channel.
+    #    * Rtail is one ordinary 15-stripe meander, like Rz above.
+    # ---------------------------------------------------------------- #
+    LIM_X0 = 240.0
+    DEV_GAP = 3.0
+
+    def place_row(specs, x_start, y_row):
+        """Draw a left-to-right row of MOS devices, each starting where the
+        previous one's Activ ended plus ``DEV_GAP``, and return
+        ``[(spec, x0, dev), ...]`` plus the x the row ended at."""
+        out = []
+        x = x_start
+        for spec in specs:
+            name, flavour, nf, w_f, l_g, g, src, drn = spec
+            dev = c.draw_mos_row(
+                b, name, flavour, nf, w_f, l_g, x, y_row, g, src, drn,
+                draw_well=False,
+            )
+            out.append((spec, x, dev))
+            x = dev["activ"][2] + DEV_GAP
+        return out, x
+
+    def row_risers(placed, y_row):
+        """Source/drain/gate risers for a placed row, exactly as the error
+        amplifier's and the enable group's loops above do it."""
+        for (name, flavour, nf, w_f, l_g, g, src, drn), x0, dev in placed:
+            pitch = c.SD_W_UM + l_g
+            sb, db, gb = dev["source_bus"], dev["drain_bus"], dev["gate_bus"]
+            riser(b, src, x0 + c.SD_W_UM / 2, (sb[1] + sb[3]) / 2, 1)
+            riser(b, drn, x0 + pitch + c.SD_W_UM / 2, (db[1] + db[3]) / 2, 2)
+            gx = dev["activ"][2] + 0.75
+            b.box(c.L_METAL1, gb[2], gb[1], gx + 0.35, gb[3])
+            riser(b, g, gx, (gb[1] + gb[3]) / 2, 1)
+
+    #: (name, flavour, fingers, w_finger, l, gate, source, drain). Every
+    #: fingers x w_finger product below is the schematic's own w: Msense
+    #: 2 x 12.5 = 25, Mca/Mcb/Mclamp 2 x 20 = 40.
+    lim_pmos_spec = [
+        ("Msense", "pmos", 2, 12.5, 0.5, "EAOUT", "VIN", "ilim_ISNS"),
+        ("Mref1", "pmos", 1, 5.0, 2.0, "IBIAS", "VIN", "ilim_REFM"),
+        ("Mref2", "pmos", 1, 5.0, 2.0, "IBIAS", "ilim_REFM", "ilim_VTH"),
+        ("Mca", "pmos", 2, 20.0, 2.0, "ilim_ISNS", "ilim_TAIL", "ilim_CN"),
+        ("Mcb", "pmos", 2, 20.0, 2.0, "ilim_VTH", "ilim_TAIL", "ilim_CO"),
+        ("Men_t", "pmos", 1, 5.0, 0.5, "ilim_ENB", "VIN", "ilim_TAILP"),
+        ("Mlg", "pmos", 1, 5.0, 2.0, "IBIAS", "VIN", "ilim_CLG"),
+        ("Mcoff", "pmos", 1, 2.0, 0.5, "EN", "VIN", "ilim_CLG"),
+        ("Mclamp", "pmos", 2, 20.0, 0.5, "ilim_CLG", "VIN", "EAOUT"),
+        ("Minvp", "pmos", 1, 1.0, 1.0, "EN", "VIN", "ilim_ENB"),
+    ]
+    lim_nmos_spec = [
+        ("Mna", "nmos", 1, 10.0, 8.0, "ilim_CN", "VSS", "ilim_CN"),
+        ("Mnb", "nmos", 1, 10.0, 8.0, "ilim_CN", "VSS", "ilim_CO"),
+        ("Mg2", "nmos", 1, 10.0, 1.0, "ilim_CO", "VSS", "ilim_CLG"),
+        ("Men_co", "nmos", 1, 1.0, 1.0, "ilim_ENB", "VSS", "ilim_CO"),
+        ("Minvn", "nmos", 1, 1.0, 1.0, "EN", "VSS", "ilim_ENB"),
+    ]
+
+    # The PMOS group: one NWell on VIN with its own tap bar to the left of
+    # the first device, the same construction the bias group above uses.
+    lim_pmos, lim_pmos_end = place_row(lim_pmos_spec, LIM_X0, 0.0)
+    lim_well_x1 = lim_pmos[-1][2]["activ"][2] + c.NW_C1
+    lim_well_y1 = max(s[3] for s, _x, _d in lim_pmos) + c.NW_C1
+    b.box(c.L_NWELL, LIM_X0 - 2.0, -1.6, lim_well_x1, lim_well_y1)
+    b.well_label("VIN", LIM_X0 - 1.6, lim_well_y1 - 0.4)
+    c.draw_tap_bar(b, "nwell", LIM_X0 - 1.4, 1.0, LIM_X0 - 0.8,
+                   lim_well_y1 - 1.6, "VIN")
+    riser(b, "VIN", LIM_X0 - 1.1, lim_well_y1 - 3.0, 1)
+    row_risers(lim_pmos, 0.0)
+
+    # The NMOS group: outside every well, 6 um clear of the PMOS well edge,
+    # with a substrate tie at each end so no N+ Activ in the group is more
+    # than LU.b's 20 um from one.
+    lim_nmos_x0 = lim_well_x1 + 6.0
+    lim_nmos, lim_nmos_end = place_row(lim_nmos_spec, lim_nmos_x0, 0.0)
+    c.draw_tap_bar(b, "psub", lim_nmos_x0 - 2.2, 0.0, lim_nmos_x0 - 1.4,
+                   10.0, "VSS")
+    riser(b, "VSS", lim_nmos_x0 - 1.8, 8.0, 1)
+    row_risers(lim_nmos, 0.0)
+    c.draw_tap_bar(b, "psub", lim_nmos_end - 1.0, 0.0, lim_nmos_end - 0.2,
+                   10.0, "VSS")
+    riser(b, "VSS", lim_nmos_end - 0.6, 8.0, 1)
+
+    # Ccl: the comparator-output hold cap, 22 x 22 um, CO to VSS.
+    lim_cap_x = lim_nmos_end + 4.0
+    c.draw_cap_cmomi(b, "Ccl", 22.0, 22.0, lim_cap_x, 0.0, "ilim_CO", "VSS")
+    riser(b, "ilim_CO", lim_cap_x + 0.3, 2.0, 1)
+    riser(b, "VSS", lim_cap_x + 21.7, 2.0, 1)
+
+    # Rtail: rhigh w=1u l=26.1u b=14, 15 stripes (odd, so its far head is at
+    # the top), between Men_t's drain and the comparator tail.
+    lim_rtail_x = lim_cap_x + 26.0
+    rtail = c.draw_rhigh(b, "Rtail", 1.0, 26.1, 14, lim_rtail_x, 0.0,
+                         "ilim_TAILP", "ilim_TAIL")
+    riser(b, "ilim_TAILP", lim_rtail_x + 0.5, rtail["pad_a"][3] - 0.2, 1)
+    riser(b, "ilim_TAIL", lim_rtail_x + 14 * (1.0 + c.RHIGH_PS_UM) + 0.5,
+          rtail["pad_b"][1] + 0.2, 1)
+
+    # Rsns: 20 parallel unit bodies, ilim_ISNS (bottom heads) to VOUT (top).
+    RSNS_M = 20
+    RSNS_PITCH = 2.6
+    lim_rsns_x = lim_rtail_x + 22.0
+    sns = [
+        c.draw_rhigh(b, f"Rsns.u{i}", 2.0, 7.09, 0,
+                     lim_rsns_x + i * RSNS_PITCH, 0.0, "ilim_ISNS", "VOUT")
+        for i in range(RSNS_M)
+    ]
+    sns_right = sns[-1]["pad_a"][2]
+    # One Metal1 bar across every bottom head (ilim_ISNS) and one across
+    # every top head (VOUT), each extended past the array so its riser gets
+    # a corridor of its own clear of the bodies.
+    bar_a, bar_b = sns[0]["pad_a"], sns[0]["pad_b"]
+    b.box(c.L_METAL1, sns[0]["pad_a"][0] - 2.4, bar_a[1], sns_right, bar_a[3])
+    b.box(c.L_METAL1, sns[0]["pad_b"][0], bar_b[1], sns_right + 2.4, bar_b[3])
+    riser(b, "ilim_ISNS", sns[0]["pad_a"][0] - 2.0, (bar_a[1] + bar_a[3]) / 2, 1)
+    riser(b, "VOUT", sns_right + 2.0, (bar_b[1] + bar_b[3]) / 2, 1)
+
+    # Rref1..32: the reference divider, as a vertical series stack one body
+    # wide. Cell k's top head and cell k+1's bottom head share an x span, so
+    # each midpoint is one Metal1 box and needs no trunk.
+    RREF_N = 32
+    RREF_PITCH_Y = 7.09 + 2 * c.RHIGH_HEAD_UM + 0.6
+    lim_rref_x = sns_right + 6.0
+    chain = []
+    for k in range(RREF_N):
+        net_lo = "ilim_VTH" if k == 0 else f"ilim_RN{k}"
+        net_hi = "VOUT" if k == RREF_N - 1 else f"ilim_RN{k + 1}"
+        chain.append(
+            c.draw_rhigh(b, f"Rref{k + 1}", 2.0, 7.09, 0, lim_rref_x,
+                         k * RREF_PITCH_Y, net_lo, net_hi)
+        )
+    for lower, upper in zip(chain, chain[1:]):
+        top, bot = lower["pad_b"], upper["pad_a"]
+        b.box(c.L_METAL1, min(top[0], bot[0]), top[1], max(top[2], bot[2]), bot[3])
+    # The two ends. Both jog sideways in Metal1 first: a single-stripe body
+    # puts both heads on the same x, and the VOUT riser has to climb the
+    # whole stack, so it must not share the heads' corridor.
+    lo_pad, hi_pad = chain[0]["pad_a"], chain[-1]["pad_b"]
+    b.box(c.L_METAL1, lo_pad[0], lo_pad[1], lim_rref_x + 4.0, lo_pad[3])
+    riser(b, "ilim_VTH", lim_rref_x + 3.6, (lo_pad[1] + lo_pad[3]) / 2, 1)
+    b.box(c.L_METAL1, hi_pad[0], hi_pad[1], lim_rref_x + 6.0, hi_pad[3])
+    riser(b, "VOUT", lim_rref_x + 5.6, (hi_pad[1] + hi_pad[3]) / 2, 1)
 
     # ---------------------------------------------------------------- #
     # 5. The trunks themselves, plus the two ports that have no device

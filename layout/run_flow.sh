@@ -397,7 +397,7 @@ EOF
 }
 # Topology mutation: move Mn3's gate off G1 onto N1. Nothing about the drawn
 # geometry changes -- only the reference's claim about which net drives it.
-control topology-control 's/^MMn3 ND G1 VSS VSS/MMn3 ND N1 VSS VSS/' \
+control topology-control 's/^Mamp_Mn3 amp_ND amp_G1 VSS VSS/Mamp_Mn3 amp_ND amp_N1 VSS VSS/' \
   "Mn3 gate G1 -> N1"
 # Parameter mutation: Mpass 1% narrower (2800 -> 2772 um). A 1% error is the
 # scale a mis-counted finger row would NOT produce -- it is deliberately
@@ -417,14 +417,37 @@ control parameter-control 's/^MMpass \(.*\) W=2800U/MMpass \1 W=2772U/' \
 # "LVS: what is compared at device level, and what is not".
 # The G1 disable pull-down (#89): a reference without it must not match the
 # layout that draws it.
-control pulldown-presence-control '@drop:^MMpd ' "Mpd deleted from the reference"
+control pulldown-presence-control '@drop:^Mamp_Mpd ' "Mpd deleted from the reference"
 # The pass-gate clamp (#529): neither half may go missing unnoticed.
-control clamp-diode-control '@drop:^MMc2 ' "Mc2 deleted from the reference"
-control clamp-resistor-control 's/^RRg ND EAOUT/RRg ND G1/' "Rg EAOUT -> G1"
-control cap-presence-control '@drop:^XCc ' "Cc deleted from the reference"
-control cap-topology-control 's/^XCc EAOUT MZ/XCc EAOUT G1/' "Cc MZ -> G1"
-control cap-parameter-control 's/^XCc \(.*\)W=170U L=30U/XCc \1W=85U L=30U/' \
+control clamp-diode-control '@drop:^Mamp_Mc2 ' "Mc2 deleted from the reference"
+control clamp-resistor-control 's/^Ramp_Rg amp_ND EAOUT/Ramp_Rg amp_ND amp_G1/' "Rg EAOUT -> G1"
+control cap-presence-control '@drop:^Xamp_Cc ' "Cc deleted from the reference"
+control cap-topology-control 's/^Xamp_Cc EAOUT amp_MZ/Xamp_Cc EAOUT amp_G1/' "Cc MZ -> G1"
+control cap-parameter-control 's/^Xamp_Cc \(.*\)W=170U L=30U/Xamp_Cc \1W=85U L=30U/' \
   "Cc W 170u -> 85u"
+
+# The current limiter (#190). Three mutations, one per thing the integration
+# newly puts at risk. The first is the device that makes the limiter act on
+# the core at all; the other two are the two resistor groups whose reference
+# card states a COMBINED geometry (lvs_reference.py's fold), so they are what
+# proves the fold still compares the drawn unit count rather than hiding it.
+control limiter-clamp-control '@drop:^Milim_Mclamp ' \
+  "Mclamp (the limiter's pull on EAOUT) deleted from the reference"
+# Rsns and the Rref chain, each mutated to exactly the reference card a
+# layout with ONE FEWER drawn unit would need -- both the folded geometry and
+# the resistance it implies, since KLayout declares a resistor's L/W
+# *secondary* and compares R alone (the report's own
+# device.geometry_not_compared warning). Mutating the width without the
+# resistance is a void control: it reports `match`, which is how these two
+# were written in the first place and why they now carry both numbers.
+# Rsns: 19 parallel bodies instead of 20 (W 40u -> 38u, 245.30 -> 258.23 ohm).
+control limiter-sense-control \
+  's/^\(Rilim_Rsns .*\) 245.301301 rhigh L=7.09U W=40U/\1 258.225279 rhigh L=7.09U W=38U/' \
+  "Rsns 20 -> 19 drawn parallel bodies"
+# Rref chain: 31 series units instead of 32 (L 226.88u -> 219.79u).
+control limiter-divider-control \
+  's/^\(Rilim_Rref32 .*\) 157506.938776 rhigh L=226.88U W=2U/\1 152587.346939 rhigh L=219.79U W=2U/' \
+  "Rref chain 32 -> 31 drawn series units"
 
 say "8. ERC -- klt erc supply spec (T1 item 11)"
 # The ties[] tap boxes come from the generator's own draw_tap_bar calls

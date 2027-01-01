@@ -8,51 +8,51 @@
   "top": "sg13cmos5l_ldo_core_cmos5l",
   "dbu_um": 0.001,
   "netlist_path": "sg13cmos5l-ldo_core_cmos5l.extracted.spice",
-  "netlist_sha256": "6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
-  "netlist_normalized_sha256": "d24eb676ddf93a99f5bc70663142c8d53c4e6cbea68fd4ece52ede544d8f520e",
+  "netlist_sha256": "20f830fffc3cbec7b915835107b24be023d43eb81837949e5628f0f71b1749dd",
+  "netlist_normalized_sha256": "6cd8235bca5cdad16899849327e264fdde190537b88478d519cfddf6aa1ca73d",
   "status": "extracted",
-  "device_count": 144,
-  "net_count": 16,
+  "device_count": 217,
+  "net_count": 56,
   "pin_count": 6,
   "device_counts": {
-    "cap_cmomi": 1,
-    "nfet": 5,
-    "pfet": 134,
-    "rhigh": 4
+    "cap_cmomi": 2,
+    "nfet": 10,
+    "pfet": 148,
+    "rhigh": 57
   },
   "dummy_devices_dropped": 0,
   "ignored_layers": [
     {
       "layer": 63,
       "datatype": 0,
-      "shapes": 25
+      "shapes": 94
     }
   ],
   "device_recognition_only_layers": [
     {
       "layer": 28,
       "datatype": 0,
-      "shapes": 110
+      "shapes": 191
     },
     {
       "layer": 44,
       "datatype": 0,
-      "shapes": 20
+      "shapes": 35
     },
     {
       "layer": 99,
       "datatype": 39,
-      "shapes": 1
+      "shapes": 2
     },
     {
       "layer": 111,
       "datatype": 0,
-      "shapes": 118
+      "shapes": 305
     },
     {
       "layer": 128,
       "datatype": 0,
-      "shapes": 110
+      "shapes": 191
     }
   ],
   "device_classes": [
@@ -84,6 +84,1051 @@
     },
     {
       "name": "$10",
+      "class": "nfet",
+      "nets": {
+        "s": "VSS",
+        "g": "G1",
+        "d": "ND",
+        "b": "VSS"
+      },
+      "params": {
+        "l_um": 1.0,
+        "w_um": 20.0,
+        "as_um2": 10.0,
+        "ad_um2": 10.0,
+        "ps_um": 41.0,
+        "pd_um": 41.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$100",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$101",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$102",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 12.5,
+        "ps_um": 25.5,
+        "pd_um": 51.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$103",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 12.5,
+        "ad_um2": 6.25,
+        "ps_um": 51.0,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$104",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$105",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$106",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$107",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$108",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$109",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$11",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "C1",
+        "d": "C1",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 15.0,
+        "as_um2": 7.5,
+        "ad_um2": 3.75,
+        "ps_um": 31.0,
+        "pd_um": 15.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$110",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$111",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$112",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$113",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$114",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$115",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$116",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$117",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$118",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$119",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$12",
+      "class": "pfet",
+      "nets": {
+        "s": "C1",
+        "g": "C1",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 15.0,
+        "as_um2": 3.75,
+        "ad_um2": 7.5,
+        "ps_um": 15.5,
+        "pd_um": 31.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$120",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$121",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$122",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$123",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$124",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$125",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$126",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$127",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$128",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$129",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$13",
+      "class": "pfet",
+      "nets": {
+        "s": "C1",
+        "g": "C2",
+        "d": "C2",
+        "b": "C1"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 15.0,
+        "as_um2": 7.5,
+        "ad_um2": 3.75,
+        "ps_um": 31.0,
+        "pd_um": 15.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$130",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 12.5,
+        "ps_um": 25.5,
+        "pd_um": 51.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$131",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 12.5,
+        "ad_um2": 6.25,
+        "ps_um": 51.0,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$132",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$133",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$134",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$135",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$136",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$137",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$138",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$139",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$14",
+      "class": "pfet",
+      "nets": {
+        "s": "C2",
+        "g": "C2",
+        "d": "C1",
+        "b": "C1"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 15.0,
+        "as_um2": 3.75,
+        "ad_um2": 7.5,
+        "ps_um": 15.5,
+        "pd_um": 31.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$140",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$141",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$142",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$143",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$144",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$145",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$146",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$147",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$148",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$149",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$15",
       "class": "pfet",
       "nets": {
         "s": "C2",
@@ -102,26 +1147,7 @@
       "instance_path": []
     },
     {
-      "name": "$100",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$101",
+      "name": "$150",
       "class": "pfet",
       "nets": {
         "s": "VOUT",
@@ -140,7 +1166,7 @@
       "instance_path": []
     },
     {
-      "name": "$102",
+      "name": "$151",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -159,7 +1185,7 @@
       "instance_path": []
     },
     {
-      "name": "$103",
+      "name": "$152",
       "class": "pfet",
       "nets": {
         "s": "VOUT",
@@ -178,7 +1204,7 @@
       "instance_path": []
     },
     {
-      "name": "$104",
+      "name": "$153",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -197,7 +1223,7 @@
       "instance_path": []
     },
     {
-      "name": "$105",
+      "name": "$154",
       "class": "pfet",
       "nets": {
         "s": "VOUT",
@@ -216,7 +1242,7 @@
       "instance_path": []
     },
     {
-      "name": "$106",
+      "name": "$155",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -235,7 +1261,7 @@
       "instance_path": []
     },
     {
-      "name": "$107",
+      "name": "$156",
       "class": "pfet",
       "nets": {
         "s": "VOUT",
@@ -254,7 +1280,7 @@
       "instance_path": []
     },
     {
-      "name": "$108",
+      "name": "$157",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -273,7 +1299,7 @@
       "instance_path": []
     },
     {
-      "name": "$109",
+      "name": "$158",
       "class": "pfet",
       "nets": {
         "s": "VOUT",
@@ -285,14 +1311,30 @@
         "l_um": 0.5,
         "w_um": 25.0,
         "as_um2": 6.25,
-        "ad_um2": 6.25,
+        "ad_um2": 12.5,
         "ps_um": 25.5,
-        "pd_um": 25.5
+        "pd_um": 51.0
       },
       "instance_path": []
     },
     {
-      "name": "$11",
+      "name": "$159",
+      "class": "cap_cmomi",
+      "nets": {
+        "a": "EAOUT",
+        "b": "MZ"
+      },
+      "params": {
+        "w_um": 170.0,
+        "l_um": 30.0,
+        "mmin": 1,
+        "mmax": 1
+      },
+      "instance_path": [],
+      "feed": "double"
+    },
+    {
+      "name": "$16",
       "class": "pfet",
       "nets": {
         "s": "EAOUT",
@@ -311,642 +1353,15 @@
       "instance_path": []
     },
     {
-      "name": "$110",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$111",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 12.5,
-        "ps_um": 25.5,
-        "pd_um": 51.0
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$112",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 12.5,
-        "ad_um2": 6.25,
-        "ps_um": 51.0,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$113",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$114",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$115",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$116",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$117",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$118",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$119",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$12",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 12.5,
-        "ad_um2": 6.25,
-        "ps_um": 51.0,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$120",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$121",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$122",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$123",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$124",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$125",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$126",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$127",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$128",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$129",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$13",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$130",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$131",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$132",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$133",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$134",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$135",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$136",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$137",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$138",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$139",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 12.5,
-        "ps_um": 25.5,
-        "pd_um": 51.0
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$14",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$140",
+      "name": "$160",
       "class": "cap_cmomi",
       "nets": {
-        "a": "EAOUT",
-        "b": "MZ"
+        "a": "ilim_CO",
+        "b": "VSS"
       },
       "params": {
-        "w_um": 170.0,
-        "l_um": 30.0,
+        "w_um": 22.0,
+        "l_um": 22.0,
         "mmin": 1,
         "mmax": 1
       },
@@ -954,7 +1369,7 @@
       "feed": "double"
     },
     {
-      "name": "$141",
+      "name": "$161",
       "class": "rhigh",
       "nets": {
         "a": "MZ",
@@ -971,7 +1386,7 @@
       "instance_path": []
     },
     {
-      "name": "$142",
+      "name": "$162",
       "class": "rhigh",
       "nets": {
         "a": "VOUT",
@@ -988,7 +1403,7 @@
       "instance_path": []
     },
     {
-      "name": "$143",
+      "name": "$163",
       "class": "rhigh",
       "nets": {
         "a": "FB",
@@ -1005,7 +1420,7 @@
       "instance_path": []
     },
     {
-      "name": "$144",
+      "name": "$164",
       "class": "rhigh",
       "nets": {
         "a": "ND",
@@ -1022,40 +1437,87 @@
       "instance_path": []
     },
     {
-      "name": "$15",
-      "class": "pfet",
+      "name": "$165",
+      "class": "rhigh",
       "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
+        "a": "ilim_TAILP",
+        "b": "ilim_TAIL",
+        "w": "VSS"
       },
       "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
+        "r_ohm": 535867.2,
+        "l_um": 394.02,
+        "w_um": 1.0,
+        "area_um2": 394.02,
+        "perimeter_um": 790.04
       },
       "instance_path": []
     },
     {
-      "name": "$16",
-      "class": "pfet",
+      "name": "$166",
+      "class": "rhigh",
       "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
       },
       "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$167",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$168",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$169",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
       },
       "instance_path": []
     },
@@ -1063,6 +1525,195 @@
       "name": "$17",
       "class": "pfet",
       "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 12.5,
+        "ad_um2": 6.25,
+        "ps_um": 51.0,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$170",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$171",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$172",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$173",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$174",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$175",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$176",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$177",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$178",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$179",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$18",
+      "class": "pfet",
+      "nets": {
         "s": "VOUT",
         "g": "EAOUT",
         "d": "VIN",
@@ -1079,7 +1730,177 @@
       "instance_path": []
     },
     {
-      "name": "$18",
+      "name": "$180",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$181",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$182",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$183",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$184",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$185",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_ISNS",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$186",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_VTH",
+        "b": "ilim_RN1",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$187",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN1",
+        "b": "ilim_RN2",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$188",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN6",
+        "b": "ilim_RN7",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$189",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN5",
+        "b": "ilim_RN6",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$19",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1098,21 +1919,172 @@
       "instance_path": []
     },
     {
-      "name": "$19",
-      "class": "pfet",
+      "name": "$190",
+      "class": "rhigh",
       "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
+        "a": "ilim_RN4",
+        "b": "ilim_RN5",
+        "w": "VSS"
       },
       "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$191",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN3",
+        "b": "ilim_RN4",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$192",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN7",
+        "b": "ilim_RN8",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$193",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN8",
+        "b": "ilim_RN9",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$194",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN9",
+        "b": "ilim_RN10",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$195",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN10",
+        "b": "ilim_RN11",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$196",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN2",
+        "b": "ilim_RN3",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$197",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN19",
+        "b": "ilim_RN20",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$198",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN18",
+        "b": "ilim_RN19",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$199",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN17",
+        "b": "ilim_RN18",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
       },
       "instance_path": []
     },
@@ -1139,25 +2111,6 @@
       "name": "$20",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$21",
-      "class": "pfet",
-      "nets": {
         "s": "VOUT",
         "g": "EAOUT",
         "d": "VIN",
@@ -1174,12 +2127,337 @@
       "instance_path": []
     },
     {
-      "name": "$22",
+      "name": "$200",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN16",
+        "b": "ilim_RN17",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$201",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN15",
+        "b": "ilim_RN16",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$202",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN14",
+        "b": "ilim_RN15",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$203",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN13",
+        "b": "ilim_RN14",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$204",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN12",
+        "b": "ilim_RN13",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$205",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN11",
+        "b": "ilim_RN12",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$206",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN20",
+        "b": "ilim_RN21",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$207",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN21",
+        "b": "ilim_RN22",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$208",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN22",
+        "b": "ilim_RN23",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$209",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN23",
+        "b": "ilim_RN24",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$21",
       "class": "pfet",
       "nets": {
         "s": "VIN",
         "g": "EAOUT",
         "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$210",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN24",
+        "b": "ilim_RN25",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$211",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN25",
+        "b": "ilim_RN26",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$212",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN26",
+        "b": "ilim_RN27",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$213",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN27",
+        "b": "ilim_RN28",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$214",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN28",
+        "b": "ilim_RN29",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$215",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN29",
+        "b": "ilim_RN30",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$216",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN30",
+        "b": "ilim_RN31",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$217",
+      "class": "rhigh",
+      "nets": {
+        "a": "ilim_RN31",
+        "b": "VOUT",
+        "w": "VSS"
+      },
+      "params": {
+        "r_ohm": 4821.2,
+        "l_um": 7.09,
+        "w_um": 2.0,
+        "area_um2": 14.18,
+        "perimeter_um": 18.18
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$22",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -1196,9 +2474,9 @@
       "name": "$23",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -1215,9 +2493,9 @@
       "name": "$24",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -1234,9 +2512,9 @@
       "name": "$25",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -1253,9 +2531,9 @@
       "name": "$26",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -1272,25 +2550,6 @@
       "name": "$27",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$28",
-      "class": "pfet",
-      "nets": {
         "s": "VIN",
         "g": "EAOUT",
         "d": "VOUT",
@@ -1307,12 +2566,31 @@
       "instance_path": []
     },
     {
-      "name": "$29",
+      "name": "$28",
       "class": "pfet",
       "nets": {
         "s": "VOUT",
         "g": "EAOUT",
         "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$29",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -1330,17 +2608,17 @@
       "class": "nfet",
       "nets": {
         "s": "VSS",
-        "g": "N1",
-        "d": "N1",
+        "g": "ilim_ENB",
+        "d": "ilim_CO",
         "b": "VSS"
       },
       "params": {
         "l_um": 1.0,
-        "w_um": 5.0,
-        "as_um2": 2.5,
-        "ad_um2": 2.5,
-        "ps_um": 11.0,
-        "pd_um": 11.0
+        "w_um": 1.0,
+        "as_um2": 0.5,
+        "ad_um2": 0.5,
+        "ps_um": 3.0,
+        "pd_um": 3.0
       },
       "instance_path": []
     },
@@ -1348,9 +2626,9 @@
       "name": "$30",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -1367,9 +2645,9 @@
       "name": "$31",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -1386,9 +2664,9 @@
       "name": "$32",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -1405,9 +2683,9 @@
       "name": "$33",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -1424,9 +2702,9 @@
       "name": "$34",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -1443,9 +2721,9 @@
       "name": "$35",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -1462,6 +2740,25 @@
       "name": "$36",
       "class": "pfet",
       "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$37",
+      "class": "pfet",
+      "nets": {
         "s": "VIN",
         "g": "EAOUT",
         "d": "VOUT",
@@ -1478,7 +2775,7 @@
       "instance_path": []
     },
     {
-      "name": "$37",
+      "name": "$38",
       "class": "pfet",
       "nets": {
         "s": "VOUT",
@@ -1497,7 +2794,7 @@
       "instance_path": []
     },
     {
-      "name": "$38",
+      "name": "$39",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1516,7 +2813,102 @@
       "instance_path": []
     },
     {
-      "name": "$39",
+      "name": "$4",
+      "class": "nfet",
+      "nets": {
+        "s": "VSS",
+        "g": "EN",
+        "d": "ilim_ENB",
+        "b": "VSS"
+      },
+      "params": {
+        "l_um": 1.0,
+        "w_um": 1.0,
+        "as_um2": 0.5,
+        "ad_um2": 0.5,
+        "ps_um": 3.0,
+        "pd_um": 3.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$40",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$41",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$42",
+      "class": "pfet",
+      "nets": {
+        "s": "VOUT",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$43",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$44",
       "class": "pfet",
       "nets": {
         "s": "VOUT",
@@ -1535,26 +2927,7 @@
       "instance_path": []
     },
     {
-      "name": "$4",
-      "class": "nfet",
-      "nets": {
-        "s": "VSS",
-        "g": "N1",
-        "d": "G1",
-        "b": "VSS"
-      },
-      "params": {
-        "l_um": 1.0,
-        "w_um": 5.0,
-        "as_um2": 2.5,
-        "ad_um2": 2.5,
-        "ps_um": 11.0,
-        "pd_um": 11.0
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$40",
+      "name": "$45",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1573,115 +2946,20 @@
       "instance_path": []
     },
     {
-      "name": "$41",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "IBIAS",
-        "d": "TAIL",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 2.5,
-        "ad_um2": 1.25,
-        "ps_um": 11.0,
-        "pd_um": 5.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$42",
-      "class": "pfet",
-      "nets": {
-        "s": "TAIL",
-        "g": "IBIAS",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 1.25,
-        "ad_um2": 1.25,
-        "ps_um": 5.5,
-        "pd_um": 5.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$43",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "IBIAS",
-        "d": "TAIL",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 1.25,
-        "ad_um2": 2.5,
-        "ps_um": 5.5,
-        "pd_um": 11.0
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$44",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "IBIAS",
-        "d": "EAOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 2.5,
-        "ad_um2": 1.25,
-        "ps_um": 11.0,
-        "pd_um": 5.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$45",
-      "class": "pfet",
-      "nets": {
-        "s": "EAOUT",
-        "g": "IBIAS",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 2.0,
-        "w_um": 5.0,
-        "as_um2": 1.25,
-        "ad_um2": 1.25,
-        "ps_um": 5.5,
-        "pd_um": 5.5
-      },
-      "instance_path": []
-    },
-    {
       "name": "$46",
       "class": "pfet",
       "nets": {
         "s": "VIN",
         "g": "IBIAS",
-        "d": "EAOUT",
+        "d": "TAIL",
         "b": "VIN"
       },
       "params": {
         "l_um": 2.0,
         "w_um": 5.0,
-        "as_um2": 1.25,
+        "as_um2": 2.5,
         "ad_um2": 1.25,
-        "ps_um": 5.5,
+        "ps_um": 11.0,
         "pd_um": 5.5
       },
       "instance_path": []
@@ -1690,7 +2968,7 @@
       "name": "$47",
       "class": "pfet",
       "nets": {
-        "s": "EAOUT",
+        "s": "TAIL",
         "g": "IBIAS",
         "d": "VIN",
         "b": "VIN"
@@ -1711,6 +2989,82 @@
       "nets": {
         "s": "VIN",
         "g": "IBIAS",
+        "d": "TAIL",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 1.25,
+        "ad_um2": 2.5,
+        "ps_um": 5.5,
+        "pd_um": 11.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$49",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "IBIAS",
+        "d": "EAOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 1.25,
+        "ps_um": 11.0,
+        "pd_um": 5.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$5",
+      "class": "nfet",
+      "nets": {
+        "s": "VSS",
+        "g": "N1",
+        "d": "N1",
+        "b": "VSS"
+      },
+      "params": {
+        "l_um": 1.0,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 2.5,
+        "ps_um": 11.0,
+        "pd_um": 11.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$50",
+      "class": "pfet",
+      "nets": {
+        "s": "EAOUT",
+        "g": "IBIAS",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 1.25,
+        "ad_um2": 1.25,
+        "ps_um": 5.5,
+        "pd_um": 5.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$51",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "IBIAS",
         "d": "EAOUT",
         "b": "VIN"
       },
@@ -1725,7 +3079,45 @@
       "instance_path": []
     },
     {
-      "name": "$49",
+      "name": "$52",
+      "class": "pfet",
+      "nets": {
+        "s": "EAOUT",
+        "g": "IBIAS",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 1.25,
+        "ad_um2": 1.25,
+        "ps_um": 5.5,
+        "pd_um": 5.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$53",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "IBIAS",
+        "d": "EAOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 1.25,
+        "ad_um2": 1.25,
+        "ps_um": 5.5,
+        "pd_um": 5.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$54",
       "class": "pfet",
       "nets": {
         "s": "EAOUT",
@@ -1744,26 +3136,7 @@
       "instance_path": []
     },
     {
-      "name": "$5",
-      "class": "nfet",
-      "nets": {
-        "s": "VSS",
-        "g": "G1",
-        "d": "ND",
-        "b": "VSS"
-      },
-      "params": {
-        "l_um": 1.0,
-        "w_um": 20.0,
-        "as_um2": 10.0,
-        "ad_um2": 10.0,
-        "ps_um": 41.0,
-        "pd_um": 41.0
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$50",
+      "name": "$55",
       "class": "pfet",
       "nets": {
         "s": "TAIL",
@@ -1782,7 +3155,7 @@
       "instance_path": []
     },
     {
-      "name": "$51",
+      "name": "$56",
       "class": "pfet",
       "nets": {
         "s": "TAIL",
@@ -1801,7 +3174,7 @@
       "instance_path": []
     },
     {
-      "name": "$52",
+      "name": "$57",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1820,7 +3193,7 @@
       "instance_path": []
     },
     {
-      "name": "$53",
+      "name": "$58",
       "class": "pfet",
       "nets": {
         "s": "EAOUT",
@@ -1839,7 +3212,7 @@
       "instance_path": []
     },
     {
-      "name": "$54",
+      "name": "$59",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1858,7 +3231,26 @@
       "instance_path": []
     },
     {
-      "name": "$55",
+      "name": "$6",
+      "class": "nfet",
+      "nets": {
+        "s": "VSS",
+        "g": "N1",
+        "d": "G1",
+        "b": "VSS"
+      },
+      "params": {
+        "l_um": 1.0,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 2.5,
+        "ps_um": 11.0,
+        "pd_um": 11.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$60",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1877,7 +3269,292 @@
       "instance_path": []
     },
     {
-      "name": "$56",
+      "name": "$61",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "ilim_ISNS",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 12.5,
+        "as_um2": 6.25,
+        "ad_um2": 3.125,
+        "ps_um": 26.0,
+        "pd_um": 13.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$62",
+      "class": "pfet",
+      "nets": {
+        "s": "ilim_ISNS",
+        "g": "EAOUT",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 12.5,
+        "as_um2": 3.125,
+        "ad_um2": 6.25,
+        "ps_um": 13.0,
+        "pd_um": 26.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$63",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "IBIAS",
+        "d": "ilim_REFM",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 2.5,
+        "ps_um": 11.0,
+        "pd_um": 11.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$64",
+      "class": "pfet",
+      "nets": {
+        "s": "ilim_REFM",
+        "g": "IBIAS",
+        "d": "ilim_VTH",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 2.5,
+        "ps_um": 11.0,
+        "pd_um": 11.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$65",
+      "class": "pfet",
+      "nets": {
+        "s": "ilim_TAIL",
+        "g": "ilim_ISNS",
+        "d": "ilim_CN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 20.0,
+        "as_um2": 10.0,
+        "ad_um2": 5.0,
+        "ps_um": 41.0,
+        "pd_um": 20.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$66",
+      "class": "pfet",
+      "nets": {
+        "s": "ilim_CN",
+        "g": "ilim_ISNS",
+        "d": "ilim_TAIL",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 20.0,
+        "as_um2": 5.0,
+        "ad_um2": 10.0,
+        "ps_um": 20.5,
+        "pd_um": 41.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$67",
+      "class": "pfet",
+      "nets": {
+        "s": "ilim_TAIL",
+        "g": "ilim_VTH",
+        "d": "ilim_CO",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 20.0,
+        "as_um2": 10.0,
+        "ad_um2": 5.0,
+        "ps_um": 41.0,
+        "pd_um": 20.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$68",
+      "class": "pfet",
+      "nets": {
+        "s": "ilim_CO",
+        "g": "ilim_VTH",
+        "d": "ilim_TAIL",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 20.0,
+        "as_um2": 5.0,
+        "ad_um2": 10.0,
+        "ps_um": 20.5,
+        "pd_um": 41.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$69",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "ilim_ENB",
+        "d": "ilim_TAILP",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 2.5,
+        "ps_um": 11.0,
+        "pd_um": 11.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$7",
+      "class": "nfet",
+      "nets": {
+        "s": "VSS",
+        "g": "ilim_CN",
+        "d": "ilim_CN",
+        "b": "VSS"
+      },
+      "params": {
+        "l_um": 8.0,
+        "w_um": 10.0,
+        "as_um2": 5.0,
+        "ad_um2": 5.0,
+        "ps_um": 21.0,
+        "pd_um": 21.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$70",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "IBIAS",
+        "d": "ilim_CLG",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 2.0,
+        "w_um": 5.0,
+        "as_um2": 2.5,
+        "ad_um2": 2.5,
+        "ps_um": 11.0,
+        "pd_um": 11.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$71",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EN",
+        "d": "ilim_CLG",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 2.0,
+        "as_um2": 1.0,
+        "ad_um2": 1.0,
+        "ps_um": 5.0,
+        "pd_um": 5.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$72",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "ilim_CLG",
+        "d": "EAOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 20.0,
+        "as_um2": 10.0,
+        "ad_um2": 5.0,
+        "ps_um": 41.0,
+        "pd_um": 20.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$73",
+      "class": "pfet",
+      "nets": {
+        "s": "EAOUT",
+        "g": "ilim_CLG",
+        "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 20.0,
+        "as_um2": 5.0,
+        "ad_um2": 10.0,
+        "ps_um": 20.5,
+        "pd_um": 41.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$74",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EN",
+        "d": "ilim_ENB",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 1.0,
+        "w_um": 1.0,
+        "as_um2": 0.5,
+        "ad_um2": 0.5,
+        "ps_um": 3.0,
+        "pd_um": 3.0
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$75",
       "class": "pfet",
       "nets": {
         "s": "VIN",
@@ -1896,411 +3573,12 @@
       "instance_path": []
     },
     {
-      "name": "$57",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$58",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$59",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$6",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "C1",
-        "d": "C1",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 15.0,
-        "as_um2": 7.5,
-        "ad_um2": 3.75,
-        "ps_um": 31.0,
-        "pd_um": 15.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$60",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$61",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$62",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$63",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$64",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$65",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$66",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$67",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$68",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$69",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$7",
-      "class": "pfet",
-      "nets": {
-        "s": "C1",
-        "g": "C1",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 15.0,
-        "as_um2": 3.75,
-        "ad_um2": 7.5,
-        "ps_um": 15.5,
-        "pd_um": 31.0
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$70",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$71",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$72",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$73",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$74",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$75",
-      "class": "pfet",
-      "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
       "name": "$76",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2317,9 +3595,9 @@
       "name": "$77",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2336,9 +3614,9 @@
       "name": "$78",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2355,9 +3633,9 @@
       "name": "$79",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2372,20 +3650,20 @@
     },
     {
       "name": "$8",
-      "class": "pfet",
+      "class": "nfet",
       "nets": {
-        "s": "C1",
-        "g": "C2",
-        "d": "C2",
-        "b": "C1"
+        "s": "VSS",
+        "g": "ilim_CN",
+        "d": "ilim_CO",
+        "b": "VSS"
       },
       "params": {
-        "l_um": 0.5,
-        "w_um": 15.0,
-        "as_um2": 7.5,
-        "ad_um2": 3.75,
-        "ps_um": 31.0,
-        "pd_um": 15.5
+        "l_um": 8.0,
+        "w_um": 10.0,
+        "as_um2": 5.0,
+        "ad_um2": 5.0,
+        "ps_um": 21.0,
+        "pd_um": 21.0
       },
       "instance_path": []
     },
@@ -2393,9 +3671,9 @@
       "name": "$80",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2412,9 +3690,9 @@
       "name": "$81",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2431,9 +3709,9 @@
       "name": "$82",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2450,6 +3728,25 @@
       "name": "$83",
       "class": "pfet",
       "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$84",
+      "class": "pfet",
+      "nets": {
         "s": "VOUT",
         "g": "EAOUT",
         "d": "VIN",
@@ -2459,27 +3756,8 @@
         "l_um": 0.5,
         "w_um": 25.0,
         "as_um2": 6.25,
-        "ad_um2": 12.5,
-        "ps_um": 25.5,
-        "pd_um": 51.0
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$84",
-      "class": "pfet",
-      "nets": {
-        "s": "VIN",
-        "g": "EAOUT",
-        "d": "VOUT",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 12.5,
         "ad_um2": 6.25,
-        "ps_um": 51.0,
+        "ps_um": 25.5,
         "pd_um": 25.5
       },
       "instance_path": []
@@ -2488,9 +3766,9 @@
       "name": "$85",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2507,9 +3785,9 @@
       "name": "$86",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2526,9 +3804,9 @@
       "name": "$87",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2545,9 +3823,9 @@
       "name": "$88",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2564,9 +3842,9 @@
       "name": "$89",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2581,20 +3859,20 @@
     },
     {
       "name": "$9",
-      "class": "pfet",
+      "class": "nfet",
       "nets": {
-        "s": "C2",
-        "g": "C2",
-        "d": "C1",
-        "b": "C1"
+        "s": "VSS",
+        "g": "ilim_CO",
+        "d": "ilim_CLG",
+        "b": "VSS"
       },
       "params": {
-        "l_um": 0.5,
-        "w_um": 15.0,
-        "as_um2": 3.75,
-        "ad_um2": 7.5,
-        "ps_um": 15.5,
-        "pd_um": 31.0
+        "l_um": 1.0,
+        "w_um": 10.0,
+        "as_um2": 5.0,
+        "ad_um2": 5.0,
+        "ps_um": 21.0,
+        "pd_um": 21.0
       },
       "instance_path": []
     },
@@ -2602,9 +3880,9 @@
       "name": "$90",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2621,9 +3899,9 @@
       "name": "$91",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2640,9 +3918,9 @@
       "name": "$92",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2659,9 +3937,9 @@
       "name": "$93",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2678,9 +3956,9 @@
       "name": "$94",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2697,9 +3975,9 @@
       "name": "$95",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
+        "s": "VIN",
         "g": "EAOUT",
-        "d": "VIN",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2716,9 +3994,9 @@
       "name": "$96",
       "class": "pfet",
       "nets": {
-        "s": "VIN",
+        "s": "VOUT",
         "g": "EAOUT",
-        "d": "VOUT",
+        "d": "VIN",
         "b": "VIN"
       },
       "params": {
@@ -2735,25 +4013,6 @@
       "name": "$97",
       "class": "pfet",
       "nets": {
-        "s": "VOUT",
-        "g": "EAOUT",
-        "d": "VIN",
-        "b": "VIN"
-      },
-      "params": {
-        "l_um": 0.5,
-        "w_um": 25.0,
-        "as_um2": 6.25,
-        "ad_um2": 6.25,
-        "ps_um": 25.5,
-        "pd_um": 25.5
-      },
-      "instance_path": []
-    },
-    {
-      "name": "$98",
-      "class": "pfet",
-      "nets": {
         "s": "VIN",
         "g": "EAOUT",
         "d": "VOUT",
@@ -2770,12 +4029,31 @@
       "instance_path": []
     },
     {
-      "name": "$99",
+      "name": "$98",
       "class": "pfet",
       "nets": {
         "s": "VOUT",
         "g": "EAOUT",
         "d": "VIN",
+        "b": "VIN"
+      },
+      "params": {
+        "l_um": 0.5,
+        "w_um": 25.0,
+        "as_um2": 6.25,
+        "ad_um2": 6.25,
+        "ps_um": 25.5,
+        "pd_um": 25.5
+      },
+      "instance_path": []
+    },
+    {
+      "name": "$99",
+      "class": "pfet",
+      "nets": {
+        "s": "VIN",
+        "g": "EAOUT",
+        "d": "VOUT",
         "b": "VIN"
       },
       "params": {
@@ -2871,7 +4149,7 @@
     {
       "name": "EAOUT",
       "pin": false,
-      "device_count": 126,
+      "device_count": 130,
       "net_id": 8,
       "pin_index": null,
       "label_positions_um": [
@@ -2929,14 +4207,24 @@
           "text": "EAOUT",
           "x_um": 179.25,
           "y_um": 21.9
+        },
+        {
+          "text": "EAOUT",
+          "x_um": 241.25,
+          "y_um": -0.46
+        },
+        {
+          "text": "EAOUT",
+          "x_um": 290.75,
+          "y_um": 21.9
         }
       ]
     },
     {
       "name": "EN",
       "pin": true,
-      "device_count": 5,
-      "net_id": 11,
+      "device_count": 8,
+      "net_id": 17,
       "pin_index": 0,
       "label_positions_um": [
         {
@@ -2963,6 +4251,21 @@
           "text": "EN",
           "x_um": 200.5,
           "y_um": -0.46
+        },
+        {
+          "text": "EN",
+          "x_um": 285.75,
+          "y_um": -0.46
+        },
+        {
+          "text": "EN",
+          "x_um": 296.0,
+          "y_um": -0.46
+        },
+        {
+          "text": "EN",
+          "x_um": 338.62,
+          "y_um": -0.46
         }
       ]
     },
@@ -2970,7 +4273,7 @@
       "name": "ENB",
       "pin": false,
       "device_count": 3,
-      "net_id": 9,
+      "net_id": 15,
       "pin_index": null,
       "label_positions_um": [
         {
@@ -3066,8 +4369,8 @@
     {
       "name": "IBIAS",
       "pin": true,
-      "device_count": 12,
-      "net_id": 13,
+      "device_count": 15,
+      "net_id": 19,
       "pin_index": 1,
       "label_positions_um": [
         {
@@ -3099,6 +4402,21 @@
           "text": "IBIAS",
           "x_um": 187.75,
           "y_um": 6.9
+        },
+        {
+          "text": "IBIAS",
+          "x_um": 247.0,
+          "y_um": -0.46
+        },
+        {
+          "text": "IBIAS",
+          "x_um": 253.0,
+          "y_um": -0.46
+        },
+        {
+          "text": "IBIAS",
+          "x_um": 280.5,
+          "y_um": -0.46
         }
       ]
     },
@@ -3130,7 +4448,7 @@
       "name": "N1",
       "pin": false,
       "device_count": 4,
-      "net_id": 12,
+      "net_id": 18,
       "pin_index": null,
       "label_positions_um": [
         {
@@ -3164,7 +4482,7 @@
       "name": "ND",
       "pin": false,
       "device_count": 2,
-      "net_id": 16,
+      "net_id": 23,
       "pin_index": null,
       "label_positions_um": [
         {
@@ -3188,7 +4506,7 @@
       "name": "TAIL",
       "pin": false,
       "device_count": 7,
-      "net_id": 15,
+      "net_id": 22,
       "pin_index": null,
       "label_positions_um": [
         {
@@ -3226,7 +4544,7 @@
     {
       "name": "VIN",
       "pin": true,
-      "device_count": 256,
+      "device_count": 279,
       "net_id": 5,
       "pin_index": 2,
       "label_positions_um": [
@@ -3329,14 +4647,59 @@
           "text": "VIN",
           "x_um": 192.0,
           "y_um": 2.05
+        },
+        {
+          "text": "VIN",
+          "x_um": 238.4,
+          "y_um": 20.22
+        },
+        {
+          "text": "VIN",
+          "x_um": 238.9,
+          "y_um": 10.01
+        },
+        {
+          "text": "VIN",
+          "x_um": 241.25,
+          "y_um": 13.55
+        },
+        {
+          "text": "VIN",
+          "x_um": 247.0,
+          "y_um": 6.05
+        },
+        {
+          "text": "VIN",
+          "x_um": 275.25,
+          "y_um": 6.05
+        },
+        {
+          "text": "VIN",
+          "x_um": 280.5,
+          "y_um": 6.05
+        },
+        {
+          "text": "VIN",
+          "x_um": 285.75,
+          "y_um": 3.05
+        },
+        {
+          "text": "VIN",
+          "x_um": 290.75,
+          "y_um": 21.05
+        },
+        {
+          "text": "VIN",
+          "x_um": 296.0,
+          "y_um": 2.05
         }
       ]
     },
     {
       "name": "VOUT",
       "pin": true,
-      "device_count": 113,
-      "net_id": 14,
+      "device_count": 134,
+      "net_id": 21,
       "pin_index": 3,
       "label_positions_um": [
         {
@@ -3368,6 +4731,111 @@
           "text": "VOUT",
           "x_um": 51.5,
           "y_um": -107.25
+        },
+        {
+          "text": "VOUT",
+          "x_um": 395.62,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 398.22,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 400.82,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 403.42,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 406.02,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 408.62,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 411.22,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 413.82,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 416.42,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 419.02,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 421.62,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 424.22,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 426.82,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 429.42,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 432.02,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 434.62,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 437.22,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 439.82,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 442.42,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 445.02,
+          "y_um": 7.34
+        },
+        {
+          "text": "VOUT",
+          "x_um": 453.07,
+          "y_um": 276.73
         }
       ]
     },
@@ -3375,7 +4843,7 @@
       "name": "VREF",
       "pin": true,
       "device_count": 1,
-      "net_id": 10,
+      "net_id": 20,
       "pin_index": 4,
       "label_positions_um": [
         {
@@ -3393,8 +4861,8 @@
     {
       "name": "VSS",
       "pin": true,
-      "device_count": 15,
-      "net_id": 17,
+      "device_count": 79,
+      "net_id": 57,
       "pin_index": 5,
       "label_positions_um": [
         {
@@ -3441,13 +4909,1013 @@
           "text": "VSS",
           "x_um": 209.4,
           "y_um": 2.5
+        },
+        {
+          "text": "VSS",
+          "x_um": 301.82,
+          "y_um": 5.0
+        },
+        {
+          "text": "VSS",
+          "x_um": 308.12,
+          "y_um": 11.05
+        },
+        {
+          "text": "VSS",
+          "x_um": 320.12,
+          "y_um": 11.05
+        },
+        {
+          "text": "VSS",
+          "x_um": 328.62,
+          "y_um": 11.05
+        },
+        {
+          "text": "VSS",
+          "x_um": 333.62,
+          "y_um": 2.05
+        },
+        {
+          "text": "VSS",
+          "x_um": 338.62,
+          "y_um": 2.05
+        },
+        {
+          "text": "VSS",
+          "x_um": 342.02,
+          "y_um": 5.0
+        },
+        {
+          "text": "VSS",
+          "x_um": 368.32,
+          "y_um": 21.5
+        }
+      ]
+    },
+    {
+      "name": "ilim_CLG",
+      "pin": false,
+      "device_count": 5,
+      "net_id": 10,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_CLG",
+          "x_um": 280.5,
+          "y_um": 6.9
+        },
+        {
+          "text": "ilim_CLG",
+          "x_um": 281.55,
+          "y_um": -79.6
+        },
+        {
+          "text": "ilim_CLG",
+          "x_um": 285.75,
+          "y_um": 3.9
+        },
+        {
+          "text": "ilim_CLG",
+          "x_um": 290.75,
+          "y_um": -0.46
+        },
+        {
+          "text": "ilim_CLG",
+          "x_um": 328.62,
+          "y_um": 11.9
+        }
+      ]
+    },
+    {
+      "name": "ilim_CN",
+      "pin": false,
+      "device_count": 5,
+      "net_id": 11,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_CN",
+          "x_um": 260.05,
+          "y_um": -77.2
+        },
+        {
+          "text": "ilim_CN",
+          "x_um": 260.25,
+          "y_um": 21.9
+        },
+        {
+          "text": "ilim_CN",
+          "x_um": 308.12,
+          "y_um": -0.46
+        },
+        {
+          "text": "ilim_CN",
+          "x_um": 308.12,
+          "y_um": 11.9
+        },
+        {
+          "text": "ilim_CN",
+          "x_um": 320.12,
+          "y_um": -0.46
+        }
+      ]
+    },
+    {
+      "name": "ilim_CO",
+      "pin": false,
+      "device_count": 6,
+      "net_id": 12,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_CO",
+          "x_um": 268.55,
+          "y_um": -78.4
+        },
+        {
+          "text": "ilim_CO",
+          "x_um": 268.75,
+          "y_um": 21.9
+        },
+        {
+          "text": "ilim_CO",
+          "x_um": 320.12,
+          "y_um": 11.9
+        },
+        {
+          "text": "ilim_CO",
+          "x_um": 328.62,
+          "y_um": -0.46
+        },
+        {
+          "text": "ilim_CO",
+          "x_um": 333.62,
+          "y_um": 2.9
+        },
+        {
+          "text": "ilim_CO",
+          "x_um": 346.92,
+          "y_um": 21.5
+        }
+      ]
+    },
+    {
+      "name": "ilim_ENB",
+      "pin": false,
+      "device_count": 4,
+      "net_id": 9,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_ENB",
+          "x_um": 275.25,
+          "y_um": -0.46
+        },
+        {
+          "text": "ilim_ENB",
+          "x_um": 276.55,
+          "y_um": -80.8
+        },
+        {
+          "text": "ilim_ENB",
+          "x_um": 296.0,
+          "y_um": 2.9
+        },
+        {
+          "text": "ilim_ENB",
+          "x_um": 333.62,
+          "y_um": -0.46
+        },
+        {
+          "text": "ilim_ENB",
+          "x_um": 338.62,
+          "y_um": 2.9
+        }
+      ]
+    },
+    {
+      "name": "ilim_ISNS",
+      "pin": false,
+      "device_count": 24,
+      "net_id": 16,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_ISNS",
+          "x_um": 241.05,
+          "y_um": -71.2
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 241.25,
+          "y_um": 14.4
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 260.25,
+          "y_um": -0.46
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 395.62,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 398.22,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 400.82,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 403.42,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 406.02,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 408.62,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 411.22,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 413.82,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 416.42,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 419.02,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 421.62,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 424.22,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 426.82,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 429.42,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 432.02,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 434.62,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 437.22,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 439.82,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 442.42,
+          "y_um": -0.25
+        },
+        {
+          "text": "ilim_ISNS",
+          "x_um": 445.02,
+          "y_um": -0.25
+        }
+      ]
+    },
+    {
+      "name": "ilim_REFM",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 24,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_REFM",
+          "x_um": 247.0,
+          "y_um": 6.9
+        },
+        {
+          "text": "ilim_REFM",
+          "x_um": 248.05,
+          "y_um": -73.6
+        },
+        {
+          "text": "ilim_REFM",
+          "x_um": 253.0,
+          "y_um": 6.05
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN1",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 26,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN1",
+          "x_um": 453.07,
+          "y_um": 7.34
+        },
+        {
+          "text": "ilim_RN1",
+          "x_um": 453.07,
+          "y_um": 8.44
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN10",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 35,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN10",
+          "x_um": 453.07,
+          "y_um": 85.55
+        },
+        {
+          "text": "ilim_RN10",
+          "x_um": 453.07,
+          "y_um": 86.65
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN11",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 36,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN11",
+          "x_um": 453.07,
+          "y_um": 94.24
+        },
+        {
+          "text": "ilim_RN11",
+          "x_um": 453.07,
+          "y_um": 95.34
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN12",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 37,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN12",
+          "x_um": 453.07,
+          "y_um": 102.93
+        },
+        {
+          "text": "ilim_RN12",
+          "x_um": 453.07,
+          "y_um": 104.03
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN13",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 38,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN13",
+          "x_um": 453.07,
+          "y_um": 111.62
+        },
+        {
+          "text": "ilim_RN13",
+          "x_um": 453.07,
+          "y_um": 112.72
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN14",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 41,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN14",
+          "x_um": 453.07,
+          "y_um": 120.31
+        },
+        {
+          "text": "ilim_RN14",
+          "x_um": 453.07,
+          "y_um": 121.41
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN15",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 39,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN15",
+          "x_um": 453.07,
+          "y_um": 129.0
+        },
+        {
+          "text": "ilim_RN15",
+          "x_um": 453.07,
+          "y_um": 130.1
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN16",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 40,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN16",
+          "x_um": 453.07,
+          "y_um": 137.69
+        },
+        {
+          "text": "ilim_RN16",
+          "x_um": 453.07,
+          "y_um": 138.79
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN17",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 42,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN17",
+          "x_um": 453.07,
+          "y_um": 146.38
+        },
+        {
+          "text": "ilim_RN17",
+          "x_um": 453.07,
+          "y_um": 147.48
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN18",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 43,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN18",
+          "x_um": 453.07,
+          "y_um": 155.07
+        },
+        {
+          "text": "ilim_RN18",
+          "x_um": 453.07,
+          "y_um": 156.17
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN19",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 44,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN19",
+          "x_um": 453.07,
+          "y_um": 163.76
+        },
+        {
+          "text": "ilim_RN19",
+          "x_um": 453.07,
+          "y_um": 164.86
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN2",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 27,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN2",
+          "x_um": 453.07,
+          "y_um": 16.03
+        },
+        {
+          "text": "ilim_RN2",
+          "x_um": 453.07,
+          "y_um": 17.13
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN20",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 45,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN20",
+          "x_um": 453.07,
+          "y_um": 172.45
+        },
+        {
+          "text": "ilim_RN20",
+          "x_um": 453.07,
+          "y_um": 173.55
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN21",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 46,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN21",
+          "x_um": 453.07,
+          "y_um": 181.14
+        },
+        {
+          "text": "ilim_RN21",
+          "x_um": 453.07,
+          "y_um": 182.24
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN22",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 47,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN22",
+          "x_um": 453.07,
+          "y_um": 189.83
+        },
+        {
+          "text": "ilim_RN22",
+          "x_um": 453.07,
+          "y_um": 190.93
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN23",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 48,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN23",
+          "x_um": 453.07,
+          "y_um": 198.52
+        },
+        {
+          "text": "ilim_RN23",
+          "x_um": 453.07,
+          "y_um": 199.62
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN24",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 49,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN24",
+          "x_um": 453.07,
+          "y_um": 207.21
+        },
+        {
+          "text": "ilim_RN24",
+          "x_um": 453.07,
+          "y_um": 208.31
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN25",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 50,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN25",
+          "x_um": 453.07,
+          "y_um": 215.9
+        },
+        {
+          "text": "ilim_RN25",
+          "x_um": 453.07,
+          "y_um": 217.0
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN26",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 51,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN26",
+          "x_um": 453.07,
+          "y_um": 224.59
+        },
+        {
+          "text": "ilim_RN26",
+          "x_um": 453.07,
+          "y_um": 225.69
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN27",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 52,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN27",
+          "x_um": 453.07,
+          "y_um": 233.28
+        },
+        {
+          "text": "ilim_RN27",
+          "x_um": 453.07,
+          "y_um": 234.38
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN28",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 53,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN28",
+          "x_um": 453.07,
+          "y_um": 241.97
+        },
+        {
+          "text": "ilim_RN28",
+          "x_um": 453.07,
+          "y_um": 243.07
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN29",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 54,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN29",
+          "x_um": 453.07,
+          "y_um": 250.66
+        },
+        {
+          "text": "ilim_RN29",
+          "x_um": 453.07,
+          "y_um": 251.76
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN3",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 28,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN3",
+          "x_um": 453.07,
+          "y_um": 24.72
+        },
+        {
+          "text": "ilim_RN3",
+          "x_um": 453.07,
+          "y_um": 25.82
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN30",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 55,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN30",
+          "x_um": 453.07,
+          "y_um": 259.35
+        },
+        {
+          "text": "ilim_RN30",
+          "x_um": 453.07,
+          "y_um": 260.45
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN31",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 56,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN31",
+          "x_um": 453.07,
+          "y_um": 268.04
+        },
+        {
+          "text": "ilim_RN31",
+          "x_um": 453.07,
+          "y_um": 269.14
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN4",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 29,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN4",
+          "x_um": 453.07,
+          "y_um": 33.41
+        },
+        {
+          "text": "ilim_RN4",
+          "x_um": 453.07,
+          "y_um": 34.51
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN5",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 30,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN5",
+          "x_um": 453.07,
+          "y_um": 42.1
+        },
+        {
+          "text": "ilim_RN5",
+          "x_um": 453.07,
+          "y_um": 43.2
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN6",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 31,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN6",
+          "x_um": 453.07,
+          "y_um": 50.79
+        },
+        {
+          "text": "ilim_RN6",
+          "x_um": 453.07,
+          "y_um": 51.89
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN7",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 32,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN7",
+          "x_um": 453.07,
+          "y_um": 59.48
+        },
+        {
+          "text": "ilim_RN7",
+          "x_um": 453.07,
+          "y_um": 60.58
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN8",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 33,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN8",
+          "x_um": 453.07,
+          "y_um": 68.17
+        },
+        {
+          "text": "ilim_RN8",
+          "x_um": 453.07,
+          "y_um": 69.27
+        }
+      ]
+    },
+    {
+      "name": "ilim_RN9",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 34,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_RN9",
+          "x_um": 453.07,
+          "y_um": 76.86
+        },
+        {
+          "text": "ilim_RN9",
+          "x_um": 453.07,
+          "y_um": 77.96
+        }
+      ]
+    },
+    {
+      "name": "ilim_TAIL",
+      "pin": false,
+      "device_count": 5,
+      "net_id": 25,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_TAIL",
+          "x_um": 257.55,
+          "y_um": -74.8
+        },
+        {
+          "text": "ilim_TAIL",
+          "x_um": 260.25,
+          "y_um": 21.05
+        },
+        {
+          "text": "ilim_TAIL",
+          "x_um": 268.75,
+          "y_um": 21.05
+        },
+        {
+          "text": "ilim_TAIL",
+          "x_um": 389.64,
+          "y_um": 26.35
+        }
+      ]
+    },
+    {
+      "name": "ilim_TAILP",
+      "pin": false,
+      "device_count": 2,
+      "net_id": 14,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_TAILP",
+          "x_um": 275.25,
+          "y_um": 6.9
+        },
+        {
+          "text": "ilim_TAILP",
+          "x_um": 275.55,
+          "y_um": -76.0
+        },
+        {
+          "text": "ilim_TAILP",
+          "x_um": 373.12,
+          "y_um": -0.25
+        }
+      ]
+    },
+    {
+      "name": "ilim_VTH",
+      "pin": false,
+      "device_count": 4,
+      "net_id": 13,
+      "pin_index": null,
+      "label_positions_um": [
+        {
+          "text": "ilim_VTH",
+          "x_um": 253.0,
+          "y_um": 6.9
+        },
+        {
+          "text": "ilim_VTH",
+          "x_um": 254.05,
+          "y_um": -72.4
+        },
+        {
+          "text": "ilim_VTH",
+          "x_um": 268.75,
+          "y_um": -0.46
+        },
+        {
+          "text": "ilim_VTH",
+          "x_um": 453.07,
+          "y_um": -0.25
         }
       ]
     }
   ],
   "warnings": [
-    "kept 10 net(s) internal: not in the declared pin set (--pins / layout.declared_pins) (C1, C2, EAOUT, ENB, FB, G1, MZ, N1, ND, TAIL) -- issue #514",
-    "1 layer (63/0) carrying 25 shapes is outside 'sg13cmos5l' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
+    "kept 50 net(s) internal: not in the declared pin set (--pins / layout.declared_pins) (C1, C2, EAOUT, ENB, FB, G1, MZ, N1, ND, TAIL, ilim_CLG, ilim_CN, ilim_CO, ilim_ENB, ilim_ISNS, ilim_REFM, ilim_RN1, ilim_RN10, ilim_RN11, ilim_RN12, ilim_RN13, ilim_RN14, ilim_RN15, ilim_RN16, ilim_RN17, ilim_RN18, ilim_RN19, ilim_RN2, ilim_RN20, ilim_RN21, ilim_RN22, ilim_RN23, ilim_RN24, ilim_RN25, ilim_RN26, ilim_RN27, ilim_RN28, ilim_RN29, ilim_RN3, ilim_RN30, ilim_RN31, ilim_RN4, ilim_RN5, ilim_RN6, ilim_RN7, ilim_RN8, ilim_RN9, ilim_TAIL, ilim_TAILP, ilim_VTH) -- issue #514",
+    "1 layer (63/0) carrying 94 shapes is outside 'sg13cmos5l' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
   ],
   "black_box_regions": [],
   "abstracted_cells": [],
@@ -3489,7 +5957,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:5b270c8276065f066875df624ffc975f59a6e3b332cad05229d17621e2c80803",
+      "content_hash": "sha256:c1c5bc11fc5111eca298037bcc343baa83a3bfd1835c6da144e7c40bf7e61f5e",
       "role": "layout"
     }
   },
@@ -3497,20 +5965,20 @@
   "spef_path": null,
   "subcircuit": null,
   "metrics": {
-    "extract__device__count": 144,
-    "extract__net__count": 16,
+    "extract__device__count": 217,
+    "extract__net__count": 56,
     "extract__pin__count": 6
   },
   "timing": {
     "stages": {
       "read_layout": 0.003,
-      "device_extraction": 0.514,
+      "device_extraction": 0.212,
       "diagnostics": 0.0,
-      "netlist_write": 0.003,
+      "netlist_write": 0.004,
       "netlist_hash": 0.0,
       "netlist_normalized_hash": 0.003
     },
-    "total_seconds": 0.615,
-    "unattributed_seconds": 0.092
+    "total_seconds": 0.239,
+    "unattributed_seconds": 0.018
   }
 }

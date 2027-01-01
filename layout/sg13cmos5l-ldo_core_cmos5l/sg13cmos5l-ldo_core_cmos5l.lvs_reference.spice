@@ -12,27 +12,51 @@ MMpass VOUT EAOUT VIN VIN pfet L=0.5U W=2800U
 RRtop VOUT FB VSS 290151.666667 rhigh L=204.7U W=1U
 * Rbot: rhigh w=1u l=25.43u b=7 (8 stripes) -- deck model 290151.7 ohm, PDK ngspice model 300443.6 ohm
 RRbot FB VSS VSS 290151.666667 rhigh L=204.7U W=1U
-MMb0 IBIAS IBIAS VIN VIN pfet L=2U W=5U
-* Mtail: schematic m=3 x w=5u folded into one W=15u device (the layout draws 3 fingers; `klt lvs` combine_devices folds them)
-MMtail TAIL IBIAS VIN VIN pfet L=2U W=15U
-* Mload2: schematic m=6 x w=5u folded into one W=30u device (the layout draws 6 fingers; `klt lvs` combine_devices folds them)
-MMload2 EAOUT IBIAS VIN VIN pfet L=2U W=30U
-MMinp G1 FB TAIL TAIL pfet L=1U W=20U
-MMinn N1 VREF TAIL TAIL pfet L=1U W=20U
-MMn2 G1 N1 VSS VSS nfet L=1U W=5U
-MMn1 N1 N1 VSS VSS nfet L=1U W=5U
-MMn3 ND G1 VSS VSS nfet L=1U W=20U
-XCc EAOUT MZ cap_cmomi W=170U L=30U
-* Rz: rhigh w=1u l=28.81u b=39 (40 stripes) -- deck model 1642671.7 ohm, PDK ngspice model 1700012.2 ohm
-RRz MZ G1 VSS 1642671.666667 rhigh L=1159.42U W=1U
-MMinvp ENB EN VIN VIN pfet L=1U W=1U
-MMinvn ENB EN VSS VSS nfet L=1U W=1U
-MMpd G1 ENB VSS VSS nfet L=1U W=1U
-* Rg: rhigh w=1u l=6u b=0 (1 stripes) -- deck model 8660.0 ohm, PDK ngspice model 8660.0 ohm
-RRg ND EAOUT VSS 8660.000000 rhigh L=6U W=1U
-MMc1 C1 C1 VIN VIN pfet L=0.5U W=30U
-MMc2 C2 C2 C1 C1 pfet L=0.5U W=30U
-MMc3 EAOUT EAOUT C2 C2 pfet L=0.5U W=30U
+Mamp_Mb0 IBIAS IBIAS VIN VIN pfet L=2U W=5U
+* amp_Mtail: schematic m=3 x w=5u folded into one W=15u device (the layout draws 3 fingers; `klt lvs` combine_devices folds them)
+Mamp_Mtail amp_TAIL IBIAS VIN VIN pfet L=2U W=15U
+* amp_Mload2: schematic m=6 x w=5u folded into one W=30u device (the layout draws 6 fingers; `klt lvs` combine_devices folds them)
+Mamp_Mload2 EAOUT IBIAS VIN VIN pfet L=2U W=30U
+Mamp_Minp amp_G1 FB amp_TAIL amp_TAIL pfet L=1U W=20U
+Mamp_Minn amp_N1 VREF amp_TAIL amp_TAIL pfet L=1U W=20U
+Mamp_Mn2 amp_G1 amp_N1 VSS VSS nfet L=1U W=5U
+Mamp_Mn1 amp_N1 amp_N1 VSS VSS nfet L=1U W=5U
+Mamp_Mn3 amp_ND amp_G1 VSS VSS nfet L=1U W=20U
+Xamp_Cc EAOUT amp_MZ cap_cmomi W=170U L=30U
+* amp_Rz: rhigh w=1u l=28.81u b=39 (40 stripes) -- deck model 1642671.7 ohm, PDK ngspice model 1700012.2 ohm
+Ramp_Rz amp_MZ amp_G1 VSS 1642671.666667 rhigh L=1159.42U W=1U
+Mamp_Minvp amp_ENB EN VIN VIN pfet L=1U W=1U
+Mamp_Minvn amp_ENB EN VSS VSS nfet L=1U W=1U
+Mamp_Mpd amp_G1 amp_ENB VSS VSS nfet L=1U W=1U
+* amp_Rg: rhigh w=1u l=6u b=0 (1 stripes) -- deck model 8660.0 ohm, PDK ngspice model 8660.0 ohm
+Ramp_Rg amp_ND EAOUT VSS 8660.000000 rhigh L=6U W=1U
+Mamp_Mc1 amp_C1 amp_C1 VIN VIN pfet L=0.5U W=30U
+Mamp_Mc2 amp_C2 amp_C2 amp_C1 amp_C1 pfet L=0.5U W=30U
+Mamp_Mc3 EAOUT EAOUT amp_C2 amp_C2 pfet L=0.5U W=30U
 MMen EAOUT EN VIN VIN pfet L=0.5U W=40U
 MMbdis IBIAS EN VIN VIN pfet L=0.5U W=5U
+Milim_Msense ilim_ISNS EAOUT VIN VIN pfet L=0.5U W=25U
+* ilim_Rsns: rhigh w=2u l=7.09u b=0 (1 stripes) -- deck model 4999.6 ohm, PDK ngspice model 4999.6 ohm
+* ilim_Rsns: schematic m=20 parallel units. The layout draws 20 separate bodies; combine_devices folds them into one W=40u device and re-derives R from the deck model at that width, so the reference states the folded geometry (245.3 ohm). That is NOT 20 x 4999.6 / 20 = 250.0 ohm: the width offset is charged once over the combined width instead of once per unit.
+Rilim_Rsns ilim_ISNS VOUT VSS 245.301301 rhigh L=7.09U W=40U
+Milim_Mref1 ilim_REFM IBIAS VIN VIN pfet L=2U W=5U
+Milim_Mref2 ilim_VTH IBIAS ilim_REFM VIN pfet L=2U W=5U
+* ilim_Rref32: rhigh w=2u l=7.09u b=0 (1 stripes) -- deck model 4999.6 ohm, PDK ngspice model 4999.6 ohm
+* ilim_Rref32: folds 32 series units of the schematic's own chain (see fold_series_rhigh). combine_devices charges the deck row's head term once per post-combine device, so the reference states one body of L=226.88u (157506.9 ohm), not 32 x 4999.6 = 159986.9 ohm -- the chain physically carries 31 more head terms than the compare can charge (klt lvs's own device.series_fold_offset_absorbed warning).
+Rilim_Rref32 VOUT ilim_VTH VSS 157506.938776 rhigh L=226.88U W=2U
+Milim_Mca ilim_CN ilim_ISNS ilim_TAIL VIN pfet L=2U W=40U
+Milim_Mcb ilim_CO ilim_VTH ilim_TAIL VIN pfet L=2U W=40U
+Milim_Mna ilim_CN ilim_CN VSS VSS nfet L=8U W=10U
+Milim_Mnb ilim_CO ilim_CN VSS VSS nfet L=8U W=10U
+* ilim_Rtail: rhigh w=1u l=26.1u b=14 (15 stripes) -- deck model 558355.0 ohm, PDK ngspice model 578938.8 ohm
+Rilim_Rtail ilim_TAILP ilim_TAIL VSS 558355.000000 rhigh L=394.02U W=1U
+Milim_Men_t ilim_TAILP ilim_ENB VIN VIN pfet L=0.5U W=5U
+Xilim_Ccl ilim_CO VSS cap_cmomi W=22U L=22U
+Milim_Men_co ilim_CO ilim_ENB VSS VSS nfet L=1U W=1U
+Milim_Mg2 ilim_CLG ilim_CO VSS VSS nfet L=1U W=10U
+Milim_Mlg ilim_CLG IBIAS VIN VIN pfet L=2U W=5U
+Milim_Mcoff ilim_CLG EN VIN VIN pfet L=0.5U W=2U
+Milim_Mclamp EAOUT ilim_CLG VIN VIN pfet L=0.5U W=40U
+Milim_Minvp ilim_ENB EN VIN VIN pfet L=1U W=1U
+Milim_Minvn ilim_ENB EN VSS VSS nfet L=1U W=1U
 .ENDS sg13cmos5l_ldo_core_cmos5l

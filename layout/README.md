@@ -256,16 +256,21 @@ construction.
 
 ## The layout
 
-`sg13cmos5l_ldo_core_cmos5l`, one flat cell, **163.10 × 281.18 µm**
-(≈ 45.9 × 10³ µm²), 11 856 axis-aligned boxes, on the PDK's own 5 nm grid
+`sg13cmos5l_ldo_core_cmos5l`, one flat cell, **461.07 × 388.06 µm**
+(≈ 178.9 × 10³ µm²), 15 944 axis-aligned boxes, on the PDK's own 5 nm grid
 (`techParams['grid']`) at `dbu = 0.001` (`sg13cmos5l.lyt`'s own `<dbu>`).
 
-Three horizontal bands with a routing channel between them:
+Three horizontal bands with a routing channel between them, plus the current
+limiter's own region to the right of all three (#190):
 
 ```
-y >= 0          active band    Mpass array | error-amp devices | Cc
--70 < y < -50   routing channel  one horizontal Metal3 track per net
-y <= -80        passive band   Rz, Rtop, Rbot (the three rhigh meanders)
+x < 230                                     x >= 230
+y >= 0        active band                   limiter devices + Ccl + Rtail,
+              Mpass | error amp | Cc | EN   Rsns array, the Rref stack
+-70 < y < -50 routing channel (16 trunks)   the same 16 trunks, extended
+-81 < y < -71 (nothing: x < 230)            the limiter's own 9 local trunks
+y <= -80      passive band                  (nothing: x >= 230)
+              Rz, Rtop, Rbot, the clamp
 ```
 
 That split is what makes the routing checkable by inspection: a riser is
@@ -309,6 +314,33 @@ this cell's bounding box in Y. That is a 22 % area increase (37.7 → 45.9 ×
 10³ µm²) bought deliberately, for the cap-value tolerance `DR-0005`
 decision (b) argues for; a future area-constrained phase that wants it back
 should re-open that decision knowingly rather than shrink the cap here.
+
+**The current limiter (#190) is a region, not a slot.** `Xilim =
+ldo_ilimit_cmos5l` adds 68 drawn primitives — 14 MOS fingers, 53 `rhigh`
+bodies and one 22 × 22 µm MoM cap — which is more than the whole pre-#190
+cell had, so it is drawn in its own x range (`LIM_X0 = 240`) with its own
+local trunks rather than threaded through the bands above. Its nine local
+nets that need a global wire sit on tracks *below* the existing sixteen;
+since every tap they carry is at x ≥ 240 and nothing in the passive band
+reaches that far right, the two groups never share a y row over the same x.
+The three resistor groups are each drawn the way their schematic
+connectivity actually is, which is what keeps the routing inspectable:
+
+- **`Rsns` (`m=20`)** is twenty parallel unit bodies between `ilim_ISNS` and
+  `VOUT`, strapped by one Metal1 bar across every bottom head and one across
+  every top head, so the array presents two terminals and two risers rather
+  than forty.
+- **`Rref1..32`** is a *series* chain, so it is drawn as a vertical stack one
+  body wide: cell *k*'s top head sits directly under cell *k+1*'s bottom head
+  and the two are joined by a single Metal1 box. Each of the 31 midpoints is a
+  local abutment — no trunk, no riser. Drawing it as a row instead would have
+  cost 31 trunks carrying nothing.
+- **`Rtail`** is one ordinary 15-stripe meander, like `Rz`.
+
+All ten limiter PMOS declare `VIN` as their bulk (including `Mref2`, whose
+source is `ilim_REFM`, and `Mca`/`Mcb`, whose source is `ilim_TAIL`), so they
+share one NWell and one tie; the five NMOS sit on the substrate with a tie at
+each end of the row, inside `LU.b`'s 20 µm reach.
 
 **Area is not optimised.** The bands are laid out for verifiability, not
 density: the routing channel is mostly air, and a real block would fold the
@@ -710,8 +742,15 @@ What stays unrun, and why each is not load-bearing here:
 
 ### LVS: what is compared at device level, and what is not
 
-The report says 17 devices on each side. The cell has **18**. The missing one
-is `Cc`, and it is missing for a tooling reason, not a drawing one.
+The report says **41 devices on each side, all 41 matched**, against 217 drawn
+primitives (148 `pfet` fingers, 10 `nfet`, 57 `rhigh` bodies, 2 `cap_cmomi`)
+and 72 schematic instances. Three different reductions sit between those
+numbers, and each one is a real, documented transformation rather than
+slack — see "Resistor groups the combiner folds" below for the two that
+issue #190 introduced, and the paragraphs here for the MoM cap.
+
+The one schematic device that never reaches device-level compare at all is
+`Cc` (and, since #190, `Ccl`), for a tooling reason, not a drawing one.
 
 `klt extract` recognises `cap_cmomi` as its own device class
 (`MomCapacitorDevice`, `klayout-tools#1466`) — `extract_report.json` counts it.
@@ -744,6 +783,47 @@ Filed upstream as
 Until it lands, `lvs_reference.py` must emit the identical `X ... PARAMS:` card
 and rely on the two sides mangling identically — which is why that special case
 is written down in its docstring rather than left as a quirk of the generator.
+
+#### Resistor groups the combiner folds (#190)
+
+`options.combine_devices` is what folds a drawn MOS row back into the single
+wide device the schematic declares, and `lvs_reference.py` has always stated
+the folded width for those (`Mtail`'s `m=3` → one `W=15u` card). Issue #190
+brought the resistor cases of the same mechanism, and they are *not*
+arithmetically the same as the MOS one:
+
+| Group | Drawn | Folded into | Reference states |
+| --- | --- | --- | --- |
+| `Rsns`, `m=20` | 20 parallel `w=2u` bodies | one body of `W = 40u` | `W=40U`, `R = 245.30 Ω` |
+| `Rref1..32` | 32 series `l=7.09u` units | one body of `L = 226.88u` | `L=226.88U`, `R = 157 506.94 Ω` |
+
+Both are `klt lvs`'s documented contract — "a chain of N separately contacted
+primitives folded into one device compares clean against a one-element
+reference" (`docs/cli/lvs.md`, `device.series_fold_offset_absorbed`) — so the
+reference has to state the *combined* geometry or the compare cannot close.
+What that costs is written into the artifact, next to each card, rather than
+absorbed by a tolerance:
+
+- The parallel fold sums the widths and re-derives `R` at the combined width,
+  so the `rhigh` width offset (`dW = 0.04 µm`) is charged once over 40 µm
+  instead of once per 2 µm unit: **245.30 Ω instead of the 250.0 Ω twenty
+  genuine parallel units have, 1.9 % low.**
+- The series fold charges the deck row's head term once for all 32 units, so
+  **2 480 Ω (31 × 80 Ω) of contact resistance the drawn chain physically
+  carries is not charged to the compare** — `klt lvs` raises its own
+  `device.series_fold_offset_absorbed` warning saying exactly that, and the
+  committed report carries it.
+
+Neither number is the device's identity: that is its drawn `w`/`l`/`b` and
+the *count* of units, and both stay checked. `run_flow.sh`'s two new controls
+(`limiter-sense-control`, `limiter-divider-control`) mutate each card to the
+one a layout with **one fewer drawn unit** would need — 19 bodies instead of
+20, 31 units instead of 32 — and both must, and do, mismatch. Writing those
+controls is also how the width-only version of them was found to be **void**:
+KLayout declares a resistor's `L`/`W` *secondary* and compares `R` alone (the
+report's own `device.geometry_not_compared` warning), so a control that
+changes only the width reports `match`. Both controls therefore carry the
+resistance as well.
 
 ### Three more things LVS here does not establish
 

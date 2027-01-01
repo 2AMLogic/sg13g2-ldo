@@ -63,8 +63,8 @@
     {
       "class": "rhigh",
       "device_kind": "resistor",
-      "layout_devices": 4,
-      "reference_devices": 4,
+      "layout_devices": 7,
+      "reference_devices": 7,
       "compared": [
         "R"
       ],
@@ -88,22 +88,23 @@
       ]
     }
   ],
-  "mismatch_count": 1,
+  "mismatch_count": 2,
   "error_count": 0,
   "category_counts": {
-    "device.geometry_not_compared": 1
+    "device.geometry_not_compared": 1,
+    "device.series_fold_offset_absorbed": 1
   },
   "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 16,
-      "reference": 16,
-      "matched": 16
+      "layout": 25,
+      "reference": 25,
+      "matched": 25
     },
     "devices": {
-      "layout": 22,
-      "reference": 22,
-      "matched": 22
+      "layout": 41,
+      "reference": 41,
+      "matched": 41
     },
     "pins": {
       "layout": 6,
@@ -122,8 +123,8 @@
     "engine": "klayout",
     "engine_version": "0.30.12",
     "netgen_binary": null,
-    "layout_sha256": "6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
-    "reference_sha256": "4640bde32f388aba67cf1f6d9fc2143b4a25e279c7ba098e2be104e009fb066b",
+    "layout_sha256": "20f830fffc3cbec7b915835107b24be023d43eb81837949e5628f0f71b1749dd",
+    "reference_sha256": "1985a99896ac2932e0627e4a6bf087bfce0bf174a89dc2e132abdee2f4488f4b",
     "extracted_netlist": null
   },
   "provenance": {
@@ -138,7 +139,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:6958a3584e168cd4f29abcb5404d39ffbd84495b09d0101b3acbf091b4dd577a",
+      "content_hash": "sha256:20f830fffc3cbec7b915835107b24be023d43eb81837949e5628f0f71b1749dd",
       "role": "netlist"
     },
     "klayout_version_mismatch": false
@@ -167,8 +168,30 @@
           "P",
           "W"
         ],
-        "layout_devices": 4,
-        "reference_devices": 4
+        "layout_devices": 7,
+        "reference_devices": 7
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.series_fold_offset_absorbed",
+      "severity": "warning",
+      "description": "options.combine_devices folded 32 series rhigh primitives in circuit 'SG13CMOS5L_LDO_CORE_CMOS5L' into one device ($217) and charged the head term (80.0 ohm: fixed_offset_ohm + end_term_ohm_um / W) once, so 2480.0 ohm ((N-1) * head term) the drawn chain physically carries was not charged to the compare (see docs/cli/lvs.md, 'device.series_fold_offset_absorbed')",
+      "side": "layout",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "circuit": "SG13CMOS5L_LDO_CORE_CMOS5L",
+        "device": "$217",
+        "class": "rhigh",
+        "folded_primitives": 32,
+        "fixed_offset_ohm": 0.0,
+        "end_term_ohm": 80.0,
+        "absorbed_offset_ohm": 2480.0,
+        "fraction_of_r": 0.015745338073865224
       },
       "circuit": null,
       "instance": null,
@@ -178,12 +201,42 @@
   "net_correspondence": [
     {
       "layout": "C1",
-      "reference": "C1",
+      "reference": "AMP_C1",
       "pin": false
     },
     {
       "layout": "C2",
-      "reference": "C2",
+      "reference": "AMP_C2",
+      "pin": false
+    },
+    {
+      "layout": "ENB",
+      "reference": "AMP_ENB",
+      "pin": false
+    },
+    {
+      "layout": "G1",
+      "reference": "AMP_G1",
+      "pin": false
+    },
+    {
+      "layout": "MZ",
+      "reference": "AMP_MZ",
+      "pin": false
+    },
+    {
+      "layout": "N1",
+      "reference": "AMP_N1",
+      "pin": false
+    },
+    {
+      "layout": "ND",
+      "reference": "AMP_ND",
+      "pin": false
+    },
+    {
+      "layout": "TAIL",
+      "reference": "AMP_TAIL",
       "pin": false
     },
     {
@@ -197,18 +250,8 @@
       "pin": true
     },
     {
-      "layout": "ENB",
-      "reference": "ENB",
-      "pin": false
-    },
-    {
       "layout": "FB",
       "reference": "FB",
-      "pin": false
-    },
-    {
-      "layout": "G1",
-      "reference": "G1",
       "pin": false
     },
     {
@@ -217,23 +260,48 @@
       "pin": true
     },
     {
-      "layout": "MZ",
-      "reference": "MZ",
+      "layout": "ILIM_CLG",
+      "reference": "ILIM_CLG",
       "pin": false
     },
     {
-      "layout": "N1",
-      "reference": "N1",
+      "layout": "ILIM_CN",
+      "reference": "ILIM_CN",
       "pin": false
     },
     {
-      "layout": "ND",
-      "reference": "ND",
+      "layout": "ILIM_CO",
+      "reference": "ILIM_CO",
       "pin": false
     },
     {
-      "layout": "TAIL",
-      "reference": "TAIL",
+      "layout": "ILIM_ENB",
+      "reference": "ILIM_ENB",
+      "pin": false
+    },
+    {
+      "layout": "ILIM_ISNS",
+      "reference": "ILIM_ISNS",
+      "pin": false
+    },
+    {
+      "layout": "ILIM_REFM",
+      "reference": "ILIM_REFM",
+      "pin": false
+    },
+    {
+      "layout": "ILIM_TAIL",
+      "reference": "ILIM_TAIL",
+      "pin": false
+    },
+    {
+      "layout": "ILIM_TAILP",
+      "reference": "ILIM_TAILP",
+      "pin": false
+    },
+    {
+      "layout": "ILIM_VTH",
+      "reference": "ILIM_VTH",
       "pin": false
     },
     {

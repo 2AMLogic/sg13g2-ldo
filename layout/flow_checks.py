@@ -34,7 +34,17 @@ import pathlib
 import subprocess
 import sys
 
-EXPECTED_DEVICE_COUNTS = {"pfet": 134, "nfet": 5, "rhigh": 4, "cap_cmomi": 1}
+#: The census `klt extract` must report, per curated-deck device class. These
+#: are DRAWN primitives, not schematic devices: a MOS row contributes one
+#: device per finger (Mpass alone is 4 x 28 = 112 of the pfets) and a meander
+#: or a cap is one device. Since issue #190 wired the current limiter into the
+#: core they break down as:
+#:
+#:   pfet      112 Mpass fingers + 19 error-amp + 3 enable/bias + 14 limiter
+#:   nfet      5 error-amp + 5 limiter
+#:   rhigh     Rtop, Rbot, Rz, Rg + limiter Rtail, 20 x Rsns, 32 x Rref
+#:   cap_cmomi Cc + the limiter's Ccl
+EXPECTED_DEVICE_COUNTS = {"pfet": 148, "nfet": 10, "rhigh": 57, "cap_cmomi": 2}
 
 PDK_DRC_SCHEMA = "sg13g2-ldo.drc.pdk-deck/1"
 

@@ -145,6 +145,24 @@ def rhigh_reference_ohms(w_um: float, l_seg_um: float, bends: int) -> tuple[floa
     return deck_ohms, pdk_ohms
 
 
+def rhigh_deck_ohms(w_um: float, drawn_len_um: float) -> float:
+    """The curated deck's own first-order resistance for a drawn ``rhigh``
+    body of width ``w_um`` carrying ``drawn_len_um`` of conductor.
+
+    This is :func:`rhigh_reference_ohms`'s ``deck_ohms`` term re-expressed
+    over an already-computed drawn length, so a *combined* device (m parallel
+    unit bodies presenting as one body of ``m*w``, or a series chain
+    presenting as one body of the summed length) can be stated at the exact
+    geometry ``klt lvs``'s ``combine_devices`` leaves behind. Both folds are
+    the tool's documented contract, not an approximation: "a chain of N
+    separately contacted primitives folded into one device compares clean
+    against a one-element reference" (klt ``docs/cli/lvs.md``,
+    ``device.series_fold_offset_absorbed``), and the parallel fold sums the
+    widths and re-derives R at the combined width.
+    """
+    return 1.6e-4 / (w_um * 1e-6) + c.RHIGH_SHEET_RHO * drawn_len_um / (w_um - 0.04)
+
+
 def parse_subckts(path: pathlib.Path) -> dict[str, dict]:
     """Parse every ``.subckt`` in a netlist export into
     ``{name: {"ports": [...], "instances": [(inst, nodes, model, params)]}}``.
@@ -185,13 +203,48 @@ def parse_subckts(path: pathlib.Path) -> dict[str, dict]:
     return subckts
 
 
+def _scope(inst: str) -> str:
+    """The per-instance name scope used when inlining a callee: the instance
+    name with the SPICE subcircuit-call ``X`` stripped (``Xamp`` -> ``amp``)."""
+    return inst[1:] if inst[:1].upper() == "X" and len(inst) > 1 else inst
+
+
 def flatten(subckts: dict[str, dict], top: str) -> list[tuple[str, list[str], str, dict]]:
     """Inline every sub-subcircuit instance of ``top`` into one flat device
-    list, binding each callee's formal ports to the caller's nets."""
+    list, binding each callee's formal ports to the caller's nets.
+
+    **Every callee's local names are scoped by its instance name.** A net of
+    the callee that is not bound to one of the caller's nets becomes
+    ``<instance>_<local>`` (``Xamp``'s ``TAIL`` -> ``amp_TAIL``), and so does
+    each inlined device (``XMtail`` under ``Xamp`` -> ``amp_Mtail``). This is
+    not cosmetic. ``ldo_core_cmos5l`` instantiates two cells that each have a
+    local ``TAIL`` and a local ``ENB`` and each have a device called
+    ``XMinvp`` -- the error amplifier and, since issue #190, the current
+    limiter. Carrying local names through unscoped would silently *merge*
+    two electrically distinct nets into one and emit two devices with the
+    same name, i.e. hand ``klt lvs`` a reference that is not the schematic.
+    Scoping is what makes the inline safe for any number of callees.
+
+    Scoped names are internal nets only, so they are never compared by name:
+    ``run_flow.sh`` promotes only the cell's six real ports to LVS pins and
+    every other net is matched by topology. The scope prefix is therefore
+    free to differ from the layout's own drawn label for the same node.
+    """
     flat: list[tuple[str, list[str], str, dict]] = []
+    seen: set[str] = set()
+
+    def _emit(inst: str, nodes: list[str], model: str, params: dict) -> None:
+        if inst in seen:
+            raise SystemExit(
+                f"{top}: two devices named {inst} after flattening -- refusing to "
+                "emit a reference netlist whose device names are not unique"
+            )
+        seen.add(inst)
+        flat.append((inst, nodes, model, params))
+
     for inst, nodes, model, params in subckts[top]["instances"]:
         if model in KNOWN_MODELS:
-            flat.append((inst, nodes, model, params))
+            _emit(inst, nodes, model, params)
             continue
         if model not in subckts:
             raise SystemExit(
@@ -199,25 +252,128 @@ def flatten(subckts: dict[str, dict], top: str) -> list[tuple[str, list[str], st
                 f"known PDK device {sorted(KNOWN_MODELS)} nor a subcircuit in this "
                 "netlist -- refusing to drop a device from the reference"
             )
+        scope = _scope(inst)
         binding = dict(zip(subckts[model]["ports"], nodes, strict=True))
         for sub_inst, sub_nodes, sub_model, sub_params in subckts[model]["instances"]:
             if sub_model not in KNOWN_MODELS:
                 raise SystemExit(f"{model}: nested hierarchy under {sub_inst} is not supported")
-            flat.append(
-                (
-                    sub_inst,
-                    [binding.get(n, n) for n in sub_nodes],
-                    sub_model,
-                    sub_params,
-                )
+            _emit(
+                f"X{scope}_{_scope(sub_inst)}",
+                [binding.get(n, f"{scope}_{n}") for n in sub_nodes],
+                sub_model,
+                sub_params,
             )
     return flat
 
 
+def fold_series_rhigh(
+    devices: list[tuple[str, list[str], str, dict]], ports: list[str]
+) -> list[tuple[str, list[str], str, dict]]:
+    """Fold each maximal **series chain** of ``rhigh`` devices into one entry
+    carrying ``_series_members``, mirroring what ``options.combine_devices``
+    does to the layout side.
+
+    A chain link is a net that (a) is not one of the cell's ports, (b) is
+    touched by exactly two device terminals in the whole flat netlist, and
+    (c) is the A or B terminal of an ``rhigh`` on both sides -- a resistor's
+    third node is its body (the deck's bulk terminal), which is a supply here
+    and never a two-terminal node. Those are precisely the nodes KLayout's
+    combiner is allowed to eliminate, so folding here keeps the reference
+    one-element-per-folded-device, which is the shape `klt lvs` documents as
+    comparing clean. Nothing else folds: a chain whose link also reaches a
+    MOS gate, a cap plate or a port is left alone, exactly as the combiner
+    leaves it alone.
+
+    The members of one chain must share ``w``/``l``/``b`` -- a chain of
+    unequal bodies would fold on the layout side into a device whose single
+    (L, W) pair cannot describe it, and this generator refuses to guess which
+    width to state rather than emit a reference it cannot justify.
+    """
+    port_set = set(ports)
+    touch: dict[str, list[tuple[int, int]]] = {}
+    for i, (_inst, nodes, model, _params) in enumerate(devices):
+        for j, net in enumerate(nodes):
+            touch.setdefault(net, []).append((i, j))
+
+    # adjacency over resistor A/B terminals through foldable links
+    link_of: dict[int, list[int]] = {i: [] for i in range(len(devices))}
+    for net, terms in touch.items():
+        if net in port_set or len(terms) != 2:
+            continue
+        (i, j), (k, m) = terms
+        if devices[i][2] != "rhigh" or devices[k][2] != "rhigh":
+            continue
+        if j > 1 or m > 1:          # the third node is the body terminal
+            continue
+        link_of[i].append(k)
+        link_of[k].append(i)
+
+    out: list[tuple[str, list[str], str, dict]] = []
+    done: set[int] = set()
+    for i in range(len(devices)):
+        if i in done:
+            continue
+        if not link_of[i]:
+            out.append(devices[i])
+            done.add(i)
+            continue
+        # walk to one end of the chain, then across it
+        start, prev = i, None
+        while True:
+            nxt = [n for n in link_of[start] if n != prev]
+            if not nxt:
+                break
+            prev, start = start, nxt[0]
+        chain, prev, node = [start], None, start
+        while True:
+            nxt = [n for n in link_of[node] if n != prev]
+            if not nxt:
+                break
+            prev, node = node, nxt[0]
+            chain.append(node)
+        geom = {
+            (devices[k][3]["w"], devices[k][3]["l"], devices[k][3].get("b", "0"))
+            for k in chain
+        }
+        if len(geom) != 1:
+            raise SystemExit(
+                "series rhigh chain "
+                f"{[devices[k][0] for k in chain]} mixes geometries {sorted(geom)} -- "
+                "combine_devices folds it into one device whose single (L, W) pair "
+                "cannot describe that, so this generator refuses to state one"
+            )
+        # The chain's two outer nets, in the first member's own node order.
+        inner = {
+            net
+            for net, terms in touch.items()
+            if len(terms) == 2
+            and net not in port_set
+            and all(t[0] in chain for t in terms)
+            and all(t[1] <= 1 for t in terms)
+        }
+        ends = [
+            net
+            for k in chain
+            for net in devices[k][1][:2]
+            if net not in inner
+        ]
+        if len(ends) != 2:
+            raise SystemExit(
+                f"series rhigh chain {[devices[k][0] for k in chain]} does not have "
+                f"exactly two outer nets ({ends}) -- refusing to state a fold"
+            )
+        inst, _nodes, model, params = devices[chain[0]]
+        merged = dict(params)
+        merged["_series_members"] = len(chain)
+        out.append((inst, [ends[0], ends[1], devices[chain[0]][1][2]], model, merged))
+        done.update(chain)
+    return out
+
+
 def render(netlist: pathlib.Path, top_cell: str, source_top: str) -> str:
     subckts = parse_subckts(netlist)
-    devices = flatten(subckts, source_top)
     ports = subckts[source_top]["ports"]
+    devices = fold_series_rhigh(flatten(subckts, source_top), ports)
 
     lines = [
         f"* {top_cell} -- LVS reference netlist, generated by layout/lvs_reference.py",
@@ -257,19 +413,56 @@ def render(netlist: pathlib.Path, top_cell: str, source_top: str) -> str:
             w = _um(params["w"])
             l_seg = _um(params["l"])
             bends = int(params.get("b", "0"))
+            mult = int(params.get("m", "1"))
+            members = params.get("_series_members", 1)
+            unit_len = (bends + 1) * l_seg + bends * c.RHIGH_PS_UM
+            # The geometry the post-combine device actually has: m parallel
+            # units present as one body of m*w (combine_devices sums widths
+            # and re-derives R at that width), and a series chain of N units
+            # as one body of the summed length at the unit width.
+            w_folded = w * mult
+            l_folded = unit_len * members
             deck_ohms, pdk_ohms = rhigh_reference_ohms(w, l_seg, bends)
+            folded_ohms = rhigh_deck_ohms(w_folded, l_folded)
             lines.append(
                 f"* {inst}: rhigh w={w:g}u l={l_seg:g}u b={bends} "
                 f"({bends + 1} stripes) -- deck model {deck_ohms:.1f} ohm, "
                 f"PDK ngspice model {pdk_ohms:.1f} ohm"
             )
-            drawn_len = (bends + 1) * l_seg + bends * c.RHIGH_PS_UM
+            if mult > 1:
+                lines.append(
+                    f"* {inst}: schematic m={mult} parallel units. The layout draws "
+                    f"{mult} separate bodies; combine_devices folds them into one "
+                    f"W={w_folded:g}u device and re-derives R from the deck model at "
+                    f"that width, so the reference states the folded geometry "
+                    f"({folded_ohms:.1f} ohm). That is NOT {mult} x {deck_ohms:.1f} / "
+                    f"{mult} = {deck_ohms / mult:.1f} ohm: the width offset is charged "
+                    "once over the combined width instead of once per unit."
+                )
+            if members > 1:
+                lines.append(
+                    f"* {inst}: folds {members} series units of the schematic's own "
+                    f"chain (see fold_series_rhigh). combine_devices charges the deck "
+                    f"row's head term once per post-combine device, so the reference "
+                    f"states one body of L={l_folded:g}u ({folded_ohms:.1f} ohm), not "
+                    f"{members} x {deck_ohms:.1f} = {deck_ohms * members:.1f} ohm -- "
+                    f"the chain physically carries {members - 1} more head terms than "
+                    "the compare can charge (klt lvs's own "
+                    "device.series_fold_offset_absorbed warning)."
+                )
             lines.append(
-                f"R{inst} {a} {bnode} {bulk} {deck_ohms:.6f} rhigh "
-                f"L={drawn_len:g}U W={w:g}U"
+                f"R{inst} {a} {bnode} {bulk} {folded_ohms:.6f} rhigh "
+                f"L={l_folded:g}U W={w_folded:g}U"
             )
         elif model == "cap_cmomi":
             a, bnode = nodes
+            if int(params.get("m", "1")) != 1:
+                raise SystemExit(
+                    f"{inst}: cap_cmomi m={params['m']} -- this generator emits the "
+                    "device as a subcircuit instance (see the module docstring), and "
+                    "KLayout's plain SPICE reader compares those by name, so a "
+                    "multiplicity cannot be folded; draw and declare m=1 units"
+                )
             w = _um(params["w"])
             length = _um(params["l"])
             lines.append(
