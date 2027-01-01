@@ -100,17 +100,39 @@ class FlattenTests(unittest.TestCase):
     def test_ports_mapped_and_params_preserved(self):
         flat = lr.flatten(self.s, "top")
         by = {f[0]: f for f in flat}
-        self.assertEqual(set(by), {"XM1", "XM2", "XR1", "XMi", "XC1"})
+        # a callee's devices are scoped by the instance that pulled them in
+        # (Xsub -> sub_), so two instances of one cell cannot collide (#190)
+        self.assertEqual(set(by), {"XM1", "XM2", "XR1", "Xsub_Mi", "Xsub_C1"})
         # sub ports P,Q,GND bound to caller nets B,A,VSS
-        self.assertEqual(by["XMi"][1], ["A", "B", "VSS", "VSS"])
-        self.assertEqual(by["XC1"][1], ["B", "A"])
-        self.assertEqual(by["XMi"][3]["w"], "20u")
-        self.assertEqual(by["XC1"][3]["w"], "170e-6")
+        self.assertEqual(by["Xsub_Mi"][1], ["A", "B", "VSS", "VSS"])
+        self.assertEqual(by["Xsub_C1"][1], ["B", "A"])
+        self.assertEqual(by["Xsub_Mi"][3]["w"], "20u")
+        self.assertEqual(by["Xsub_C1"][3]["w"], "170e-6")
 
-    def test_internal_nets_keep_names(self):
+    def test_internal_nets_are_scoped(self):
         self.s["sub"]["instances"][0] = ("XMi", ["Q", "P", "GND", "INT"], "sg13_hv_nmos", {})
         flat = {f[0]: f for f in lr.flatten(self.s, "top")}
-        self.assertEqual(flat["XMi"][1][3], "INT")
+        # INT is local to `sub`, so it must come out as sub_INT, not INT (#190):
+        # an unscoped internal name merges with a same-named net in a sibling cell
+        self.assertEqual(flat["Xsub_Mi"][1][3], "sub_INT")
+
+    def test_two_instances_of_one_cell_stay_distinct(self):
+        self.s["sub"]["instances"][0] = ("XMi", ["Q", "P", "GND", "INT"], "sg13_hv_nmos", {})
+        self.s["top"]["instances"].append(("Xsub2", ["B", "A", "VSS"], "sub", {}))
+        by = {f[0]: f for f in lr.flatten(self.s, "top")}
+        self.assertIn("Xsub_Mi", by)
+        self.assertIn("Xsub2_Mi", by)
+        # the two copies' local INT nets are different nodes
+        self.assertEqual(by["Xsub_Mi"][1][3], "sub_INT")
+        self.assertEqual(by["Xsub2_Mi"][1][3], "sub2_INT")
+
+    def test_duplicate_device_name_rejected(self):
+        # a top-level device colliding with a scoped one must not be merged away
+        self.s["top"]["instances"].append(
+            ("Xsub_Mi", ["A", "B", "VSS", "VSS"], "sg13_hv_nmos", {"w": "1u", "l": "1u"})
+        )
+        with self.assertRaises(SystemExit):
+            lr.flatten(self.s, "top")
 
     def test_unknown_model_rejected(self):
         self.s["top"]["instances"].append(("Xz", ["A"], "mystery", {}))
@@ -149,7 +171,7 @@ class RenderTests(unittest.TestCase):
         self.assertIn("MM1 A B VSS VSS nfet L=1U W=15U", lines)
         self.assertIn("MM2 A B VSS VSS pfet L=0.5U W=2800U", lines)
         self.assertIn("RR1 A B VSS 290151.666667 rhigh L=204.7U W=1U", lines)
-        self.assertIn("XC1 B A cap_cmomi W=170U L=30U", lines)
+        self.assertIn("Xsub_C1 B A cap_cmomi W=170U L=30U", lines)
         self.assertTrue(any("folded" in ln and "m=3" in ln for ln in lines))
 
     def test_negative_control_mutation_changes_output(self):
@@ -165,3 +187,61 @@ class RenderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+CHAIN_FIXTURE = """\
+* fixture: a 3-body series rhigh chain plus a gate tap
+.subckt top A B VSS
+XR1 A n1 VSS rhigh w=2e-6 l=7.09e-6 m=1 b=0
+XR2 n1 n2 VSS rhigh w=2e-6 l=7.09e-6 m=1 b=0
+XR3 n2 B VSS rhigh w=2e-6 l=7.09e-6 m=1 b=0
+.ends
+"""
+
+
+class SeriesFoldTests(unittest.TestCase):
+    """`options.combine_devices` folds a separately contacted series chain into
+    one device; the reference has to state that same single device (#190)."""
+
+    def fold(self, text=CHAIN_FIXTURE):
+        s = lr.parse_subckts(write(text))
+        return lr.fold_series_rhigh(lr.flatten(s, "top"), s["top"]["ports"])
+
+    def test_chain_folds_to_one_device_across_the_outer_nets(self):
+        out = self.fold()
+        self.assertEqual(len(out), 1)
+        inst, nodes, model, params = out[0]
+        self.assertEqual(model, "rhigh")
+        self.assertEqual(params["_series_members"], 3)
+        self.assertEqual(sorted(nodes[:2]), ["A", "B"])
+        self.assertEqual(nodes[2], "VSS")
+
+    def test_folded_resistance_is_the_combined_body(self):
+        params = self.fold()[0][3]
+        n = params["_series_members"]
+        # one 3x-long body, not 3x a one-body resistance: the deck's contact
+        # term is absorbed by the fold, so the two differ
+        folded = lr.rhigh_deck_ohms(2.0, 7.09 * n)
+        self.assertNotAlmostEqual(folded, n * lr.rhigh_deck_ohms(2.0, 7.09), places=1)
+        self.assertAlmostEqual(folded, 1.6e-4 / 2e-6 + 1360.0 * 7.09 * n / (2.0 - 0.04), places=6)
+
+    def test_gate_tap_survives_the_fold(self):
+        # a link net that also reaches a MOS gate is not one the combiner may
+        # eliminate, so the fold must stop at it: the chain breaks into the
+        # body above the tap and the two bodies below it, and n1 stays a node
+        text = CHAIN_FIXTURE.replace(
+            ".ends", "XMt n1 n1 VSS VSS sg13_hv_nmos w=1u l=1u ng=1 m=1\n.ends"
+        )
+        out = self.fold(text)
+        res = [(nodes, params) for _i, nodes, m, params in out if m == "rhigh"]
+        self.assertEqual(len(res), 2)
+        self.assertEqual(
+            sorted(p.get("_series_members", 1) for _n, p in res), [1, 2]
+        )
+        self.assertTrue(any("n1" in nodes[:2] for nodes, _p in res))
+        # and nothing folded straight across the tap
+        self.assertFalse(any(sorted(nodes[:2]) == ["A", "B"] for nodes, _p in res))
+
+    def test_mixed_geometry_chain_refused(self):
+        with self.assertRaises(SystemExit):
+            self.fold(CHAIN_FIXTURE.replace("XR2 n1 n2 VSS rhigh w=2e-6", "XR2 n1 n2 VSS rhigh w=3e-6"))

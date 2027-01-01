@@ -253,7 +253,7 @@ Phase 5A).
 ```
 ldo_core_cmos5l                   top level — issue #20
 ├── ldo_erramp_cmos5l             two-stage Miller-compensated OTA — issue #20
-└── ldo_ilimit_cmos5l             current limiter (candidate sizing) — issue #165
+└── ldo_ilimit_cmos5l             current limiter (candidate sizing) — issues #165, #190
 ```
 
 Cell names are suffixed `_cmos5l` rather than reusing `ldo_core` /
@@ -563,13 +563,28 @@ which #35's wider `Cc` is what closes
 
 Issue #165, child of #164. Plan:
 [`DR-0017`](../spec/decision-records/DR-0017-sg13cmos5l-current-limiter-plan.md)
-§1–§3, §5–§6. Pins `VIN VOUT EAOUT IBIAS EN VSS`. The cell is a **standalone
-cell**: `ldo_core_cmos5l` does **not** instantiate it, and the core schematic
-and netlist are unchanged from `main`. Integration (`Xilim VIN VOUT EAOUT IBIAS
-EN VSS ldo_ilimit_cmos5l` in the core) is deferred to #190, because it makes the
-selected PVT/startup/loop-gain records stale and needs the refreshed-evidence
-campaign. The nominal smoke decks instead wrap the core plus the limiter in a
-testbench-local subckt (`sim/ldo-cmos5l-ilimit/gen_core_with_ilimit.sh`).
+§1–§3, §5–§6. Pins `VIN VOUT EAOUT IBIAS EN VSS`.
+
+**Instantiated in the core since #190** (operator ruling of 2027-01-01, which
+authorised the integration with a compute cap and superseded the #165 ruling
+of 2026-10-24 that had landed the cell standalone):
+
+```
+Xilim VIN VOUT EAOUT IBIAS EN VSS ldo_ilimit_cmos5l
+```
+
+on six nets that already existed in the core, so the core's own six-port
+interface is unchanged. `EAOUT` is the one of them that is not a core port —
+it is `Mpass`'s gate, which the limiter's clamp pulls towards `VIN` — and that
+is why the pre-#190 smoke decks had to wrap the core and the limiter in a
+testbench-local subckt derived textually from the core netlist
+(`sim/ldo-cmos5l-ilimit/gen_core_with_ilimit.sh`). The integrated
+`.subckt ldo_core_cmos5l` body is **byte-identical** to that retired wrapper,
+so the three committed smoke records describe exactly this netlist.
+
+`design/netlist.py` no longer carries a `pending_integration` entry for the
+cell, which is what turns the cross-cell "is it wired in, with the right
+number of nets" invariant on for it.
 
 **Status.** Row 8 (65–80 mA brickwall over PVT, short-survivable) is still
 **Open** and nothing here ratifies it. Every size is a DR-0017 §3 *candidate*;

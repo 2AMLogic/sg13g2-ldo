@@ -897,6 +897,17 @@ against [klayout-tools](https://github.com/2AMLogic/klayout-tools):
   custom-extractor device class round-trips through `klt extract` → `klt lvs`
   as a name-mangled abstract subcircuit, so it never reaches device-level
   compare. This is why the MoM cap needs three negative controls of its own.
+- [#12413](https://github.com/2AMLogic/klayout-tools/issues/12413) — a
+  **parallel** resistor fold re-derives `R` at the combined width, charging the
+  deck row's width offset once over `N·w` instead of once per unit, with no
+  disclosure in the report. The **series** fold has one
+  (`device.series_fold_offset_absorbed`); the parallel one is silent, and at
+  this layout's `N = 20` over a 2 µm unit width the difference is 1.9 % — the
+  same order as a real one-unit drawing error. Filed asking for the symmetric
+  warning, not for different arithmetic. Nothing here routes around it: the
+  reference states the folded geometry (which is what makes the compare close
+  at all), and the two new negative controls are what keep the drawn unit count
+  checked.
 
 Closed gaps this layout depends on, recorded because it would not have been
 verifiable without them:
