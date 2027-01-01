@@ -65,7 +65,7 @@
     {
       "role": "design_netlist_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-      "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
+      "sha256": "ebeb87f64380b945a8d2d3f94abb59a6e4a574f968b853e42549b8533bbcbf7c",
       "pinned": true
     },
     {
@@ -125,7 +125,7 @@
     {
       "role": "row5_envelope_design_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-      "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
+      "sha256": "ebeb87f64380b945a8d2d3f94abb59a6e4a574f968b853e42549b8533bbcbf7c",
       "pinned": true
     },
     {
@@ -173,7 +173,7 @@
     {
       "role": "row7_envelope_design_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-      "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
+      "sha256": "ebeb87f64380b945a8d2d3f94abb59a6e4a574f968b853e42549b8533bbcbf7c",
       "pinned": true
     },
     {
@@ -221,7 +221,7 @@
     {
       "role": "startup_design_core_freshness",
       "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
-      "sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
+      "sha256": "ebeb87f64380b945a8d2d3f94abb59a6e4a574f968b853e42549b8533bbcbf7c",
       "pinned": true
     },
     {
@@ -262,14 +262,14 @@
     }
   ],
   "design_freshness": {
-    "state": "current",
+    "state": "stale_against_design",
     "basis": "These are the design netlist hashes the selected record ran against; its record md states both. The record was made by run_sweep.sh --batch --loopgain-ac-max=10g on the EDA batch fleet after the pass-gate clamp (issue #529, DR-0022) changed ldo_erramp_cmos5l.spice and ldo_core_cmos5l.spice. It replaces 20261011-070111-5391c68, which ran against the unclamped netlists (core 08a7b857...) and is now historical. If either netlist changes, the evidence is classified stale against the design, and the envelope verdict becomes fail until a new record is selected.",
     "pins": [
       {
         "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
         "pinned_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
-        "actual_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
-        "matches": true
+        "actual_sha256": "ebeb87f64380b945a8d2d3f94abb59a6e4a574f968b853e42549b8533bbcbf7c",
+        "matches": false
       },
       {
         "path": "design/sg13cmos5l/netlist/ldo_erramp_cmos5l.spice",
@@ -372,7 +372,7 @@
         "record": "spec/decision-records/DR-0007-target-spec-row-ratification.md"
       },
       "verdict": "pass_partial_coverage",
-      "evidence_state": "current",
+      "evidence_state": "stale_against_design",
       "coverage": {
         "state": "partial",
         "gaps": [
@@ -460,7 +460,7 @@
         "record": "spec/decision-records/DR-0007-target-spec-row-ratification.md"
       },
       "verdict": "pass_partial_coverage",
-      "evidence_state": "current",
+      "evidence_state": "stale_against_design",
       "coverage": {
         "state": "partial",
         "gaps": [
@@ -552,7 +552,7 @@
         "record": "spec/decision-records/DR-0007-target-spec-row-ratification.md"
       },
       "verdict": "pass_full_coverage",
-      "evidence_state": "current",
+      "evidence_state": "stale_against_design",
       "coverage": {
         "state": "full",
         "gaps": []
@@ -607,7 +607,7 @@
         "record": "spec/decision-records/DR-0007-target-spec-row-ratification.md"
       },
       "verdict": "pass_partial_coverage",
-      "evidence_state": "current",
+      "evidence_state": "stale_against_design",
       "coverage": {
         "state": "partial",
         "gaps": [
@@ -1002,7 +1002,7 @@
         "record": "spec/decision-records/DR-0007-target-spec-row-ratification.md"
       },
       "verdict": "pass_partial_coverage",
-      "evidence_state": "current",
+      "evidence_state": "stale_against_design",
       "coverage": {
         "state": "partial",
         "gaps": [
@@ -1088,7 +1088,7 @@
         "record": "spec/decision-records/DR-0007-target-spec-row-ratification.md"
       },
       "verdict": "pass_full_coverage",
-      "evidence_state": "current",
+      "evidence_state": "stale_against_design",
       "coverage": {
         "state": "full",
         "gaps": []
@@ -1217,7 +1217,7 @@
       "coverage": {
         "state": "none",
         "gaps": [
-          "no limiter exists; statistical row (DR-0007) cannot be graded until one does"
+          "the cited record predates the limiter; this statistical row (DR-0007) cannot be graded until a record minted on a limiter-bearing netlist exists"
         ]
       },
       "metrics": [
@@ -1225,7 +1225,7 @@
           "name": "current limit window",
           "unit": "mA",
           "verdict": "not_implemented",
-          "reason": "No current limiter in the design; record md lists current limit as 'not implemented'.",
+          "reason": "Cited record md lists current limit as 'not implemented'; that record predates #190, which instantiated the limiter in the core. No record on a limiter-bearing netlist grades this row yet.",
           "source": {
             "record": "sim/ldo-cmos5l-pvt-sweep/records/20261231-163603-988cceda.md"
           }
@@ -1247,7 +1247,7 @@
         "record": "spec/decision-records/DR-0007-target-spec-row-ratification.md"
       },
       "verdict": "fail",
-      "evidence_state": "current",
+      "evidence_state": "stale_against_design",
       "coverage": {
         "state": "partial",
         "gaps": [
@@ -1457,15 +1457,17 @@
         },
         "missing": [],
         "design_freshness": {
-          "state": "current",
-          "stale_components": [],
+          "state": "stale_against_design",
+          "stale_components": [
+            "core"
+          ],
           "basis": "The core hash is the one the campaign manifest records in source_sha256. The manifest records no error-amplifier hash, so that pin is the file's hash at campaign time. Campaign 20261231-163602-988cced (issue #529, pass-gate clamp, DR-0022) is a new simulation of the clamped netlists and replaces 20261011-070146-0c95530, which is retained as historical.",
           "components": {
             "core": {
               "path": "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice",
               "pinned_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
-              "actual_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3",
-              "matches": true,
+              "actual_sha256": "ebeb87f64380b945a8d2d3f94abb59a6e4a574f968b853e42549b8533bbcbf7c",
+              "matches": false,
               "recorded_in_manifest": true,
               "manifest_sha256": "1b04150c289506a0ba9061fc98cded57879731bf6a4fc6b38264a8900b45afb3"
             },
@@ -1702,7 +1704,7 @@
         "record": "spec/decision-records/DR-0007-target-spec-row-ratification.md"
       },
       "verdict": "ambiguous",
-      "evidence_state": "current",
+      "evidence_state": "stale_against_design",
       "coverage": {
         "state": "partial",
         "gaps": [
@@ -2291,7 +2293,7 @@
     ]
   },
   "completeness": {
-    "status": "complete",
+    "status": "incomplete",
     "checks": [
       {
         "check": "all selected records exist and match their sha256 pins",
@@ -2325,8 +2327,8 @@
       },
       {
         "check": "row-7 envelope is current against the design netlists and the PDK pin",
-        "ok": true,
-        "detail": "the envelope's recorded design-netlist hashes and PDK pin projection match the tree"
+        "ok": false,
+        "detail": "stale against the design / PDK pin: design/sg13cmos5l/netlist/ldo_core_cmos5l.spice"
       },
       {
         "check": "row-5 graded envelope: pinned, whole clean 45-corner matrix, six limits-bearing measurements tagged dr0007-row5-line-load-regulation, every named (Vin, Iload) step ok, strictly below target, summary agrees with the report, agrees with the offline DC columns",
@@ -2335,8 +2337,8 @@
       },
       {
         "check": "row-5 envelope is current against the design netlists and the PDK pin",
-        "ok": true,
-        "detail": "the envelope's recorded design-netlist hashes and PDK pin projection match the tree"
+        "ok": false,
+        "detail": "stale against the design / PDK pin: design/sg13cmos5l/netlist/ldo_core_cmos5l.spice"
       },
       {
         "check": "every target row appears exactly once",
@@ -2365,13 +2367,13 @@
       },
       {
         "check": "startup evidence is current against the design (core and error amplifier checked independently)",
-        "ok": true,
-        "detail": "core and error-amplifier netlist hashes match the startup freshness pins"
+        "ok": false,
+        "detail": "stale against the design: core"
       },
       {
         "check": "selected record is current against the design netlists",
-        "ok": true,
-        "detail": "design netlist hashes match the freshness pins"
+        "ok": false,
+        "detail": "design netlist changed since the selected record: select a newer record"
       }
     ],
     "meaning": "Artifact completeness/freshness only -- NOT circuit spec compliance."

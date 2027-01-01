@@ -362,12 +362,24 @@ def row_7_iq(ctx: RowContext) -> dict:
 
 
 def row_8_current_limit(ctx: RowContext) -> dict:
-    """Row 8, Current limit: no limiter exists in the design."""
+    """Row 8, Current limit: ungraded.
+
+    `ldo_core_cmos5l` has instantiated `Xilim` since #190, so the function is
+    no longer absent from the design -- but the verdict stays
+    ``not_implemented`` because it is a statement about the **cited record**,
+    whose md lists current limit as not implemented, and that record predates
+    the integration. Nothing grades row 8 until a record minted on a netlist
+    that contains the limiter does. The report's design-freshness fields are
+    what tell a reader the cited record is older than the design.
+    """
     return _make_row(ctx.R[8], [
         unavailable("current limit window", "mA", "not_implemented",
-                    "No current limiter in the design; record md lists current limit as 'not implemented'.",
+                    "Cited record md lists current limit as 'not implemented'; that record "
+                    "predates #190, which instantiated the limiter in the core. No record on "
+                    "a limiter-bearing netlist grades this row yet.",
                     source={"record": ctx.rec["files"]["record_md"]["path"]})],
-        "none", ["no limiter exists; statistical row (DR-0007) cannot be graded until one does"],
+        "none", ["the cited record predates the limiter; this statistical row (DR-0007) "
+                 "cannot be graded until a record minted on a limiter-bearing netlist exists"],
         "none", ctx.dr_rel)
 
 
