@@ -209,10 +209,11 @@ DESIGNS: dict[str, Design] = {
         top_cell="ldo_core_cmos5l",
         expected_top_ports=["VIN", "VOUT", "VSS", "VREF", "IBIAS", "EN"],
         variant="ihp-sg13cmos5l",
-        # #165 operator ruling of 2026-10-24 (DR-0017, option a): the limiter
-        # lands standalone; instantiating it in the core is #190. Delete this
-        # entry in the PR that integrates it.
-        pending_integration={"ldo_ilimit_cmos5l": "#190"},
+        # No pending_integration entry: issue #190 (operator ruling of
+        # 2027-01-01) instantiated ldo_ilimit_cmos5l in the core, so the
+        # limiter now gets the same "is it wired in, with the right number of
+        # nets" check as the error amplifier. #165's 2026-10-24 ruling, which
+        # landed the limiter standalone, is superseded.
     ),
 }
 

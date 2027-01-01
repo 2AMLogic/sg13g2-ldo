@@ -231,10 +231,32 @@ v {xschem version=3.4.7 file_version=1.3
 * pull-down (sizes and the option analysis: ldo_erramp_cmos5l.sch's header
 * and the DR-0008 addendum). This core's own port list is unchanged.
 *
-* NO CURRENT LIMIT, NO SOFT START, NO OUTPUT CAP, NO LOAD. Same scope
-* boundary as the SG13G2 branch. Verification of the EN change is
-* schematic-level only (see DR-0008); no layout/DRC/LVS exists for it
-* (#68). PVT verification is phase 3 (#21); layout/DRC/LVS is phase 4 (#22).
+* CURRENT LIMIT (issue #190, operator ruling of 2027-01-01 authorising the
+* DR-0017 integration that #165's 2026-10-24 ruling deferred). Xilim =
+* ldo_ilimit_cmos5l is instantiated here on six nets, all of which already
+* exist in this cell:
+*   VIN   -- the limiter's own supply and PMOS body rail;
+*   VOUT  -- the low side of its sense resistor Rsns, i.e. the regulated node
+*            whose delivered current it senses;
+*   EAOUT -- Mpass's gate, which the limiter's clamp PMOS (Mclamp) pulls
+*            towards VIN to shed |Vsg(Mpass)| once the sense drop crosses
+*            threshold. This is the one net the standalone smoke bench could
+*            not reach without a textual wrapper (it is not a core port), and
+*            it is why that wrapper existed;
+*   IBIAS -- the same external bias sink the amplifier uses; the limiter
+*            mirrors its own reference and comparator tail from it;
+*   EN    -- active-high enable, DR-0008 levels: EN low parks the limiter
+*            (its own local inverter drives ENB);
+*   VSS   -- ground.
+* Port order on the instance is VIN VOUT EAOUT IBIAS EN VSS, the symbol's
+* own order, NOT this core's port order; ldo_ilimit_cmos5l.sym's header
+* states it. This core's own six-port interface is unchanged -- the limiter
+* adds no port.
+*
+* NO SOFT START, NO OUTPUT CAP, NO LOAD. Same scope boundary as the SG13G2
+* branch, less the current limit, which is now in. Verification of the EN
+* change is schematic-level only (see DR-0008). PVT verification is phase 3
+* (#21); layout/DRC/LVS is phase 4 (#22).
 *
 * MoM-CAP CAVEAT INHERITED FROM THE AMPLIFIER: the compensation cap inside
 * Xamp is a MoM cap (this PDK forbids MIM), and MoM caps are not validated
@@ -304,3 +326,16 @@ N 630 450 570 450 {}
 C {lab_pin.sym} 570 450 0 0 {name=l21 lab=EN}
 N 670 450 740 450 {}
 C {lab_pin.sym} 740 450 0 0 {name=l22 lab=VIN}
+C {ldo_ilimit_cmos5l.sym} 1200 500 0 0 {name=Xilim}
+N 1120 460 1060 460 {}
+C {lab_pin.sym} 1060 460 0 0 {name=l24 lab=VIN}
+N 1280 460 1340 460 {}
+C {lab_pin.sym} 1340 460 0 0 {name=l25 lab=VOUT}
+N 1280 540 1340 540 {}
+C {lab_pin.sym} 1340 540 0 0 {name=l26 lab=EAOUT}
+N 1240 420 1240 360 {}
+C {lab_pin.sym} 1240 360 0 0 {name=l27 lab=IBIAS}
+N 1160 580 1160 640 {}
+C {lab_pin.sym} 1160 640 0 0 {name=l28 lab=EN}
+N 1240 580 1240 640 {}
+C {lab_pin.sym} 1240 640 0 0 {name=l29 lab=VSS}
