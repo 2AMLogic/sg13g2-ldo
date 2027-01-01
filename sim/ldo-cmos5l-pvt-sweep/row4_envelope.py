@@ -168,7 +168,7 @@ def records(root=None):
 
 
 def stale_inputs(rid):
-    return re_.stale_inputs(REPO, ROOT, rid, INPUTS)
+    return re_.stale_inputs(REPO, ROOT, rid)
 
 
 def corners_lib_text(models_dir, cs):
@@ -324,7 +324,7 @@ def cmd_submit(a):
         }
     return re_.submit_record(
         a, slug="row4", root=ROOT, template_rel=TEMPLATE,
-        design_netlist_rel=DESIGN_NETLIST, header_lines=HEADER_LINES,
+        design_netlist_rel=DESIGN_NETLIST,
         request_files_fn=request_files, summary_files_fn=summary_files,
         invocation_fmt="python3 sim/ldo-cmos5l-pvt-sweep/row4_envelope.py submit{probe}",
         prov_extra=prov_extra)
