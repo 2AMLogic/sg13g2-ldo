@@ -469,12 +469,12 @@ class CommittedRecords(unittest.TestCase):
         for rel in [ev.PDK_PIN] + list(ev.INPUTS):
             os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True)
             shutil.copy2(os.path.join(ev.REPO, rel), os.path.join(repo, rel))
-        self.assertEqual(re_.stale_inputs(repo, self.root, rid, ev.INPUTS), [])
+        self.assertEqual(re_.stale_inputs(repo, self.root, rid), [])
         pin = os.path.join(repo, ev.PDK_PIN)
         doc = json.load(open(pin))
         doc["pinned_commit"] = "0" * 40
         json.dump(doc, open(pin, "w"))
-        out = re_.stale_inputs(repo, self.root, rid, ev.INPUTS)
+        out = re_.stale_inputs(repo, self.root, rid)
         self.assertTrue(any("PDK pin" in p for p in out), out)
 
     def test_row7_check_flags_a_stale_cited_record(self):

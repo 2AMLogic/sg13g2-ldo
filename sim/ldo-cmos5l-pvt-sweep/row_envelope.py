@@ -466,8 +466,8 @@ def run_cli(doc, slug, cmd_submit, cmd_check, cmd_summarise,
 # --------------------------------------------------------------------------- #
 
 def submit_record(a, *, slug, root, template_rel, design_netlist_rel,
-                  header_lines, request_files_fn, summary_files_fn,
-                  invocation_fmt, prov_extra, post_fn=None):
+                  request_files_fn, summary_files_fn, invocation_fmt,
+                  prov_extra, post_fn=None):
     """Mint a new record on the EDA batch fleet. Never runs SPICE locally.
 
     `request_files_fn(subs, cs, template_text)` and
@@ -647,7 +647,7 @@ def check_selected_record(repo, selection_key, row_label, summaries, problems,
     return selected
 
 
-def check_hash_pins(record_dir, rid, problems, report, *, slug, tail):
+def check_hash_pins(record_dir, rid, problems, report, *, tail):
     """Step 3: the envelope's recorded input hash is the committed tb.spice,
     its models-lib hash is the committed corners.lib, and the report's
     netlist names THIS record's tb.spice (`report`: the parsed document
@@ -707,7 +707,7 @@ def declared_measurements(request):
 
 
 def check_declared_gates(rid, problems, report, request, *, measurements_fn,
-                         graded, row_id, slug):
+                         graded, row_id):
     """Step 4: the request the envelope was graded against still declares the
     limits and spec_row tags this driver says it does -- a relaxed gate or a
     dropped tag cannot hide in the record (`report` / `request`: the parsed
@@ -776,12 +776,12 @@ def check_report_gates(record_dir, rid, problems, report, request, *, slug,
         return
     if echoed_options and request is not None:
         check_echoed_options(rid, problems, report, request)
-    check_hash_pins(record_dir, rid, problems, report, slug=slug,
+    check_hash_pins(record_dir, rid, problems, report,
                     tail=f"{slug}-envelope/{rid}/tb.spice")
     if request is not None:
         check_declared_gates(rid, problems, report, request,
                              measurements_fn=measurements_fn, graded=graded,
-                             row_id=row_id, slug=slug)
+                             row_id=row_id)
 
 
 def check_vout_record(root, rid, problems, *, slug, request_files_fn, template_rel,
@@ -804,7 +804,7 @@ def check_vout_record(root, rid, problems, *, slug, request_files_fn, template_r
     return summ
 
 
-def stale_inputs(repo, root, rid, inputs):
+def stale_inputs(repo, root, rid):
     """Problems for a record whose recorded inputs no longer match the tree.
 
     Applied to the CITED record only: an older record describes the design as
