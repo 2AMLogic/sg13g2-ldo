@@ -1,0 +1,27 @@
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Note: No compatibility mode selected!
+
+
+Circuit: * #190 dc-root probe, tt/27c, vin=3.30 -- debug only, single corner, not a record
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+== cold 1mA
+v(vout) = -1.81661e+01
+v(xtop.eaout) = 3.246344e+00
+v(xtop.fb) = -9.08319e+00
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+ Reference value :  0.00000e+00
+No. of Data Rows : 1
+== cold 50mA
+v(vout) = -2.77921e+01
+v(xtop.eaout) = 3.246344e+00
+v(xtop.fb) = -1.38964e+01
+ngspice-47 done

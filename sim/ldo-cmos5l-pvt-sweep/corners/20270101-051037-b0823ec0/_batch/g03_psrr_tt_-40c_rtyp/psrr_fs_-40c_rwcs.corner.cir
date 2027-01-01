@@ -1,0 +1,19 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-533794eeda1c90aa9c7d82f8785a/inputs/corners.lib mos_fs__res_wcs__cap_typ
+.include /tmp/loom-st/f2d3e379efa9a282/ldo-cmos5l-pvt-batch.dLuJAA/g03_psrr_tt_-40c_rtyp/tb.spice
+.temp -40
+.meas ac liveness_vout FIND vm(vout) AT=1
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-533794eeda1c90aa9c7d82f8785a/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-533794eeda1c90aa9c7d82f8785a/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-533794eeda1c90aa9c7d82f8785a/inputs/mosvar.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-533794eeda1c90aa9c7d82f8785a/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-533794eeda1c90aa9c7d82f8785a/inputs/cap_cmomi.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-533794eeda1c90aa9c7d82f8785a/inputs/cap_cmomf.osdi
+save all
+set filetype=ascii
+ac dec 20 1 100meg
+write /var/tmp/eda-job-klt-sim-533794eeda1c90aa9c7d82f8785a/outputs/artifacts/mos_fs__res_wcs__cap_typ_novdd_n40C/waveform.raw
+quit
+.endc
+.end

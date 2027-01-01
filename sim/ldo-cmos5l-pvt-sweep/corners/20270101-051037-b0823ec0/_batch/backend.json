@@ -1,0 +1,653 @@
+{
+ "backend": "batch",
+ "client_klt": "klt 0.10.18.dev82+g1b0201aafd35",
+ "runner_klt": [
+  "0.10.9"
+ ],
+ "engines": [
+  "ngspice-47"
+ ],
+ "staged_osdi_sha256": {
+  "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+  "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+  "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+  "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+  "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+  "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+ },
+ "reused_reports": {},
+ "jobs": [
+  {
+   "group": "g00_dcsweep_tt_-40c_rtyp",
+   "job_id": "klt-sim-8a7e9c6e8998259689d45ce423ab",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 45,
+   "requested": 45,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "dcsweep_tt_-40c_rtyp",
+    "dcsweep_tt_-40c_rbcs",
+    "dcsweep_tt_-40c_rwcs",
+    "dcsweep_tt_27c_rtyp",
+    "dcsweep_tt_27c_rbcs",
+    "dcsweep_tt_27c_rwcs",
+    "dcsweep_tt_125c_rtyp",
+    "dcsweep_tt_125c_rbcs",
+    "dcsweep_tt_125c_rwcs",
+    "dcsweep_ss_-40c_rtyp",
+    "dcsweep_ss_-40c_rbcs",
+    "dcsweep_ss_-40c_rwcs",
+    "dcsweep_ss_27c_rtyp",
+    "dcsweep_ss_27c_rbcs",
+    "dcsweep_ss_27c_rwcs",
+    "dcsweep_ss_125c_rtyp",
+    "dcsweep_ss_125c_rbcs",
+    "dcsweep_ss_125c_rwcs",
+    "dcsweep_ff_-40c_rtyp",
+    "dcsweep_ff_-40c_rbcs",
+    "dcsweep_ff_-40c_rwcs",
+    "dcsweep_ff_27c_rtyp",
+    "dcsweep_ff_27c_rbcs",
+    "dcsweep_ff_27c_rwcs",
+    "dcsweep_ff_125c_rtyp",
+    "dcsweep_ff_125c_rbcs",
+    "dcsweep_ff_125c_rwcs",
+    "dcsweep_sf_-40c_rtyp",
+    "dcsweep_sf_-40c_rbcs",
+    "dcsweep_sf_-40c_rwcs",
+    "dcsweep_sf_27c_rtyp",
+    "dcsweep_sf_27c_rbcs",
+    "dcsweep_sf_27c_rwcs",
+    "dcsweep_sf_125c_rtyp",
+    "dcsweep_sf_125c_rbcs",
+    "dcsweep_sf_125c_rwcs",
+    "dcsweep_fs_-40c_rtyp",
+    "dcsweep_fs_-40c_rbcs",
+    "dcsweep_fs_-40c_rwcs",
+    "dcsweep_fs_27c_rtyp",
+    "dcsweep_fs_27c_rbcs",
+    "dcsweep_fs_27c_rwcs",
+    "dcsweep_fs_125c_rtyp",
+    "dcsweep_fs_125c_rbcs",
+    "dcsweep_fs_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g01_loopgain_tt_-40c_rtyp",
+   "job_id": "klt-sim-44f4ecca6dd4d07b93290e859fc5",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 45,
+   "requested": 45,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_tt_-40c_rtyp",
+    "loopgain_tt_-40c_rbcs",
+    "loopgain_tt_-40c_rwcs",
+    "loopgain_tt_27c_rtyp",
+    "loopgain_tt_27c_rbcs",
+    "loopgain_tt_27c_rwcs",
+    "loopgain_tt_125c_rtyp",
+    "loopgain_tt_125c_rbcs",
+    "loopgain_tt_125c_rwcs",
+    "loopgain_ss_-40c_rtyp",
+    "loopgain_ss_-40c_rbcs",
+    "loopgain_ss_-40c_rwcs",
+    "loopgain_ss_27c_rtyp",
+    "loopgain_ss_27c_rbcs",
+    "loopgain_ss_27c_rwcs",
+    "loopgain_ss_125c_rtyp",
+    "loopgain_ss_125c_rbcs",
+    "loopgain_ss_125c_rwcs",
+    "loopgain_ff_-40c_rtyp",
+    "loopgain_ff_-40c_rbcs",
+    "loopgain_ff_-40c_rwcs",
+    "loopgain_ff_27c_rtyp",
+    "loopgain_ff_27c_rbcs",
+    "loopgain_ff_27c_rwcs",
+    "loopgain_ff_125c_rtyp",
+    "loopgain_ff_125c_rbcs",
+    "loopgain_ff_125c_rwcs",
+    "loopgain_sf_-40c_rtyp",
+    "loopgain_sf_-40c_rbcs",
+    "loopgain_sf_-40c_rwcs",
+    "loopgain_sf_27c_rtyp",
+    "loopgain_sf_27c_rbcs",
+    "loopgain_sf_27c_rwcs",
+    "loopgain_sf_125c_rtyp",
+    "loopgain_sf_125c_rbcs",
+    "loopgain_sf_125c_rwcs",
+    "loopgain_fs_-40c_rtyp",
+    "loopgain_fs_-40c_rbcs",
+    "loopgain_fs_-40c_rwcs",
+    "loopgain_fs_27c_rtyp",
+    "loopgain_fs_27c_rbcs",
+    "loopgain_fs_27c_rwcs",
+    "loopgain_fs_125c_rtyp",
+    "loopgain_fs_125c_rbcs",
+    "loopgain_fs_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g02_loopgain_ressens_bcs_tt_27c",
+   "job_id": "klt-sim-42589b7b24f3bb1713f3113191e1",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 3,
+   "requested": 3,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_ressens_bcs_tt_27c",
+    "loopgain_ressens_typ_tt_27c",
+    "loopgain_ressens_wcs_tt_27c"
+   ]
+  },
+  {
+   "group": "g03_psrr_tt_-40c_rtyp",
+   "job_id": "klt-sim-533794eeda1c90aa9c7d82f8785a",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 45,
+   "requested": 45,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "psrr_tt_-40c_rtyp",
+    "psrr_tt_-40c_rbcs",
+    "psrr_tt_-40c_rwcs",
+    "psrr_tt_27c_rtyp",
+    "psrr_tt_27c_rbcs",
+    "psrr_tt_27c_rwcs",
+    "psrr_tt_125c_rtyp",
+    "psrr_tt_125c_rbcs",
+    "psrr_tt_125c_rwcs",
+    "psrr_ss_-40c_rtyp",
+    "psrr_ss_-40c_rbcs",
+    "psrr_ss_-40c_rwcs",
+    "psrr_ss_27c_rtyp",
+    "psrr_ss_27c_rbcs",
+    "psrr_ss_27c_rwcs",
+    "psrr_ss_125c_rtyp",
+    "psrr_ss_125c_rbcs",
+    "psrr_ss_125c_rwcs",
+    "psrr_ff_-40c_rtyp",
+    "psrr_ff_-40c_rbcs",
+    "psrr_ff_-40c_rwcs",
+    "psrr_ff_27c_rtyp",
+    "psrr_ff_27c_rbcs",
+    "psrr_ff_27c_rwcs",
+    "psrr_ff_125c_rtyp",
+    "psrr_ff_125c_rbcs",
+    "psrr_ff_125c_rwcs",
+    "psrr_sf_-40c_rtyp",
+    "psrr_sf_-40c_rbcs",
+    "psrr_sf_-40c_rwcs",
+    "psrr_sf_27c_rtyp",
+    "psrr_sf_27c_rbcs",
+    "psrr_sf_27c_rwcs",
+    "psrr_sf_125c_rtyp",
+    "psrr_sf_125c_rbcs",
+    "psrr_sf_125c_rwcs",
+    "psrr_fs_-40c_rtyp",
+    "psrr_fs_-40c_rbcs",
+    "psrr_fs_-40c_rwcs",
+    "psrr_fs_27c_rtyp",
+    "psrr_fs_27c_rbcs",
+    "psrr_fs_27c_rwcs",
+    "psrr_fs_125c_rtyp",
+    "psrr_fs_125c_rbcs",
+    "psrr_fs_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g04_loopgain_ccsens_0.5x_tt_27c",
+   "job_id": "klt-sim-4a403cd4512fddb63a23dd1c0764",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 1,
+   "requested": 1,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_ccsens_0.5x_tt_27c"
+   ]
+  },
+  {
+   "group": "g05_loopgain_ccsens_1x_tt_27c",
+   "job_id": "klt-sim-c4d4ef8f34b5f4ec8b9a305c551f",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 1,
+   "requested": 1,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_ccsens_1x_tt_27c"
+   ]
+  },
+  {
+   "group": "g06_loopgain_ccsens_2x_tt_27c",
+   "job_id": "klt-sim-0a458ce497e8b98ea83c5004631c",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 1,
+   "requested": 1,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_ccsens_2x_tt_27c"
+   ]
+  },
+  {
+   "group": "g07_loopgain_cctol_85e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-7d89e1896812b835653ad021636c",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_cctol_85e-6_ss_125c_rbcs",
+    "loopgain_cctol_85e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g08_psrr_cctol_85e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-14667f1cdb2fbd2c4b4e02b3a065",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "psrr_cctol_85e-6_ss_125c_rbcs",
+    "psrr_cctol_85e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g09_loopgain_cctol_110e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-7849e4936e4ab2231d235171e193",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_cctol_110e-6_ss_125c_rbcs",
+    "loopgain_cctol_110e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g10_psrr_cctol_110e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-bd880bf9edb2f0b926399c32db3f",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "psrr_cctol_110e-6_ss_125c_rbcs",
+    "psrr_cctol_110e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g11_loopgain_cctol_130e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-8d2edc3c3f83cb87d87cfaa8ee61",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_cctol_130e-6_ss_125c_rbcs",
+    "loopgain_cctol_130e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g12_psrr_cctol_130e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-8847d763387b5215daa92bc88216",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "psrr_cctol_130e-6_ss_125c_rbcs",
+    "psrr_cctol_130e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g13_loopgain_cctol_170e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-e0acfe72406569d8fbf3da3f3696",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_cctol_170e-6_ss_125c_rbcs",
+    "loopgain_cctol_170e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g14_psrr_cctol_170e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-3e9bd1ffdb9d2d4fafb35ce91ae9",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "psrr_cctol_170e-6_ss_125c_rbcs",
+    "psrr_cctol_170e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g15_loopgain_cctol_220e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-30e7cc1a0353f03bb1822d7158f1",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_cctol_220e-6_ss_125c_rbcs",
+    "loopgain_cctol_220e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g16_psrr_cctol_220e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-dbca1152029972061bdbfa4a75b5",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "psrr_cctol_220e-6_ss_125c_rbcs",
+    "psrr_cctol_220e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g17_loopgain_cctol_259e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-54a4c5664225c4c9b7c8212d9f26",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_cctol_259e-6_ss_125c_rbcs",
+    "loopgain_cctol_259e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g18_psrr_cctol_259e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-39490b2cd2821289cb20fef26adb",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "psrr_cctol_259e-6_ss_125c_rbcs",
+    "psrr_cctol_259e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g19_loopgain_cctol_340e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-6af1eb88de4689f17d7eca09cd41",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_cctol_340e-6_ss_125c_rbcs",
+    "loopgain_cctol_340e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g20_psrr_cctol_340e-6_ss_125c_rbcs",
+   "job_id": "klt-sim-883e6110d4fcbf678ff234fc3a77",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 2,
+   "requested": 2,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "psrr_cctol_340e-6_ss_125c_rbcs",
+    "psrr_cctol_340e-6_ss_125c_rwcs"
+   ]
+  },
+  {
+   "group": "g21_loopgain_divattr_tt_-40c_rtyp",
+   "job_id": "klt-sim-ae403a95ea3fba97a7f73f39c157",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "corners": 45,
+   "requested": 45,
+   "osdi_preload_verified": {
+    "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+    "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+    "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+    "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3",
+    "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+    "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18"
+   },
+   "points": [
+    "loopgain_divattr_tt_-40c_rtyp",
+    "loopgain_divattr_tt_-40c_rbcs",
+    "loopgain_divattr_tt_-40c_rwcs",
+    "loopgain_divattr_tt_27c_rtyp",
+    "loopgain_divattr_tt_27c_rbcs",
+    "loopgain_divattr_tt_27c_rwcs",
+    "loopgain_divattr_tt_125c_rtyp",
+    "loopgain_divattr_tt_125c_rbcs",
+    "loopgain_divattr_tt_125c_rwcs",
+    "loopgain_divattr_ss_-40c_rtyp",
+    "loopgain_divattr_ss_-40c_rbcs",
+    "loopgain_divattr_ss_-40c_rwcs",
+    "loopgain_divattr_ss_27c_rtyp",
+    "loopgain_divattr_ss_27c_rbcs",
+    "loopgain_divattr_ss_27c_rwcs",
+    "loopgain_divattr_ss_125c_rtyp",
+    "loopgain_divattr_ss_125c_rbcs",
+    "loopgain_divattr_ss_125c_rwcs",
+    "loopgain_divattr_ff_-40c_rtyp",
+    "loopgain_divattr_ff_-40c_rbcs",
+    "loopgain_divattr_ff_-40c_rwcs",
+    "loopgain_divattr_ff_27c_rtyp",
+    "loopgain_divattr_ff_27c_rbcs",
+    "loopgain_divattr_ff_27c_rwcs",
+    "loopgain_divattr_ff_125c_rtyp",
+    "loopgain_divattr_ff_125c_rbcs",
+    "loopgain_divattr_ff_125c_rwcs",
+    "loopgain_divattr_sf_-40c_rtyp",
+    "loopgain_divattr_sf_-40c_rbcs",
+    "loopgain_divattr_sf_-40c_rwcs",
+    "loopgain_divattr_sf_27c_rtyp",
+    "loopgain_divattr_sf_27c_rbcs",
+    "loopgain_divattr_sf_27c_rwcs",
+    "loopgain_divattr_sf_125c_rtyp",
+    "loopgain_divattr_sf_125c_rbcs",
+    "loopgain_divattr_sf_125c_rwcs",
+    "loopgain_divattr_fs_-40c_rtyp",
+    "loopgain_divattr_fs_-40c_rbcs",
+    "loopgain_divattr_fs_-40c_rwcs",
+    "loopgain_divattr_fs_27c_rtyp",
+    "loopgain_divattr_fs_27c_rbcs",
+    "loopgain_divattr_fs_27c_rwcs",
+    "loopgain_divattr_fs_125c_rtyp",
+    "loopgain_divattr_fs_125c_rbcs",
+    "loopgain_divattr_fs_125c_rwcs"
+   ]
+  }
+ ]
+}

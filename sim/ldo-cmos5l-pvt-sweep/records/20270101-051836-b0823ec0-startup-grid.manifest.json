@@ -1,0 +1,203 @@
+{
+ "rid": "20270101-051836-b0823ec0",
+ "stage": "grid",
+ "requested": 135,
+ "rows": 135,
+ "evaluated": 134,
+ "insufficient": 1,
+ "pass": 30,
+ "fail": 104,
+ "engines": [
+  "ngspice-47"
+ ],
+ "runner_klt": [
+  "0.10.9"
+ ],
+ "client_klt": "klt 0.10.18.dev82+g1b0201aafd35",
+ "jobs": [
+  {
+   "group": "g000_ff_rbcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-9279162a53affcc84be1213bb371",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g001_ff_rtyp_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-9103badca99b3935648e9f8a0d1c",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g002_ff_rwcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-3bea2c5017171e9c1aaf7fc51bf1",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g003_fs_rbcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-e2cb881ca83224e609f4d02bc604",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g004_fs_rtyp_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-9e91e01db1f1ff6ec8b5de538132",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g005_fs_rwcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-32dd1818a795a5a94e2ce7a1a799",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g006_sf_rbcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-d9d5f659c13eeaf055472e0f5ad7",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g007_sf_rtyp_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-3c8d7cf166a78af4f75f20791467",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g008_sf_rwcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-b08c45831daf6db434c2c223b501",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g009_ss_rbcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-efca4c1fca53bce897abb73a7f58",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g010_ss_rtyp_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-34a90491da6fa4c6284f8643c568",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g011_ss_rwcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-4fd10dd99131825034e9da711a1f",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g012_tt_rbcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-2dadc601d4fbe8c7d7a353322c88",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g013_tt_rtyp_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-0e6cfeb6cc4e5ec0f125066410c7",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot"
+  },
+  {
+   "group": "g014_tt_rwcs_i1ma_c1000nf_e0mohm_t1000ns",
+   "job_id": "klt-sim-26070efe1a92568f095a957d4974",
+   "runner_klt_version": "0.10.9",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot"
+  }
+ ],
+ "osdi_sha256": {
+  "cap_cmomf.osdi": "d44927b3dbcc9a0906125da35fbb9cb23d9abdf20f6dddda0394e81fb165ac18",
+  "cap_cmomi.osdi": "972ff31c1dd8658f7399f2ec9212d0220344c356a77570b5b3ee925155119a83",
+  "mosvar.osdi": "cded61b14fbe50f74453e995a00f4876664328fd477badf672e5b2405cae5973",
+  "psp103.osdi": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a",
+  "psp103_nqs.osdi": "ad99ea641e0b88b29125a786e77f3dcb3b206b5e116e23c2a265783658e69754",
+  "r3_cmc.osdi": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+ },
+ "osdi_provenance": {
+  "g000_ff_rbcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g001_ff_rtyp_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g002_ff_rwcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g003_fs_rbcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g004_fs_rtyp_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g005_fs_rwcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g006_sf_rbcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g007_sf_rtyp_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g008_sf_rwcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g009_ss_rbcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g010_ss_rtyp_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g011_ss_rwcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g012_tt_rbcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g013_tt_rtyp_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  },
+  "g014_tt_rwcs_i1ma_c1000nf_e0mohm_t1000ns": {
+   "verified": true,
+   "problems": []
+  }
+ },
+ "pdk_pinned_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+ "pdk_installed_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+ "source_sha256": {
+  "sim/ldo-cmos5l-pvt-sweep/testbench/tb_startup_cmos5l.spice.tmpl": "ad9e077575a7b7db5ccc928a17f68d04b4372e1815cfc363c55a3ec062458cde",
+  "design/sg13cmos5l/netlist/ldo_core_cmos5l.spice": "ebeb87f64380b945a8d2d3f94abb59a6e4a574f968b853e42549b8533bbcbf7c",
+  "sim/ldo-cmos5l-pvt-sweep/startup_eval.py": "da3543a6d412b561fdb6b3cff5a1832e9ff821e280bf09b19599a755b10549d6",
+  "sim/ldo-cmos5l-pvt-sweep/startup_campaign.py": "ee09e47baa7dfcb4ecfed32cc37542b644e6a46f3305f687a32f41bdf0dfc30b"
+ },
+ "csv": "sim/ldo-cmos5l-pvt-sweep/records/20270101-051836-b0823ec0-startup-grid.csv"
+}

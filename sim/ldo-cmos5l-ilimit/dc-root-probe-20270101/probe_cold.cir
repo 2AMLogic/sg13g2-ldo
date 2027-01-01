@@ -1,0 +1,25 @@
+* #190 DC-root probe, tt/27C, Vin=3.30 -- debug only, single corner, not a record
+.lib "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOShv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib" res_typ
+.lib "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.include "$REPO/sim/ldo-cmos5l-pvt-sweep/corners/20270101-051037-b0823ec0/_batch/g00_dcsweep_tt_-40c_rtyp/tb.spice"
+.temp 27
+
+.control
+pre_osdi $PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi $PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi $PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi
+pre_osdi $PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi
+pre_osdi $PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi
+pre_osdi $PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi
+alter Iload dc = 1m
+op
+echo "== cold 1mA"
+print v(vout) v(xtop.eaout) v(xtop.fb)
+alter Iload dc = 50m
+op
+echo "== cold 50mA"
+print v(vout) v(xtop.eaout) v(xtop.fb)
+quit
+.endc
+.end
