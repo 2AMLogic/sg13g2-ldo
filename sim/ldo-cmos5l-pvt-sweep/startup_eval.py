@@ -89,24 +89,6 @@ def validate_trace(tr, cfg):
     return why
 
 
-def _cross_up(t, y, lvl, i0=0):
-    """First upward crossing of lvl at or after sample i0 -> (time, index of
-    the sample at/after the crossing) or None."""
-    for i in range(max(i0, 1), len(t)):
-        if y[i - 1] < lvl <= y[i]:
-            f = (lvl - y[i - 1]) / (y[i] - y[i - 1])
-            return t[i - 1] + f * (t[i] - t[i - 1]), i
-    return None
-
-
-def _cross_down(t, y, lvl, i0=0):
-    for i in range(max(i0, 1), len(t)):
-        if y[i - 1] >= lvl > y[i]:
-            f = (y[i - 1] - lvl) / (y[i - 1] - y[i])
-            return t[i - 1] + f * (t[i] - t[i - 1]), i
-    return None
-
-
 def en_edges(tr):
     """Ordered list of ('rise'|'fall', time) EN = VIN/2 crossings."""
     t, en, vin = tr["t"], tr["en"], tr["vin"]
