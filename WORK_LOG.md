@@ -9,6 +9,11 @@ Chronological record of recently merged pull requests and closed issues, maintai
 
 ## Entries
 
+### 2026-12-31
+
+- **Issue #529** (closed): SG13CMOS5L core: pass-gate |Vsg| exceeds the 3.3 V HV rating at VIN 3.63 V
+- **PR #531**: SG13CMOS5L: clamp the pass-gate source-gate voltage under the 3.3 V HV rating (#529)
+
 ### 2026-12-29
 
 - **PR #526**: chore(loom): resync installed Loom to v0.20.203

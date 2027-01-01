@@ -3,7 +3,7 @@
 This snapshot records the repository's Loom labels. Project priorities and next steps are in the [roadmap](docs/ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-31T16:14:53Z (snapshot; compare against live labels)_
+_Generated: 2027-01-01T00:04:22Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -40,7 +40,6 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316)
-- **#529**: SG13CMOS5L core: pass-gate |Vsg| exceeds the 3.3 V HV rating at VIN 3.63 V
 
 ## PRs Awaiting Review
 
@@ -60,11 +59,10 @@ Issues carrying `loom:curated`.
 
 - **#190**: SG13CMOS5L: integrate ldo_ilimit_cmos5l into the core with refreshed PVT/startup/loop-gain and layout/LVS evidence *(curated)* *(held)*
 - **#318**: DR-0007 amendment PR proposing rows 2, 5, 7 for the two review keys (child of #316) *(curated)*
-- **#529**: SG13CMOS5L core: pass-gate |Vsg| exceeds the 3.3 V HV rating at VIN 3.63 V *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#532**: Remove unused crossing helpers from the startup evaluator *(hermit)*
 
 ## Epics
 
@@ -78,11 +76,11 @@ _None._
 | Very important | 0 |
 | Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 6 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 3 |
-| Architect / Hermit proposals | 0 |
+| Curated | 2 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 1 |
 <!-- guide:plan-body:end -->
