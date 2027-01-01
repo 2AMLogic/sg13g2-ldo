@@ -526,7 +526,7 @@ def cmd_submit(a):
                                check=False)
     rc = re_.submit_record(
         a, slug="row7", root=ROOT, template_rel=TEMPLATE,
-        design_netlist_rel=DESIGN_NETLIST, header_lines=HEADER_LINES,
+        design_netlist_rel=DESIGN_NETLIST,
         request_files_fn=lambda subs, cs, t: request_files(subs, cs, t, profile),
         summary_files_fn=summary_files,
         invocation_fmt=inv, prov_extra=prov_extra, post_fn=write_pair)
@@ -601,7 +601,7 @@ def cited_record():
 
 
 def stale_inputs(rid):
-    return re_.stale_inputs(REPO, ROOT, rid, INPUTS)
+    return re_.stale_inputs(REPO, ROOT, rid)
 
 
 def cmd_check(a):

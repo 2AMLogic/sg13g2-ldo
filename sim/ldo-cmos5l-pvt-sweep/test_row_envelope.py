@@ -217,8 +217,7 @@ class GateChecks(unittest.TestCase):
                                          measurements_fn=driver.measurements,
                                          graded=driver.GRADED,
                                          row_id=(r4.ROW4_ID if slug == "row4"
-                                                 else r7.ROW7_ID),
-                                         slug=slug)
+                                                 else r7.ROW7_ID))
                 self.assertTrue(any("limits" in p for p in problems), problems)
 
     def test_dropped_spec_row_tag_is_caught(self):
@@ -231,7 +230,7 @@ class GateChecks(unittest.TestCase):
         problems = []
         re_.check_declared_gates("rid", problems, report, request,
                                  measurements_fn=r7.measurements,
-                                 graded=r7.GRADED, row_id=r7.ROW7_ID, slug="row7")
+                                 graded=r7.GRADED, row_id=r7.ROW7_ID)
         self.assertTrue(any("spec_row" in p for p in problems), problems)
 
     def test_ungraded_measurement_claiming_a_row_is_caught(self):
@@ -246,7 +245,7 @@ class GateChecks(unittest.TestCase):
         problems = []
         re_.check_declared_gates("rid", problems, report, request,
                                  measurements_fn=r7.measurements,
-                                 graded=r7.GRADED, row_id=r7.ROW7_ID, slug="row7")
+                                 graded=r7.GRADED, row_id=r7.ROW7_ID)
         self.assertTrue(any("claims spec_row" in p for p in problems), problems)
 
     def test_echoed_options_gate(self):
@@ -309,8 +308,7 @@ class ReportGates(unittest.TestCase):
                 name, args, kw = calls[0]
                 self.assertEqual(args[:3], ("/record", "rid", []))
                 self.assertIs(args[3], report)
-                self.assertEqual(kw, {"slug": "row9",
-                                      "tail": "row9-envelope/rid/tb.spice"})
+                self.assertEqual(kw, {"tail": "row9-envelope/rid/tb.spice"})
 
     def test_both_readable_runs_every_gate_in_diagnostic_order(self):
         report, request = {"environment": {}}, {"measurements": []}
@@ -326,7 +324,7 @@ class ReportGates(unittest.TestCase):
                         self.assertTrue(any(a is request for a in args), name)
                 self.assertEqual(calls[-1][2],
                                  {"measurements_fn": list, "graded": ["g"],
-                                  "row_id": "dr0007-row9-test", "slug": "row9"})
+                                  "row_id": "dr0007-row9-test"})
 
     def test_a_driver_must_say_whether_it_asks_for_solver_options(self):
         # No default: a new row driver cannot skip the echoed-option gate by

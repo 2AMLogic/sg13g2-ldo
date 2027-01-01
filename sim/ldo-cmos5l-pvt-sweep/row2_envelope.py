@@ -160,7 +160,6 @@ def cmd_submit(a):
         root=ROOT,
         template_rel=TEMPLATE,
         design_netlist_rel=DESIGN_NETLIST,
-        header_lines=HEADER_LINES,
         request_files_fn=request_files,
         summary_files_fn=summary_files,
         invocation_fmt="python3 sim/ldo-cmos5l-pvt-sweep/row2_envelope.py submit{probe}",
@@ -206,7 +205,7 @@ def cmd_check(a):
         "row2",
         summaries,
         problems,
-        lambda rid: shared.stale_inputs(REPO, ROOT, rid, INPUTS),
+        lambda rid: shared.stale_inputs(REPO, ROOT, rid),
     )
     for p in problems:
         print("row2_envelope: " + p, file=sys.stderr)
